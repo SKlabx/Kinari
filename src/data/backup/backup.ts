@@ -1,0 +1,167 @@
+import type { z } from 'zod';
+import { MAX_SUBTASK_DEPTH, depthOf } from '../../domain/hierarchy';
+import { isDomainError } from '../../domain/errors';
+import { SCHEMA_VERSION } from '../dexie/migrations';
+import type { BackupData } from '../repositories';
+import { backupDataSchema, backupEnvelopeSchema } from './schema';
+
+export const BACKUP_FORMAT = 'kinari-backup';
+
+/** バックアップファイルの中身 */
+export interface BackupFile {
+  format: typeof BACKUP_FORMAT;
+  /** 書き出したときのデータ構造のバージョン。古いファイルは読み込み時に変換する */
+  schemaVersion: number;
+  exportedAt: string;
+  data: BackupData;
+}
+
+export type BackupParseResult =
+  | { ok: true; backup: BackupFile }
+  | { ok: false; error: string };
+
+export function createBackupFile(data: BackupData, now: Date): BackupFile {
+  return {
+    format: BACKUP_FORMAT,
+    schemaVersion: SCHEMA_VERSION,
+    exportedAt: now.toISOString(),
+    data,
+  };
+}
+
+export function serializeBackup(backup: BackupFile): string {
+  return `${JSON.stringify(backup, null, 2)}\n`;
+}
+
+function pad(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+/** 例：kinari-backup-20261210-0930.json（その土地の時刻） */
+export function backupFileName(now: Date): string {
+  const date = `${String(now.getFullYear())}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+  return `kinari-backup-${date}-${pad(now.getHours())}${pad(now.getMinutes())}.json`;
+}
+
+/**
+ * 古いバージョンのデータを今の形に変換する。
+ * データ構造を変えたら（SCHEMA_VERSION を上げたら）、ここに変換を足す
+ */
+function migrateBackupData(data: unknown, fromVersion: number): unknown {
+  void fromVersion;
+  return data;
+}
+
+type Issue = z.ZodError['issues'][number];
+
+function describeIssue(issue: Issue): string {
+  const path = issue.path
+    .map((part, index) =>
+      typeof part === 'number' ? `[${String(part)}]` : `${index === 0 ? '' : '.'}${String(part)}`,
+    )
+    .join('');
+  return path === '' ? issue.message : `${path}：${issue.message}`;
+}
+
+function findDuplicateId(items: readonly { id: string }[]): string | null {
+  const seen = new Set<string>();
+  for (const item of items) {
+    if (seen.has(item.id)) return item.id;
+    seen.add(item.id);
+  }
+  return null;
+}
+
+/** 形は正しくても、データどうしのつながりが壊れていないかを確かめる。問題があれば説明を返す */
+export function checkBackupIntegrity(data: BackupData): string | null {
+  const tables = [
+    ['タスク', data.tasks],
+    ['ステータス', data.statuses],
+    ['タグ', data.tags],
+    ['プロジェクト', data.projects],
+    ['ビュー', data.views],
+  ] as const;
+  for (const [label, items] of tables) {
+    const duplicate = findDuplicateId(items);
+    if (duplicate !== null) return `${label}の ID「${duplicate}」が重複しています`;
+  }
+
+  if (data.statuses.length === 0) return 'ステータスが 1 つもありません';
+  if (!data.statuses.some((status) => status.category === 'done')) {
+    return '種類が「完了」のステータスがありません';
+  }
+
+  const statusIds = new Set(data.statuses.map((status) => status.id));
+  const tagIds = new Set(data.tags.map((tag) => tag.id));
+  const projectIds = new Set(data.projects.map((project) => project.id));
+  const taskIds = new Set(data.tasks.map((task) => task.id));
+
+  for (const task of data.tasks) {
+    const name = `タスク「${task.title === '' ? task.id : task.title}」`;
+    if (!statusIds.has(task.statusId)) return `${name}のステータスが見つかりません`;
+    if (task.tagIds.some((tagId) => !tagIds.has(tagId))) return `${name}のタグが見つかりません`;
+    if (task.projectId !== null && !projectIds.has(task.projectId)) {
+      return `${name}のプロジェクトが見つかりません`;
+    }
+    if (task.parentId !== null && !taskIds.has(task.parentId)) {
+      return `${name}の親タスクが見つかりません`;
+    }
+    try {
+      if (depthOf(task.id, data.tasks) > MAX_SUBTASK_DEPTH) {
+        return `${name}のサブタスクの階層が深すぎます（${String(MAX_SUBTASK_DEPTH)} 階層まで）`;
+      }
+    } catch (error: unknown) {
+      if (isDomainError(error)) return `${name}の親子関係が循環しています`;
+      throw error;
+    }
+  }
+
+  for (const view of data.views) {
+    if (view.projectId !== null && !projectIds.has(view.projectId)) {
+      return `ビュー「${view.name}」のプロジェクトが見つかりません`;
+    }
+  }
+  return null;
+}
+
+/** 読み込んだファイルの文字列を検証し、バックアップとして使える形にする */
+export function parseBackup(text: string): BackupParseResult {
+  let json: unknown;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    return { ok: false, error: 'JSON として読み取れませんでした。ファイルが壊れていないか確かめてください' };
+  }
+
+  const envelope = backupEnvelopeSchema.safeParse(json);
+  if (!envelope.success) {
+    return { ok: false, error: 'Kinari のバックアップファイルではありません' };
+  }
+  const { schemaVersion, exportedAt } = envelope.data;
+  if (schemaVersion > SCHEMA_VERSION) {
+    return {
+      ok: false,
+      error: 'より新しいバージョンの Kinari で書き出されたファイルのため、読み込めません',
+    };
+  }
+
+  const data = backupDataSchema.safeParse(migrateBackupData(envelope.data.data, schemaVersion));
+  if (!data.success) {
+    const [issue] = data.error.issues;
+    const detail = issue ? `（${describeIssue(issue)}）` : '';
+    return { ok: false, error: `データの形が正しくありません${detail}` };
+  }
+
+  const problem = checkBackupIntegrity(data.data);
+  if (problem !== null) return { ok: false, error: `データに不整合があります：${problem}` };
+
+  return {
+    ok: true,
+    backup: {
+      format: BACKUP_FORMAT,
+      schemaVersion: SCHEMA_VERSION,
+      exportedAt,
+      data: data.data,
+    },
+  };
+}

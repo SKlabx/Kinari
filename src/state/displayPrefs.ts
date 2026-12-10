@@ -2,6 +2,7 @@ import { useStore } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { createStore } from 'zustand/vanilla';
 import { normalizeVisibleColumns, type TableColumn } from '../domain/columns';
+import type { TaskQuery } from '../domain/query';
 import {
   DEFAULT_DISPLAY_PREFS,
   parseDisplayPrefs,
@@ -12,6 +13,7 @@ import {
 interface DisplayPrefsState extends DisplayPrefs {
   setLayout: (layout: TaskLayout) => void;
   setVisibleColumns: (columns: TableColumn[]) => void;
+  setQuery: (query: TaskQuery) => void;
 }
 
 /**
@@ -28,6 +30,9 @@ export const displayPrefsStore = createStore<DisplayPrefsState>()(
       setVisibleColumns: (columns) => {
         set({ visibleColumns: normalizeVisibleColumns(columns) });
       },
+      setQuery: (query) => {
+        set({ query });
+      },
     }),
     {
       name: 'kinari:display',
@@ -36,6 +41,7 @@ export const displayPrefsStore = createStore<DisplayPrefsState>()(
       partialize: (state): DisplayPrefs => ({
         layout: state.layout,
         visibleColumns: state.visibleColumns,
+        query: state.query,
       }),
       merge: (persisted, current) => ({ ...current, ...parseDisplayPrefs(persisted) }),
     },

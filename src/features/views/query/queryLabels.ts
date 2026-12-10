@@ -1,0 +1,60 @@
+import type { FieldKind, RelativeDate } from '../../../domain/query';
+import type { FilterOperator, GroupField, SortDirection, TaskField } from '../../../domain/types';
+
+/** フィルター・並び替えに使える項目（プロジェクトはフェーズ2で追加する） */
+export const QUERY_FIELDS: readonly TaskField[] = [
+  'title',
+  'status',
+  'priority',
+  'tags',
+  'dueDate',
+  'startDate',
+  'createdAt',
+  'updatedAt',
+  'completedAt',
+];
+
+/** グループ化に使える項目（プロジェクトはフェーズ2で追加する） */
+export const GROUP_OPTIONS: readonly { value: GroupField; label: string }[] = [
+  { value: 'status', label: 'ステータス' },
+  { value: 'priority', label: '優先度' },
+  { value: 'tag', label: 'タグ' },
+  { value: 'dueDate', label: '期日' },
+];
+
+export const OPERATOR_LABELS: Record<FieldKind, Partial<Record<FilterOperator, string>>> = {
+  text: { contains: 'を含む', notContains: 'を含まない', isEmpty: 'が空', isNotEmpty: 'が空ではない' },
+  choice: {
+    is: 'がいずれか',
+    isNot: 'がいずれでもない',
+    isEmpty: 'が未設定',
+    isNotEmpty: 'が設定済み',
+  },
+  tags: {
+    contains: 'にいずれかを含む',
+    notContains: 'にいずれも含まない',
+    isEmpty: 'がない',
+    isNotEmpty: 'がある',
+  },
+  date: {
+    is: 'が次の日',
+    before: 'が次の日より前',
+    after: 'が次の日より後',
+    onOrBefore: 'が次の日以前',
+    onOrAfter: 'が次の日以降',
+    isEmpty: 'が未設定',
+    isNotEmpty: 'が設定済み',
+  },
+};
+
+export const RELATIVE_DATE_LABELS: Record<RelativeDate, string> = {
+  '@yesterday': '昨日',
+  '@today': '今日',
+  '@tomorrow': '明日',
+  '@in7days': '7日後',
+};
+
+export const DIRECTION_LABELS: Record<SortDirection, string> = {
+  asc: '昇順（小さい・早い順）',
+  desc: '降順（大きい・遅い順）',
+};

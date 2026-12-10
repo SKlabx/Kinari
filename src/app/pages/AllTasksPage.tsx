@@ -1,102 +1,71 @@
-import { ListTodo, Plus } from 'lucide-react';
+import { BookmarkPlus } from 'lucide-react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
 import { PageHeader } from '../../components/PageHeader';
 import { Button } from '../../components/ui/Button';
-import { EmptyState, ErrorState, LoadingState } from '../../components/ui/States';
-import { ColumnsMenu, LayoutSwitcher } from '../../features/views/ViewControls';
-import { TaskListView } from '../../features/views/list/TaskListView';
-import { TaskBoardView } from '../../features/views/board/TaskBoardView';
-import { TaskTableView } from '../../features/views/table/TaskTableView';
-import type { TableColumn } from '../../domain/columns';
+import { AddTaskButton } from '../../features/tasks/AddTaskButton';
+import { NameDialog } from '../../features/views/NameDialog';
+import { TaskCollection } from '../../features/views/TaskCollection';
+import { ViewToolbar } from '../../features/views/ViewToolbar';
+import { viewInputFromSettings, type ViewSettings } from '../../features/views/viewSettings';
 import { useDisplayPrefs } from '../../state/displayPrefs';
-import type { TaskLayout } from '../../state/displayPrefsSchema';
-import { useStatuses, useTags, useTasks } from '../../state/liveData';
 import { DESKTOP_QUERY, useMediaQuery } from '../../state/media';
-import { openQuickAdd } from '../../state/quickAddStore';
+import { useRepositories } from '../../state/repositoriesContext';
+import { showToast } from '../../state/toastStore';
 import { PageContainer } from './PageContainer';
 
 const LABEL = 'すべてのタスク';
 
-function AddTaskButton() {
-  return (
-    <Button variant="primary" onClick={openQuickAdd}>
-      <Plus aria-hidden="true" className="size-4" />
-      新しいタスク
-    </Button>
-  );
-}
-
-function AllTasksContent({
-  layout,
-  visibleColumns,
-}: {
-  layout: TaskLayout;
-  visibleColumns: readonly TableColumn[];
-}) {
-  const tasks = useTasks();
-  const statuses = useStatuses();
-  const tags = useTags();
-
-  if (tasks.status === 'error' || statuses.status === 'error' || tags.status === 'error') {
-    return (
-      <ErrorState
-        title="タスクを読み込めませんでした"
-        description="ページを再読み込みしてください。直らない場合は、ブラウザの保存領域が使えない状態かもしれません。"
-      />
-    );
-  }
-  if (tasks.status === 'loading' || statuses.status === 'loading' || tags.status === 'loading') {
-    return <LoadingState />;
-  }
-  if (tasks.data.length === 0) {
-    return (
-      <EmptyState
-        icon={<ListTodo />}
-        title="タスクはまだありません"
-        description="「新しいタスク」ボタンか、Q キーで追加できます。"
-        action={<AddTaskButton />}
-      />
-    );
-  }
-  if (layout === 'table') {
-    return (
-      <TaskTableView
-        tasks={tasks.data}
-        statuses={statuses.data}
-        tags={tags.data}
-        visibleColumns={visibleColumns}
-        label={LABEL}
-      />
-    );
-  }
-  if (layout === 'board') {
-    return (
-      <TaskBoardView tasks={tasks.data} statuses={statuses.data} tags={tags.data} label={LABEL} />
-    );
-  }
-  return <TaskListView tasks={tasks.data} statuses={statuses.data} label={LABEL} />;
-}
-
 export function AllTasksPage() {
   const prefs = useDisplayPrefs();
   const isDesktop = useMediaQuery(DESKTOP_QUERY);
+  const repositories = useRepositories();
+  const navigate = useNavigate();
+  const [saving, setSaving] = useState(false);
+
   // 選んでいなければ、PC はテーブル、スマホはリスト
-  const layout: TaskLayout = prefs.layout ?? (isDesktop ? 'table' : 'list');
+  const settings: ViewSettings = {
+    layout: prefs.layout ?? (isDesktop ? 'table' : 'list'),
+    visibleColumns: prefs.visibleColumns,
+    query: prefs.query,
+  };
+
+  function update(next: ViewSettings) {
+    if (next.layout !== settings.layout) prefs.setLayout(next.layout);
+    if (next.visibleColumns !== settings.visibleColumns) prefs.setVisibleColumns(next.visibleColumns);
+    if (next.query !== settings.query) prefs.setQuery(next.query);
+  }
+
+  async function saveAsView(name: string) {
+    const view = await repositories.views.create(viewInputFromSettings(name, settings));
+    setSaving(false);
+    showToast({ message: `ビュー「${view.name}」を保存しました` });
+    void navigate(`/views/${view.id}`);
+  }
 
   return (
     <PageContainer>
-      <PageHeader
-        title={LABEL}
-        actions={
-          <>
-            <LayoutSwitcher value={layout} onChange={prefs.setLayout} />
-            {layout === 'table' && (
-              <ColumnsMenu value={prefs.visibleColumns} onChange={prefs.setVisibleColumns} />
-            )}
-            <AddTaskButton />
-          </>
-        }
+      <PageHeader title={LABEL} actions={<AddTaskButton />} />
+      <ViewToolbar settings={settings} onChange={update}>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            setSaving(true);
+          }}
+        >
+          <BookmarkPlus aria-hidden="true" className="size-4" />
+          ビューとして保存
+        </Button>
+      </ViewToolbar>
+      <TaskCollection settings={settings} label={LABEL} />
+      <NameDialog
+        open={saving}
+        onOpenChange={setSaving}
+        title="ビューとして保存"
+        initialName=""
+        submitLabel="保存する"
+        onSubmit={saveAsView}
       />
-      <AllTasksContent layout={layout} visibleColumns={prefs.visibleColumns} />
     </PageContainer>
   );
 }

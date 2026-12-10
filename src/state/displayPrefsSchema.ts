@@ -3,8 +3,9 @@ import {
   normalizeVisibleColumns,
   type TableColumn,
 } from '../domain/columns';
+import { EMPTY_QUERY, parseTaskQuery, type TaskQuery } from '../domain/query';
 
-/** 「すべてのタスク」画面の表示形式 */
+/** タスクの表示形式 */
 export type TaskLayout = 'table' | 'board' | 'list';
 
 export const TASK_LAYOUTS: readonly TaskLayout[] = ['table', 'board', 'list'];
@@ -13,11 +14,14 @@ export interface DisplayPrefs {
   /** null は画面の幅に合わせて自動で決める */
   layout: TaskLayout | null;
   visibleColumns: TableColumn[];
+  /** 「すべてのタスク」画面のフィルター・並び替え・グループ */
+  query: TaskQuery;
 }
 
 export const DEFAULT_DISPLAY_PREFS: DisplayPrefs = {
   layout: null,
   visibleColumns: DEFAULT_VISIBLE_COLUMNS,
+  query: EMPTY_QUERY,
 };
 
 /** 保存されていた値を検証する（壊れていたり古い形式なら既定値に戻す） */
@@ -30,5 +34,6 @@ export function parseDisplayPrefs(value: unknown): DisplayPrefs {
     visibleColumns: Array.isArray(columns)
       ? normalizeVisibleColumns(columns)
       : DEFAULT_DISPLAY_PREFS.visibleColumns,
+    query: 'query' in value ? parseTaskQuery(value.query) : EMPTY_QUERY,
   };
 }

@@ -6,6 +6,7 @@ describe('parseDisplayPrefs', () => {
     expect(parseDisplayPrefs({ layout: 'list', visibleColumns: ['tags', 'title'] })).toEqual({
       layout: 'list',
       visibleColumns: ['title', 'tags'],
+      query: { filters: [], sorts: [], groupBy: null },
     });
   });
 
@@ -13,10 +14,12 @@ describe('parseDisplayPrefs', () => {
     expect(parseDisplayPrefs('broken')).toEqual({
       layout: null,
       visibleColumns: ['title', 'status', 'priority', 'dueDate', 'tags'],
+      query: { filters: [], sorts: [], groupBy: null },
     });
     expect(parseDisplayPrefs({ layout: 'grid', visibleColumns: 'x' })).toEqual({
       layout: null,
       visibleColumns: ['title', 'status', 'priority', 'dueDate', 'tags'],
+      query: { filters: [], sorts: [], groupBy: null },
     });
   });
 });

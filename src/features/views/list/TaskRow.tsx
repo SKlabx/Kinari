@@ -106,6 +106,7 @@ export function TaskRow({ task, statuses, now, onOpen }: TaskRowProps) {
         ) : (
           <button
             type="button"
+            data-task-opener={task.id}
             onClick={() => {
               onOpen(task.id);
             }}

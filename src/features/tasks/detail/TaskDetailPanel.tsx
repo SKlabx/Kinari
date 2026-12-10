@@ -6,7 +6,7 @@ import { ErrorState, LoadingState } from '../../../components/ui/States';
 import type { StatusDef, Tag, Task } from '../../../domain/types';
 import { useStatuses, useTags, useTasks } from '../../../state/liveData';
 import { useRepositories } from '../../../state/repositoriesContext';
-import { useTaskPanel } from '../../../state/taskPanel';
+import { restorePanelFocus, useTaskPanel } from '../../../state/taskPanel';
 import { showToast } from '../../../state/toastStore';
 import { deleteTaskWithUndo, reportActionError } from '../taskActions';
 import { MarkdownField } from './MarkdownField';
@@ -175,6 +175,10 @@ export function TaskDetailPanel() {
         <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/20" />
         <Dialog.Content
           aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            // 開いたボタンへフォーカスを戻す（キーボードで続けて操作できるように）
+            if (restorePanelFocus()) event.preventDefault();
+          }}
           className="fixed inset-0 z-50 flex flex-col bg-paper shadow-2xl focus:outline-none sm:left-auto sm:w-[min(42rem,100vw)] sm:border-l sm:border-line"
         >
           {openTaskId !== null && <TaskDetailContent taskId={openTaskId} onClose={closeTask} />}

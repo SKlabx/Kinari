@@ -225,9 +225,7 @@ export function TagsCell({ task, tags }: { task: Task; tags: readonly Tag[] }) {
 
   return (
     <Popover.Root>
-      <Popover.Trigger
-        className="flex min-h-8 w-full flex-wrap items-center gap-1 rounded border border-transparent px-1.5 py-1 text-left hover:border-line"
-      >
+      <Popover.Trigger className="flex min-h-8 w-full flex-wrap items-center gap-1 rounded border border-transparent px-1.5 py-1 text-left hover:border-line">
         {/* 見えているタグ名も読み上げ名に含める（WCAG 2.5.3） */}
         <span className="sr-only">
           {`「${displayTitle(task)}」のタグを編集${assigned.length > 0 ? '：' : ''}`}

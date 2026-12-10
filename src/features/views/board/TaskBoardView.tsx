@@ -221,7 +221,7 @@ export function TaskBoardView({
       <div
         role="region"
         aria-label={label}
-        className="-mx-5 flex items-stretch gap-3 overflow-x-auto px-5 pb-4 sm:-mx-8 sm:px-8"
+        className="relative -mx-5 flex items-stretch gap-3 overflow-x-auto px-5 pb-4 sm:-mx-8 sm:px-8"
       >
         {columns.map((column) => (
           <BoardColumnView

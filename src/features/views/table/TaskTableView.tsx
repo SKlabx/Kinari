@@ -144,7 +144,7 @@ export function TaskTableView({
       />
     ));
   return (
-    <div className="-mx-5 overflow-x-auto sm:-mx-8">
+    <div className="relative -mx-5 overflow-x-auto sm:-mx-8">
       <table aria-label={label} className="w-full min-w-[40rem] border-collapse text-sm">
         <thead>
           <tr className="border-y border-line text-left text-xs text-ink-muted">

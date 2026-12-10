@@ -35,9 +35,7 @@ function StatusList() {
       {statuses.data.map((status) => (
         <li key={status.id} className="flex items-center gap-3 text-sm">
           <ColorBadge color={status.color}>{status.name}</ColorBadge>
-          <span className="text-xs text-ink-muted">
-            種類：{CATEGORY_LABELS[status.category]}
-          </span>
+          <span className="text-xs text-ink-muted">種類：{CATEGORY_LABELS[status.category]}</span>
         </li>
       ))}
     </ul>

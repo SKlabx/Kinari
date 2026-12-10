@@ -4,9 +4,7 @@ import type { StatusDef, Tag, Task, View } from '../domain/types';
 import { useRepositories } from './repositoriesContext';
 
 export type LiveState<T> =
-  | { status: 'loading' }
-  | { status: 'ready'; data: T }
-  | { status: 'error'; error: unknown };
+  { status: 'loading' } | { status: 'ready'; data: T } | { status: 'error'; error: unknown };
 
 type Subscribe<T> = (listener: Listener<T>, onError: ErrorListener) => Unsubscribe;
 

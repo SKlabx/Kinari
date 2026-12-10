@@ -30,9 +30,7 @@ export function ErrorState({ title, description, action }: ErrorStateProps) {
     <div role="alert" className="mx-auto flex max-w-md flex-col items-center py-16 text-center">
       <AlertCircle aria-hidden="true" className="size-8 text-red-700" />
       <p className="mt-4 font-medium text-ink">{title}</p>
-      {description && (
-        <p className="mt-2 text-sm leading-relaxed text-ink-muted">{description}</p>
-      )}
+      {description && <p className="mt-2 text-sm leading-relaxed text-ink-muted">{description}</p>}
       {action && <div className="mt-6">{action}</div>}
     </div>
   );
@@ -55,9 +53,7 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
         </div>
       )}
       <p className="mt-4 font-medium text-ink">{title}</p>
-      {description && (
-        <p className="mt-2 text-sm leading-relaxed text-ink-muted">{description}</p>
-      )}
+      {description && <p className="mt-2 text-sm leading-relaxed text-ink-muted">{description}</p>}
       {action && <div className="mt-6">{action}</div>}
     </div>
   );

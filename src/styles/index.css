@@ -8,6 +8,7 @@
 @theme {
   --color-paper: #f7f4ec;
   --color-paper-raised: #fcfaf5;
+  --color-paper-sunken: #efebe0;
   --color-ink: #2b2a27;
   --color-ink-muted: #625f57;
   --color-line: #e2ddd0;

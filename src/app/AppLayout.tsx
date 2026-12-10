@@ -1,0 +1,92 @@
+import * as Dialog from '@radix-ui/react-dialog';
+import { Menu, X } from 'lucide-react';
+import { useState } from 'react';
+import { Outlet, useLocation } from 'react-router';
+import { Button } from '../components/ui/Button';
+import { ErrorState } from '../components/ui/States';
+import { Toaster } from '../components/ui/Toaster';
+import { Sidebar } from '../features/sidebar/Sidebar';
+import { AppErrorBoundary } from './AppErrorBoundary';
+
+function MobileHeader() {
+  const [open, setOpen] = useState(false);
+  return (
+    <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-paper/95 px-2 py-2 backdrop-blur md:hidden">
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Trigger asChild>
+          <Button variant="ghost" aria-label="メニューを開く" className="px-2">
+            <Menu aria-hidden="true" className="size-5" />
+          </Button>
+        </Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/30 md:hidden" />
+          <Dialog.Content
+            aria-describedby={undefined}
+            className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-paper-sunken shadow-xl focus:outline-none md:hidden"
+          >
+            <Dialog.Title className="sr-only">メニュー</Dialog.Title>
+            <Dialog.Close asChild>
+              <Button
+                variant="ghost"
+                aria-label="メニューを閉じる"
+                className="absolute top-3 right-3 px-2"
+              >
+                <X aria-hidden="true" className="size-5" />
+              </Button>
+            </Dialog.Close>
+            <Sidebar
+              onNavigate={() => {
+                setOpen(false);
+              }}
+            />
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
+      <span className="font-semibold tracking-wide text-ink">Kinari</span>
+    </header>
+  );
+}
+
+/** 左サイドバー＋メイン領域。スマホではサイドバーをドロワーにする */
+export function AppLayout() {
+  const location = useLocation();
+  return (
+    <div className="min-h-dvh md:flex">
+      <a
+        href="#main"
+        onClick={(event) => {
+          // HashRouter の URL を書き換えずに、メイン領域へフォーカスを移す
+          event.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
+        className="sr-only z-50 rounded-md bg-ai px-3 py-2 text-sm text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+      >
+        メインコンテンツへ移動
+      </a>
+
+      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 border-r border-line bg-paper-sunken md:block">
+        <Sidebar />
+      </aside>
+
+      <MobileHeader />
+
+      <main id="main" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
+        {/* 画面を移動したらエラー表示をリセットする */}
+        <AppErrorBoundary
+          key={location.pathname}
+          fallback={(reset) => (
+            <ErrorState
+              title="この画面を表示できませんでした"
+              description="一時的な問題の可能性があります。もう一度お試しください。"
+              action={<Button onClick={reset}>もう一度表示する</Button>}
+            />
+          )}
+        >
+          <Outlet />
+        </AppErrorBoundary>
+      </main>
+
+      <Toaster />
+    </div>
+  );
+}

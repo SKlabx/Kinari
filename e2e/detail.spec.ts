@@ -16,7 +16,10 @@ function panel(page: Page) {
 }
 
 async function openPanel(page: Page, title: string) {
-  await page.getByRole('list', { name: 'すべてのタスク' }).getByRole('button', { name: title }).click();
+  await page
+    .getByRole('list', { name: 'すべてのタスク' })
+    .getByRole('button', { name: title })
+    .click();
   await expect(panel(page).getByRole('textbox', { name: 'タイトル' })).toHaveValue(title);
 }
 

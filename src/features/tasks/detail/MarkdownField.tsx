@@ -60,7 +60,9 @@ export function MarkdownField({ task }: { task: Task }) {
   const tabClass = (active: boolean) =>
     cx(
       'rounded px-2.5 py-1 text-xs transition-colors',
-      active ? 'bg-paper-raised text-ink shadow-sm ring-1 ring-line' : 'text-ink-muted hover:text-ink',
+      active
+        ? 'bg-paper-raised text-ink shadow-sm ring-1 ring-line'
+        : 'text-ink-muted hover:text-ink',
     );
 
   return (
@@ -69,7 +71,11 @@ export function MarkdownField({ task }: { task: Task }) {
         <h3 id={labelId} className="text-sm font-medium text-ink">
           メモ
         </h3>
-        <div role="group" aria-label="メモの表示" className="flex gap-1 rounded-md bg-paper-sunken p-0.5">
+        <div
+          role="group"
+          aria-label="メモの表示"
+          className="flex gap-1 rounded-md bg-paper-sunken p-0.5"
+        >
           <button
             type="button"
             aria-pressed={mode === 'edit'}
@@ -102,7 +108,9 @@ export function MarkdownField({ task }: { task: Task }) {
             }}
             onBlur={flush}
             aria-label="メモ（Markdown）"
-            placeholder={'Markdown で書けます。例：\n- [ ] 見積もりを確認\n**太字**、[リンク](https://example.com)'}
+            placeholder={
+              'Markdown で書けます。例：\n- [ ] 見積もりを確認\n**太字**、[リンク](https://example.com)'
+            }
             className="field-sizing-content min-h-48 w-full resize-y rounded-md border border-line bg-paper-raised px-3 py-2.5 font-mono text-sm leading-relaxed text-ink placeholder:text-ink-muted/60"
           />
           <p className="text-xs text-ink-muted">入力した内容は自動で保存されます。</p>

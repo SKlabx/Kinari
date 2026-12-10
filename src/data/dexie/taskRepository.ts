@@ -14,7 +14,7 @@ function notFound(): DomainError {
 /** parentId の下に taskId（新規なら null）を置けるかを確かめ、だめならエラーにする */
 function assertValidParent(tasks: readonly Task[], taskId: ID | null, parentId: ID): void {
   const parent = tasks.find((task) => task.id === parentId);
-  if (!parent || parent.deletedAt !== null) {
+  if (parent?.deletedAt !== null) {
     throw new DomainError('not-found', PARENT_CHECK_MESSAGES['not-found']);
   }
   const result = checkParent(tasks, taskId, parentId);
@@ -63,7 +63,7 @@ export function createTaskRepository(db: KinariDB, deps: RepositoryDeps): TaskRe
     update(id, patch) {
       return db.transaction('rw', db.tasks, db.statuses, async () => {
         const task = await db.tasks.get(id);
-        if (!task || task.deletedAt !== null) throw notFound();
+        if (task?.deletedAt !== null) throw notFound();
         if (patch.parentId != null && patch.parentId !== task.parentId) {
           assertValidParent(await db.tasks.toArray(), id, patch.parentId);
         }
@@ -79,7 +79,7 @@ export function createTaskRepository(db: KinariDB, deps: RepositoryDeps): TaskRe
         const tasks = await db.tasks.toArray();
         const byId = new Map(tasks.map((task) => [task.id, task]));
         const target = byId.get(id);
-        if (!target || target.deletedAt !== null) throw notFound();
+        if (target?.deletedAt !== null) throw notFound();
         const ids = [id, ...descendantIds(id, tasks)].filter(
           (taskId) => byId.get(taskId)?.deletedAt === null,
         );
@@ -99,11 +99,7 @@ export function createTaskRepository(db: KinariDB, deps: RepositoryDeps): TaskRe
         for (const id of ids) {
           // ゴミ箱にある祖先もたどって戻す（親がゴミ箱のままだとサブタスクが迷子になるため）
           let current = byId.get(id);
-          while (
-            current !== undefined &&
-            current.deletedAt !== null &&
-            !toRestore.has(current.id)
-          ) {
+          while (current?.deletedAt != null && !toRestore.has(current.id)) {
             toRestore.add(current.id);
             current = current.parentId === null ? undefined : byId.get(current.parentId);
           }

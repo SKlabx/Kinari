@@ -47,10 +47,11 @@ function selectToday(tasks: readonly Task[], ctx: QueryContext): QueryResult {
   const today = toDateOnly(ctx.now);
   const overdue = byDue(tasks.filter((task) => isOverdueBeforeToday(task, ctx.statuses, today)));
   const dueToday = byDue(tasks.filter((task) => task.dueDate === today));
-  const groups: TaskGroup[] = [
+  const sections: TaskGroup[] = [
     { key: 'overdue', label: '期限切れ', color: 'red', tasks: overdue },
     { key: 'today', label: '今日', color: 'orange', tasks: dueToday },
-  ].filter((group) => group.tasks.length > 0);
+  ];
+  const groups = sections.filter((group) => group.tasks.length > 0);
   return { tasks: [...overdue, ...dueToday], groups };
 }
 

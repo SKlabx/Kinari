@@ -33,6 +33,9 @@ async function drag(page: Page, source: Locator, target: Locator, offsetY = 0) {
   await page.mouse.move(to.x, to.y + offsetY, { steps: 20 });
   await page.mouse.move(to.x, to.y + offsetY + 2, { steps: 2 });
   await page.mouse.up();
+  // ドロップ直後は、dnd-kit が次のクリックを 1 回無視し、保存もまだ終わっていない。
+  // 人の操作ではありえない速さで次の操作をしないよう、少し待つ
+  await page.waitForTimeout(500);
 }
 
 test.beforeEach(async ({ page }) => {
@@ -112,6 +115,7 @@ test('キーボードでも別の列へ動かせる', async ({ page }) => {
   await page.keyboard.press('ArrowRight');
   await page.waitForTimeout(400);
   await page.keyboard.press('Space');
+  await page.waitForTimeout(500);
 
   await expect(
     column(page, '進行中').getByRole('button', { name: 'キーで動かす', exact: true }),
@@ -119,15 +123,6 @@ test('キーボードでも別の列へ動かせる', async ({ page }) => {
 });
 
 test('完了の列へ動かすと完了になる', async ({ page }) => {
-  // 失敗したときに原因がわかるよう、画面のエラーを集めておく
-  const errors: string[] = [];
-  page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
-  });
-  page.on('pageerror', (error) => {
-    errors.push(error.message);
-  });
-
   await addTask(page, '終わらせる');
   await page.getByRole('button', { name: 'ボード', exact: true }).click();
   await drag(
@@ -140,11 +135,7 @@ test('完了の列へ動かすと完了になる', async ({ page }) => {
   ).toBeVisible();
 
   await page.getByRole('button', { name: 'リスト', exact: true }).click();
-  const row = page.getByRole('list', { name: 'すべてのタスク' }).getByRole('listitem');
-  await expect(
-    page.getByRole('checkbox', { name: '「終わらせる」を未完了に戻す' }),
-    `画面のエラー：${errors.join(' | ') || 'なし'}／行の内容：${(await row.allTextContents()).join(' | ')}`,
-  ).toBeChecked();
+  await expect(page.getByRole('checkbox', { name: '「終わらせる」を未完了に戻す' })).toBeChecked();
 });
 
 test('カードの名前を押すと詳細パネルが開く', async ({ page }) => {

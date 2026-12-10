@@ -168,7 +168,8 @@ export function TaskBoardView({ tasks, statuses, tags, label }: TaskBoardViewPro
       over
         ? `「${titleOf(active.id)}」を${placeOf(over.id)}に置きました。`
         : `「${titleOf(active.id)}」を元の場所に戻しました。`,
-    onDragCancel: ({ active }) => `移動を取り消し、「${titleOf(active.id)}」を元の場所に戻しました。`,
+    onDragCancel: ({ active }) =>
+      `移動を取り消し、「${titleOf(active.id)}」を元の場所に戻しました。`,
   };
 
   function handleDragStart({ active }: DragStartEvent) {

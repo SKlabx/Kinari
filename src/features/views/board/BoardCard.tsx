@@ -48,7 +48,10 @@ function CardBody({
           onClick={() => {
             onOpen(task.id);
           }}
-          className={cx(titleClass, 'rounded hover:underline hover:decoration-line hover:underline-offset-4')}
+          className={cx(
+            titleClass,
+            'rounded hover:underline hover:decoration-line hover:underline-offset-4',
+          )}
         >
           {displayTitle(task)}
         </button>
@@ -77,7 +80,10 @@ function CardBody({
           {assigned.map((tag) => (
             <span
               key={tag.id}
-              className={cx('rounded px-1.5 py-0.5 text-xs font-medium', COLOR_STYLES[tag.color].chip)}
+              className={cx(
+                'rounded px-1.5 py-0.5 text-xs font-medium',
+                COLOR_STYLES[tag.color].chip,
+              )}
             >
               {tag.name}
             </span>

@@ -12,7 +12,9 @@ async function addTask(page: Page, title: string) {
 }
 
 function column(page: Page, name: string) {
-  return page.getByRole('region', { name: 'すべてのタスク' }).getByRole('list', { name, exact: true });
+  return page
+    .getByRole('region', { name: 'すべてのタスク' })
+    .getByRole('list', { name, exact: true });
 }
 
 async function center(locator: Locator) {
@@ -44,7 +46,9 @@ test('ボードに切り替えると、ステータスごとの列にカード�
   for (const name of ['未着手', '進行中', '完了', '保留']) {
     await expect(column(page, name)).toBeVisible();
   }
-  await expect(column(page, '未着手').getByRole('button', { name: 'カード1', exact: true })).toBeVisible();
+  await expect(
+    column(page, '未着手').getByRole('button', { name: 'カード1', exact: true }),
+  ).toBeVisible();
   await expect(column(page, '進行中').getByText('ここにカードを移動できます')).toBeVisible();
 
   await page.reload();
@@ -55,12 +59,20 @@ test('マウスで別の列へ動かすとステータスが変わり、リロ�
   await addTask(page, '動かすカード');
   await page.getByRole('button', { name: 'ボード', exact: true }).click();
 
-  await drag(page, page.getByRole('button', { name: '「動かすカード」を移動' }), column(page, '進行中'));
-  await expect(column(page, '進行中').getByRole('button', { name: '動かすカード', exact: true })).toBeVisible();
+  await drag(
+    page,
+    page.getByRole('button', { name: '「動かすカード」を移動' }),
+    column(page, '進行中'),
+  );
+  await expect(
+    column(page, '進行中').getByRole('button', { name: '動かすカード', exact: true }),
+  ).toBeVisible();
   await expect(column(page, '未着手').getByText('ここにカードを移動できます')).toBeVisible();
 
   await page.reload();
-  await expect(column(page, '進行中').getByRole('button', { name: '動かすカード', exact: true })).toBeVisible();
+  await expect(
+    column(page, '進行中').getByRole('button', { name: '動かすカード', exact: true }),
+  ).toBeVisible();
 });
 
 test('マウスで同じ列の中の順番を入れ替えられる', async ({ page }) => {
@@ -97,14 +109,22 @@ test('キーボードでも別の列へ動かせる', async ({ page }) => {
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Space');
 
-  await expect(column(page, '進行中').getByRole('button', { name: 'キーで動かす', exact: true })).toBeVisible();
+  await expect(
+    column(page, '進行中').getByRole('button', { name: 'キーで動かす', exact: true }),
+  ).toBeVisible();
 });
 
 test('完了の列へ動かすと完了になる', async ({ page }) => {
   await addTask(page, '終わらせる');
   await page.getByRole('button', { name: 'ボード', exact: true }).click();
-  await drag(page, page.getByRole('button', { name: '「終わらせる」を移動' }), column(page, '完了'));
-  await expect(column(page, '完了').getByRole('button', { name: '終わらせる', exact: true })).toBeVisible();
+  await drag(
+    page,
+    page.getByRole('button', { name: '「終わらせる」を移動' }),
+    column(page, '完了'),
+  );
+  await expect(
+    column(page, '完了').getByRole('button', { name: '終わらせる', exact: true }),
+  ).toBeVisible();
 
   await page.getByRole('button', { name: 'リスト', exact: true }).click();
   await expect(page.getByRole('checkbox', { name: '「終わらせる」を未完了に戻す' })).toBeChecked();

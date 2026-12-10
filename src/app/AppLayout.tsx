@@ -6,6 +6,7 @@ import { Button } from '../components/ui/Button';
 import { ErrorState } from '../components/ui/States';
 import { Toaster } from '../components/ui/Toaster';
 import { Sidebar } from '../features/sidebar/Sidebar';
+import { TaskDetailPanel } from '../features/tasks/detail/TaskDetailPanel';
 import { QuickAddDialog } from '../features/tasks/QuickAddDialog';
 import { useQuickAddShortcut } from '../features/tasks/useQuickAddShortcut';
 import { openQuickAdd } from '../state/quickAddStore';
@@ -93,6 +94,7 @@ export function AppLayout() {
         </AppErrorBoundary>
       </main>
 
+      <TaskDetailPanel />
       <QuickAddDialog />
       <Toaster />
     </div>

@@ -15,12 +15,13 @@ interface TaskRowProps {
   task: Task;
   statuses: readonly StatusDef[];
   now: Date;
+  onOpen: (id: string) => void;
 }
 
 const iconButtonClass =
   'inline-flex size-8 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-paper-sunken hover:text-ink [&_svg]:size-4';
 
-export function TaskRow({ task, statuses, now }: TaskRowProps) {
+export function TaskRow({ task, statuses, now, onOpen }: TaskRowProps) {
   const repositories = useRepositories();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(task.title);
@@ -103,15 +104,19 @@ export function TaskRow({ task, statuses, now }: TaskRowProps) {
             className="w-full rounded border border-ai/40 bg-paper-raised px-2 py-1 text-sm text-ink"
           />
         ) : (
-          <p
+          <button
+            type="button"
+            onClick={() => {
+              onOpen(task.id);
+            }}
             className={cx(
-              'truncate text-sm',
+              'block max-w-full truncate rounded text-left text-sm hover:underline hover:decoration-line hover:underline-offset-4',
               done ? 'text-ink-muted line-through' : 'text-ink',
               task.title === '' && 'text-ink-muted italic',
             )}
           >
             {title}
-          </p>
+          </button>
         )}
         <div className="mt-1 flex flex-wrap items-center gap-2 empty:hidden">
           {task.dueDate !== null && (

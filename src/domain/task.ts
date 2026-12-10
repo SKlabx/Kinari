@@ -181,12 +181,7 @@ export function applyTaskPatch(
   return {
     ...task,
     ...fields,
-    completedAt: resolveCompletedAt(
-      task.completedAt,
-      previousCategory,
-      nextStatus.category,
-      now,
-    ),
+    completedAt: resolveCompletedAt(task.completedAt, previousCategory, nextStatus.category, now),
     updatedAt: now,
   };
 }

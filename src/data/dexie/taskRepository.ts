@@ -83,7 +83,10 @@ export function createTaskRepository(db: KinariDB, deps: RepositoryDeps): TaskRe
         const ids = [id, ...descendantIds(id, tasks)].filter(
           (taskId) => byId.get(taskId)?.deletedAt === null,
         );
-        await db.tasks.where('id').anyOf(ids).modify({ deletedAt: timestamp(deps) });
+        await db.tasks
+          .where('id')
+          .anyOf(ids)
+          .modify({ deletedAt: timestamp(deps) });
         return ids;
       });
     },
@@ -96,7 +99,11 @@ export function createTaskRepository(db: KinariDB, deps: RepositoryDeps): TaskRe
         for (const id of ids) {
           // ゴミ箱にある祖先もたどって戻す（親がゴミ箱のままだとサブタスクが迷子になるため）
           let current = byId.get(id);
-          while (current !== undefined && current.deletedAt !== null && !toRestore.has(current.id)) {
+          while (
+            current !== undefined &&
+            current.deletedAt !== null &&
+            !toRestore.has(current.id)
+          ) {
             toRestore.add(current.id);
             current = current.parentId === null ? undefined : byId.get(current.parentId);
           }

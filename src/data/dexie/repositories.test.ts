@@ -101,10 +101,7 @@ describe('サブタスク', () => {
       const task: Task = await repos.tasks.create({ title: `深さ ${String(depth)}`, parentId });
       parentId = task.id;
     }
-    await expectDomainError(
-      repos.tasks.create({ title: '深すぎる', parentId }),
-      'invalid-parent',
-    );
+    await expectDomainError(repos.tasks.create({ title: '深すぎる', parentId }), 'invalid-parent');
   });
 
   it('自分の子孫の下には移動できない', async () => {

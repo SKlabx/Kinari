@@ -40,7 +40,9 @@ test('詳細パネルでサブタスクを追加し、完了にすると進み�
   await expect(section.getByRole('button', { name: '宿を取る', exact: true })).toBeVisible();
   await expect(panel(page)).toContainText('0/2');
 
-  await section.getByRole('checkbox', { name: '「宿を取る」を完了にする' }).check();
+  // 保存してから表示が変わる（名前も「未完了に戻す」になる）ので、click() で押して結果を見る
+  await section.getByRole('checkbox', { name: '「宿を取る」を完了にする' }).click();
+  await expect(section.getByRole('checkbox', { name: '「宿を取る」を未完了に戻す' })).toBeChecked();
   await expect(panel(page)).toContainText('1/2');
 
   // 子を開くと親へのリンクが出る

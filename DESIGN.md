@@ -19,21 +19,21 @@
 
 バージョンは導入時に `npm view` で最新の安定版を確認し、`package.json` で固定する。
 
-| 用途 | ライブラリ | 理由 |
-|---|---|---|
-| UI | React + TypeScript (strict) | 型で壊れにくく、情報が多い |
-| ビルド | Vite | 起動とビルドが速く、静的サイトの出力が簡単 |
-| スタイル | Tailwind CSS v4 | 色やサイズをトークンとしてまとめられ、ダークモードにも対応しやすい |
-| 保存 | Dexie.js | IndexedDB を扱いやすくし、マイグレーションの仕組みもある |
-| D&D | dnd-kit | キーボード操作と読み上げに標準で対応 |
-| 日付 | date-fns | 必要な関数だけ読み込めて軽い。日本語ロケールあり |
-| 状態管理 | Zustand | UI 状態（開いているパネル、Undo 履歴など）を簡単に持てる |
-| UI 部品 | Radix UI Primitives | ダイアログ・メニュー等のアクセシビリティを自前で作らずに済む。見た目は付いていない |
-| ルーティング | React Router（HashRouter） | GitHub Pages でリロード時に 404 にならない |
-| Markdown | react-markdown + remark-gfm | 生 HTML を出力しない安全な設計。チェックボックスや表に対応 |
-| 検証 | Zod | JSON インポート時にデータ構造を検証する |
-| テスト | Vitest / Playwright | Vite と設定を共有できる／実ブラウザで主要操作を確認 |
-| Lint | ESLint (flat config) + Prettier | 標準的な構成 |
+| 用途         | ライブラリ                      | 理由                                                                               |
+| ------------ | ------------------------------- | ---------------------------------------------------------------------------------- |
+| UI           | React + TypeScript (strict)     | 型で壊れにくく、情報が多い                                                         |
+| ビルド       | Vite                            | 起動とビルドが速く、静的サイトの出力が簡単                                         |
+| スタイル     | Tailwind CSS v4                 | 色やサイズをトークンとしてまとめられ、ダークモードにも対応しやすい                 |
+| 保存         | Dexie.js                        | IndexedDB を扱いやすくし、マイグレーションの仕組みもある                           |
+| D&D          | dnd-kit                         | キーボード操作と読み上げに標準で対応                                               |
+| 日付         | date-fns                        | 必要な関数だけ読み込めて軽い。日本語ロケールあり                                   |
+| 状態管理     | Zustand                         | UI 状態（開いているパネル、Undo 履歴など）を簡単に持てる                           |
+| UI 部品      | Radix UI Primitives             | ダイアログ・メニュー等のアクセシビリティを自前で作らずに済む。見た目は付いていない |
+| ルーティング | React Router（HashRouter）      | GitHub Pages でリロード時に 404 にならない                                         |
+| Markdown     | react-markdown + remark-gfm     | 生 HTML を出力しない安全な設計。チェックボックスや表に対応                         |
+| 検証         | Zod                             | JSON インポート時にデータ構造を検証する                                            |
+| テスト       | Vitest / Playwright             | Vite と設定を共有できる／実ブラウザで主要操作を確認                                |
+| Lint         | ESLint (flat config) + Prettier | 標準的な構成                                                                       |
 
 ## 3. ディレクトリ構成
 
@@ -77,48 +77,68 @@ Kinari/
 ## 4. データモデル
 
 ```ts
-type ID = string;           // crypto.randomUUID()
-type DateOnly = string;     // 'YYYY-MM-DD'
-type TimeOfDay = string;    // 'HH:mm'（その土地の時刻。UTC に変換しない）
-type Timestamp = string;    // ISO 8601（作成・更新・完了・削除の記録用）
+type ID = string; // crypto.randomUUID()
+type DateOnly = string; // 'YYYY-MM-DD'
+type TimeOfDay = string; // 'HH:mm'（その土地の時刻。UTC に変換しない）
+type Timestamp = string; // ISO 8601（作成・更新・完了・削除の記録用）
 
 type StatusCategory = 'todo' | 'in_progress' | 'done' | 'on_hold';
 type Priority = 'high' | 'medium' | 'low';
-type ColorToken = 'gray' | 'brown' | 'orange' | 'yellow' | 'green' | 'blue' | 'purple' | 'pink' | 'red';
+type ColorToken =
+  'gray' | 'brown' | 'orange' | 'yellow' | 'green' | 'blue' | 'purple' | 'pink' | 'red';
 
 interface Task {
   id: ID;
   title: string;
-  statusId: ID;                 // StatusDef を参照
-  priority: Priority | null;    // null = 未設定
+  statusId: ID; // StatusDef を参照
+  priority: Priority | null; // null = 未設定
   dueDate: DateOnly | null;
-  dueTime: TimeOfDay | null;    // dueDate がある時だけ設定可
+  dueTime: TimeOfDay | null; // dueDate がある時だけ設定可
   startDate: DateOnly | null;
-  startTime: TimeOfDay | null;  // startDate がある時だけ設定可
+  startTime: TimeOfDay | null; // startDate がある時だけ設定可
   tagIds: ID[];
   projectId: ID | null;
-  parentId: ID | null;          // サブタスク（最大 20 階層）
-  body: string;                 // Markdown
-  order: number;                // 並び順。間の値を入れ、詰まったら振り直す
+  parentId: ID | null; // サブタスク（最大 20 階層）
+  body: string; // Markdown
+  order: number; // 並び順。間の値を入れ、詰まったら振り直す
   createdAt: Timestamp;
   updatedAt: Timestamp;
   completedAt: Timestamp | null; // カテゴリ done のステータスになった時刻
-  deletedAt: Timestamp | null;   // 論理削除（ゴミ箱）
+  deletedAt: Timestamp | null; // 論理削除（ゴミ箱）
 }
 
-interface StatusDef { id: ID; name: string; color: ColorToken; category: StatusCategory; order: number; }
-interface Tag       { id: ID; name: string; color: ColorToken; }
-interface Project   { id: ID; name: string; color: ColorToken; icon: string; archived: boolean; order: number; createdAt: Timestamp; updatedAt: Timestamp; }
+interface StatusDef {
+  id: ID;
+  name: string;
+  color: ColorToken;
+  category: StatusCategory;
+  order: number;
+}
+interface Tag {
+  id: ID;
+  name: string;
+  color: ColorToken;
+}
+interface Project {
+  id: ID;
+  name: string;
+  color: ColorToken;
+  icon: string;
+  archived: boolean;
+  order: number;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
 
 interface View {
   id: ID;
   name: string;
   type: 'table' | 'board' | 'calendar' | 'list';
-  filters: FilterCondition[];   // フェーズ1はすべて AND
-  sorts: SortRule[];            // 複数キー
-  groupBy: GroupField | null;   // status / priority / project / tag / dueDate
-  visibleColumns: TaskField[];  // テーブル用
-  projectId: ID | null;         // 特定プロジェクトに絞ったビュー
+  filters: FilterCondition[]; // フェーズ1はすべて AND
+  sorts: SortRule[]; // 複数キー
+  groupBy: GroupField | null; // status / priority / project / tag / dueDate
+  visibleColumns: TaskField[]; // テーブル用
+  projectId: ID | null; // 特定プロジェクトに絞ったビュー
   order: number;
   createdAt: Timestamp;
   updatedAt: Timestamp;
@@ -138,20 +158,20 @@ interface View {
 
 ## 5. 画面一覧
 
-| 画面・部品 | 内容 | フェーズ |
-|---|---|---|
-| アプリ枠 | 左サイドバー＋メイン。スマホではサイドバーをドロワーに | 1 |
-| サイドバー | 保存したビュー、設定へのリンク（プロジェクト・スマートビューはフェーズ2） | 1 / 2 |
-| ビューのヘッダー | ビュー名、表示形式の切り替え、フィルター・並び替え・グループ化、「ビューを保存」 | 1 |
-| テーブルビュー | 列の表示/非表示、セルの直接編集、グループ見出し | 1 |
-| ボードビュー | ステータス別の列、D&D（キーボードでも可） | 1 |
-| リストビュー | シンプルな一覧（スマホの既定） | 1 |
-| タスク詳細パネル | 右側に開く（スマホは全画面）。プロパティと Markdown を編集 | 1 |
-| クイック追加 | 入力欄の外で `Q` キー、または画面上の「＋」ボタン | 1 |
-| 設定 | ステータス管理、タグ管理、バックアップ、ゴミ箱 | 1 |
-| 共通の表示 | 空・読み込み中・エラー、取り消しトースト | 1 |
-| カレンダー（月・週）／コマンドパレット（Ctrl/Cmd + K） | | 2 |
-| ショートカット一覧／ダークモード／PWA／繰り返し | | 3 |
+| 画面・部品                                             | 内容                                                                             | フェーズ |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------- | -------- |
+| アプリ枠                                               | 左サイドバー＋メイン。スマホではサイドバーをドロワーに                           | 1        |
+| サイドバー                                             | 保存したビュー、設定へのリンク（プロジェクト・スマートビューはフェーズ2）        | 1 / 2    |
+| ビューのヘッダー                                       | ビュー名、表示形式の切り替え、フィルター・並び替え・グループ化、「ビューを保存」 | 1        |
+| テーブルビュー                                         | 列の表示/非表示、セルの直接編集、グループ見出し                                  | 1        |
+| ボードビュー                                           | ステータス別の列、D&D（キーボードでも可）                                        | 1        |
+| リストビュー                                           | シンプルな一覧（スマホの既定）                                                   | 1        |
+| タスク詳細パネル                                       | 右側に開く（スマホは全画面）。プロパティと Markdown を編集                       | 1        |
+| クイック追加                                           | 入力欄の外で `Q` キー、または画面上の「＋」ボタン                                | 1        |
+| 設定                                                   | ステータス管理、タグ管理、バックアップ、ゴミ箱                                   | 1        |
+| 共通の表示                                             | 空・読み込み中・エラー、取り消しトースト                                         | 1        |
+| カレンダー（月・週）／コマンドパレット（Ctrl/Cmd + K） |                                                                                  | 2        |
+| ショートカット一覧／ダークモード／PWA／繰り返し        |                                                                                  | 3        |
 
 URL の例：`#/views/:viewId?task=:taskId`（開いているタスクも URL に含め、リロードで状態が戻る）
 

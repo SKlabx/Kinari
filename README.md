@@ -48,17 +48,17 @@ _準備中_
 
 ## 使っている技術
 
-| 用途 | 技術 |
-| --- | --- |
-| UI | React, TypeScript |
-| ビルド | Vite |
-| スタイル | Tailwind CSS |
-| データ保存 | IndexedDB（Dexie.js） |
-| ドラッグ＆ドロップ | dnd-kit |
-| 日付 | date-fns |
-| テスト | Vitest, Playwright |
-| Lint / 整形 | ESLint, Prettier |
-| 公開 | GitHub Actions, GitHub Pages |
+| 用途               | 技術                         |
+| ------------------ | ---------------------------- |
+| UI                 | React, TypeScript            |
+| ビルド             | Vite                         |
+| スタイル           | Tailwind CSS                 |
+| データ保存         | IndexedDB（Dexie.js）        |
+| ドラッグ＆ドロップ | dnd-kit                      |
+| 日付               | date-fns                     |
+| テスト             | Vitest, Playwright           |
+| Lint / 整形        | ESLint, Prettier             |
+| 公開               | GitHub Actions, GitHub Pages |
 
 ## ローカルでの起動方法
 
@@ -73,16 +73,16 @@ npm run dev
 
 ### よく使うコマンド
 
-| コマンド | 内容 |
-| --- | --- |
-| `npm run dev` | 開発サーバーを起動 |
-| `npm run build` | 本番用にビルド（`dist/` に出力） |
-| `npm run preview` | ビルド結果を確認 |
-| `npm run lint` | ESLint でチェック |
-| `npm run format` | Prettier で整形 |
-| `npm run typecheck` | 型チェック |
-| `npm test` | 単体テスト（Vitest） |
-| `npm run test:e2e` | E2E テスト（Playwright。先に `npm run build` が必要） |
+| コマンド            | 内容                                                  |
+| ------------------- | ----------------------------------------------------- |
+| `npm run dev`       | 開発サーバーを起動                                    |
+| `npm run build`     | 本番用にビルド（`dist/` に出力）                      |
+| `npm run preview`   | ビルド結果を確認                                      |
+| `npm run lint`      | ESLint でチェック                                     |
+| `npm run format`    | Prettier で整形                                       |
+| `npm run typecheck` | 型チェック                                            |
+| `npm test`          | 単体テスト（Vitest）                                  |
+| `npm run test:e2e`  | E2E テスト（Playwright。先に `npm run build` が必要） |
 
 ## 公開の仕組み
 

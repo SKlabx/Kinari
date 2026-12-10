@@ -1,0 +1,56 @@
+name: Maintenance
+
+# 作者の PC では Node.js を使えないため、次の 2 つは GitHub 上で行い、変更があれば main にコミットする。
+# - package-lock.json の作成・更新
+# - Prettier による整形
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: maintenance
+  cancel-in-progress: false
+
+jobs:
+  maintenance:
+    name: lockfile の更新と整形
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: git の設定
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+
+      - name: package-lock.json を更新
+        run: |
+          npm install --no-audit --no-fund
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "package-lock.json に変更はありません"
+          else
+            git commit -m "chore: update package-lock.json"
+          fi
+
+      - name: Prettier で整形
+        run: |
+          npm run format
+          git add -A
+          if git diff --cached --quiet; then
+            echo "整形による変更はありません"
+          else
+            git commit -m "style: format with prettier"
+          fi
+
+      - name: push
+        run: git push

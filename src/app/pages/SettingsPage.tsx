@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { PageHeader } from '../../components/PageHeader';
+import { BackupSettings } from '../../features/settings/BackupSettings';
 import { StatusSettings } from '../../features/settings/StatusSettings';
 import { TagSettings } from '../../features/settings/TagSettings';
 import { TrashSettings } from '../../features/settings/TrashSettings';
@@ -27,7 +28,7 @@ export function SettingsPage() {
         <TagSettings />
       </Section>
       <Section title="バックアップ">
-        <p className="text-sm text-ink-muted">準備中です。</p>
+        <BackupSettings />
       </Section>
       <Section title="ゴミ箱">
         <TrashSettings />

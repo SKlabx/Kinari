@@ -9,6 +9,7 @@ import { AllTasksPage } from './pages/AllTasksPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ViewPage } from './pages/ViewPage';
+import { ProjectPage } from './pages/ProjectPage';
 import { SmartViewPage } from './pages/SmartViewPage';
 import { RepositoriesProvider } from './RepositoriesProvider';
 
@@ -27,6 +28,7 @@ function AppRoutes() {
             <Route path="today" element={<SmartViewPage key="today" view="today" />} />
             <Route path="week" element={<SmartViewPage key="week" view="week" />} />
             <Route path="overdue" element={<SmartViewPage key="overdue" view="overdue" />} />
+            <Route path="projects/:projectId" element={<ProjectPage />} />
             <Route path="views/:viewId" element={<ViewPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="*" element={<NotFoundPage />} />

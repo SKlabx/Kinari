@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { PageHeader } from '../../components/PageHeader';
 import { BackupSettings } from '../../features/settings/BackupSettings';
+import { ProjectSettings } from '../../features/settings/ProjectSettings';
 import { StatusSettings } from '../../features/settings/StatusSettings';
 import { TagSettings } from '../../features/settings/TagSettings';
 import { TrashSettings } from '../../features/settings/TrashSettings';
@@ -26,6 +27,9 @@ export function SettingsPage() {
       </Section>
       <Section title="タグ">
         <TagSettings />
+      </Section>
+      <Section title="プロジェクト">
+        <ProjectSettings />
       </Section>
       <Section title="バックアップ">
         <BackupSettings />

@@ -1,6 +1,7 @@
 import { ListFilter, ListTodo } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui/States';
+import { tasksInProject } from '../../domain/projects';
 import { applyQuery, type QueryContext, type QueryResult } from '../../domain/query';
 import type { Task } from '../../domain/types';
 import { useNow } from '../../state/clock';
@@ -21,10 +22,18 @@ interface TaskCollectionProps {
   select?: (tasks: readonly Task[], ctx: QueryContext) => QueryResult;
   /** 表示するタスクがないときの表示 */
   emptyState?: ReactNode;
+  /** このプロジェクトのタスクだけを表示する（null・省略ならすべて） */
+  projectId?: string | null;
 }
 
 /** タスクを読み込み、ビューの設定（絞り込み・並び替え・グループ・表示形式）に従って表示する */
-export function TaskCollection({ settings, label, select, emptyState }: TaskCollectionProps) {
+export function TaskCollection({
+  settings,
+  label,
+  select,
+  emptyState,
+  projectId = null,
+}: TaskCollectionProps) {
   const tasks = useTasks();
   const statuses = useStatuses();
   const tags = useTags();
@@ -48,8 +57,10 @@ export function TaskCollection({ settings, label, select, emptyState }: TaskColl
       return null;
     }
     const ctx = { statuses: statuses.data, tags: tags.data, projects: projects.data, now };
-    return select ? select(tasks.data, ctx) : applyQuery(tasks.data, settings.query, ctx);
-  }, [tasks, statuses, tags, projects, settings.query, now, select]);
+    const scoped = tasksInProject(tasks.data, projectId);
+    const shown = select ? select(scoped, ctx) : applyQuery(scoped, settings.query, ctx);
+    return { ...shown, total: scoped.length };
+  }, [tasks, statuses, tags, projects, settings.query, now, select, projectId]);
 
   if ([tasks, statuses, tags, projects].some((s) => s.status === 'error')) {
     return (
@@ -61,11 +72,11 @@ export function TaskCollection({ settings, label, select, emptyState }: TaskColl
   }
   if (!ready || result === null) return <LoadingState />;
 
-  if (tasks.data.length === 0 && !emptyState) {
+  if (result.total === 0 && !emptyState) {
     return (
       <EmptyState
         icon={<ListTodo />}
-        title="タスクはまだありません"
+        title={projectId === null ? 'タスクはまだありません' : 'このプロジェクトのタスクはまだありません'}
         description="「新しいタスク」ボタンか、Q キーで追加できます。"
         action={<AddTaskButton />}
       />

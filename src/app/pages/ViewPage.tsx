@@ -19,6 +19,7 @@ import {
 import { useViews } from '../../state/liveData';
 import { useRepositories } from '../../state/repositoriesContext';
 import { showToast, showUndoToast } from '../../state/toastStore';
+import { useQuickAddProject } from '../../state/quickAddStore';
 import { PageContainer } from './PageContainer';
 
 /** 保存したビュー。設定を変えると「未保存の変更」になり、保存するか元に戻すかを選べる */
@@ -29,6 +30,7 @@ function ViewEditor({ view }: { view: View }) {
   const [draft, setDraft] = useState<ViewSettings>(saved);
   const [renaming, setRenaming] = useState(false);
   const dirty = !isSameSettings(draft, saved);
+  useQuickAddProject(view.projectId);
 
   function save() {
     const input = viewInputFromSettings(view.name, draft, view.projectId);
@@ -110,7 +112,7 @@ function ViewEditor({ view }: { view: View }) {
           </>
         )}
       </ViewToolbar>
-      <TaskCollection settings={draft} label={view.name} />
+      <TaskCollection settings={draft} label={view.name} projectId={view.projectId} />
       <NameDialog
         open={renaming}
         onOpenChange={setRenaming}

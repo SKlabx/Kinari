@@ -15,7 +15,7 @@ async function tabTo(page: Page, name: string, maxTabs = 40) {
     const focused = await page.evaluate(() => {
       const element = document.activeElement;
       if (!(element instanceof HTMLElement)) return '';
-      return element.getAttribute('aria-label') ?? element.textContent ?? '';
+      return element.getAttribute('aria-label') ?? element.textContent;
     });
     if (focused.trim() === name) return;
   }

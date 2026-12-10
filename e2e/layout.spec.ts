@@ -15,7 +15,7 @@ test.describe('パソコンの画面幅', () => {
     await expect(page).toHaveURL(/#\/settings$/);
     await expect(page.getByRole('heading', { level: 1, name: '設定' })).toBeVisible();
     for (const name of ['未着手', '進行中', '完了', '保留']) {
-      await expect(page.getByRole('main').getByText(name, { exact: true })).toBeVisible();
+      await expect(page.getByRole('textbox', { name: `「${name}」の名前` })).toHaveValue(name);
     }
   });
 

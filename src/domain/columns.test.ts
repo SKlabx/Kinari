@@ -3,10 +3,11 @@ import { normalizeVisibleColumns, setColumnVisible } from './columns';
 
 describe('normalizeVisibleColumns', () => {
   it('表示順にそろえ、重複と知らない列を除き、タイトルを必ず含める', () => {
-    expect(normalizeVisibleColumns(['tags', 'dueDate', 'tags', 'unknown', 42, 'project'])).toEqual([
+    expect(normalizeVisibleColumns(['project', 'tags', 'dueDate', 'tags', 'unknown', 42])).toEqual([
       'title',
       'dueDate',
       'tags',
+      'project',
     ]);
   });
 

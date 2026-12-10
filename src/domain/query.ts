@@ -348,7 +348,8 @@ export function groupTasks(
       break;
     case 'project':
       for (const project of sortByOrder(ctx.projects)) {
-        add(project.id, project.name, project.color, (t) => t.projectId === project.id);
+        const label = project.icon === '' ? project.name : `${project.icon} ${project.name}`;
+        add(project.id, label, project.color, (t) => t.projectId === project.id);
       }
       add('none', 'プロジェクトなし', null, (t) => t.projectId === null);
       break;

@@ -16,6 +16,7 @@ import {
   type FilterCondition,
   type FilterOperator,
   type FilterValue,
+  type Project,
   type StatusDef,
   type Tag,
   type TaskField,
@@ -53,6 +54,7 @@ function choicesFor(
   field: TaskField,
   statuses: readonly StatusDef[],
   tags: readonly Tag[],
+  projects: readonly Project[],
 ): Choice[] {
   switch (field) {
     case 'status':
@@ -63,6 +65,14 @@ function choicesFor(
       return [...tags]
         .sort((a, b) => a.name.localeCompare(b.name, 'ja'))
         .map((t) => ({ value: t.id, label: t.name }));
+    case 'project':
+      // アーカイブしたプロジェクトも選べるようにする（後ろに回す）
+      return sortByOrder(projects)
+        .sort((a, b) => Number(a.archived) - Number(b.archived))
+        .map((p) => ({
+          value: p.id,
+          label: `${p.icon === '' ? '' : `${p.icon} `}${p.name}${p.archived ? '（アーカイブ）' : ''}`,
+        }));
     default:
       return [];
   }
@@ -73,12 +83,14 @@ function ValueEditor({
   label,
   statuses,
   tags,
+  projects,
   onChange,
 }: {
   condition: FilterCondition;
   label: string;
   statuses: readonly StatusDef[];
   tags: readonly Tag[];
+  projects: readonly Project[];
   onChange: (value: FilterValue) => void;
 }) {
   const { field, value } = condition;
@@ -137,7 +149,7 @@ function ValueEditor({
   }
 
   const selected = Array.isArray(value) ? value : [];
-  const choices = choicesFor(field, statuses, tags);
+  const choices = choicesFor(field, statuses, tags, projects);
   return (
     <fieldset className="flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-1">
       <legend className="sr-only">{label}</legend>
@@ -168,11 +180,13 @@ export function FilterMenu({
   filters,
   statuses,
   tags,
+  projects,
   onChange,
 }: {
   filters: readonly FilterCondition[];
   statuses: readonly StatusDef[];
   tags: readonly Tag[];
+  projects: readonly Project[];
   onChange: (filters: FilterCondition[]) => void;
 }) {
   const headingId = useId();
@@ -260,6 +274,7 @@ export function FilterMenu({
                       label={`条件 ${n} の値`}
                       statuses={statuses}
                       tags={tags}
+                      projects={projects}
                       onChange={(value) => {
                         update(condition.id, { value });
                       }}

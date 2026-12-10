@@ -1,9 +1,6 @@
 import { TASK_FIELDS, type TaskField } from './types';
 
-/**
- * テーブルビューで使える列（並びは表示順）。
- * プロジェクトの列は、プロジェクト機能を作るフェーズ2で追加する。
- */
+/** テーブルビューで使える列（並びは表示順） */
 export const TABLE_COLUMNS = [
   'title',
   'status',
@@ -11,6 +8,7 @@ export const TABLE_COLUMNS = [
   'dueDate',
   'startDate',
   'tags',
+  'project',
   'createdAt',
   'updatedAt',
   'completedAt',

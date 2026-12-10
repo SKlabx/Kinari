@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useStatuses, useTags } from '../../state/liveData';
+import { useProjects, useStatuses, useTags } from '../../state/liveData';
 import { FilterMenu } from './query/FilterMenu';
 import { GroupSelect, SortMenu } from './query/SortMenu';
 import { ColumnsMenu, LayoutSwitcher } from './ViewControls';
@@ -18,6 +18,7 @@ export function ViewToolbar({
 }) {
   const statuses = useStatuses();
   const tags = useTags();
+  const projects = useProjects();
   const { query, layout } = settings;
 
   return (
@@ -32,6 +33,7 @@ export function ViewToolbar({
         filters={query.filters}
         statuses={statuses.status === 'ready' ? statuses.data : []}
         tags={tags.status === 'ready' ? tags.data : []}
+        projects={projects.status === 'ready' ? projects.data : []}
         onChange={(filters) => {
           onChange({ ...settings, query: { ...query, filters } });
         }}

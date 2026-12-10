@@ -168,6 +168,36 @@ describe('削除とゴミ箱', () => {
     expect((await repos.tasks.listDeleted()).map((t) => t.id)).toEqual([recent.id]);
     expect((await repos.tasks.list()).map((t) => t.id)).toEqual([active.id]);
   });
+
+  it('purge はゴミ箱のタスクとそのサブタスクだけを完全に削除する', async () => {
+    const parent = await repos.tasks.create({ title: '親' });
+    const child = await repos.tasks.create({ title: '子', parentId: parent.id });
+    const active = await repos.tasks.create({ title: '残す' });
+    const other = await repos.tasks.create({ title: '別のゴミ' });
+    await repos.tasks.softDelete(parent.id);
+    await repos.tasks.softDelete(other.id);
+
+    expect(await repos.tasks.purge([parent.id, active.id])).toBe(2);
+    expect(await repos.tasks.get(child.id)).toBeUndefined();
+    expect(await repos.tasks.get(active.id)).toBeDefined();
+    expect((await repos.tasks.listDeleted()).map((t) => t.id)).toEqual([other.id]);
+  });
+
+  it('ゴミ箱の変化を購読できる', async () => {
+    const task = await repos.tasks.create({ title: '消す' });
+    const seen: number[] = [];
+    const unsubscribe = repos.tasks.subscribeDeleted((tasks) => {
+      seen.push(tasks.length);
+    });
+    await vi.waitFor(() => {
+      expect(seen).toContain(0);
+    });
+    await repos.tasks.softDelete(task.id);
+    await vi.waitFor(() => {
+      expect(seen.at(-1)).toBe(1);
+    });
+    unsubscribe();
+  });
 });
 
 describe('ステータス', () => {
@@ -190,6 +220,7 @@ describe('ステータス', () => {
   });
 
   it('削除すると、そのステータスのタスクは移し先に移り、completedAt も合わせる', async () => {
+    await repos.statuses.create({ name: 'アーカイブ', color: 'gray', category: 'done' });
     const done = await statusByName('完了');
     const todo = await statusByName('未着手');
     const task = await repos.tasks.create({ title: '終わった', statusId: done.id });
@@ -199,7 +230,20 @@ describe('ステータス', () => {
     const moved = await repos.tasks.get(task.id);
     expect(moved?.statusId).toBe(todo.id);
     expect(moved?.completedAt).toBeNull();
-    expect(await repos.statuses.list()).toHaveLength(3);
+    expect(await repos.statuses.list()).toHaveLength(4);
+  });
+
+  it('種類が「完了」の最後の 1 つは、削除も種類の変更もできない', async () => {
+    const done = await statusByName('完了');
+    const todo = await statusByName('未着手');
+    await expectDomainError(repos.statuses.remove(done.id, todo.id), 'last-done-status');
+    await expectDomainError(
+      repos.statuses.update(done.id, { category: 'todo' }),
+      'last-done-status',
+    );
+    await repos.statuses.create({ name: '終了', color: 'gray', category: 'done' });
+    await repos.statuses.update(done.id, { category: 'todo' });
+    expect((await statusByName('完了')).category).toBe('todo');
   });
 
   it('カテゴリを完了に変えると、そのステータスのタスクに completedAt が入る', async () => {
@@ -217,8 +261,8 @@ describe('ステータス', () => {
 
   it('最後の 1 つは削除できない', async () => {
     const statuses = await repos.statuses.list();
-    const [keep, ...rest] = statuses;
-    if (!keep) throw new Error('ステータスがありません');
+    const keep = await statusByName('完了');
+    const rest = statuses.filter((status) => status.id !== keep.id);
     for (const status of rest) {
       await repos.statuses.remove(status.id, keep.id);
     }

@@ -3,6 +3,7 @@ export type DomainErrorCode =
   | 'not-found'
   | 'invalid-parent'
   | 'last-status'
+  | 'last-done-status'
   | 'invalid-replacement'
   | 'duplicate-name';
 

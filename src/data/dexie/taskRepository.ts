@@ -29,15 +29,17 @@ export function createTaskRepository(db: KinariDB, deps: RepositoryDeps): TaskRe
     return sortByOrder(tasks.filter((task) => task.deletedAt === null));
   }
 
+  async function listDeleted(): Promise<Task[]> {
+    const tasks = await db.tasks.toArray();
+    return tasks
+      .filter((task) => task.deletedAt !== null)
+      .sort((a, b) => (b.deletedAt ?? '').localeCompare(a.deletedAt ?? ''));
+  }
+
   return {
     list: listActive,
 
-    async listDeleted() {
-      const tasks = await db.tasks.toArray();
-      return tasks
-        .filter((task) => task.deletedAt !== null)
-        .sort((a, b) => (b.deletedAt ?? '').localeCompare(a.deletedAt ?? ''));
-    },
+    listDeleted,
 
     get(id) {
       return db.tasks.get(id);
@@ -115,8 +117,29 @@ export function createTaskRepository(db: KinariDB, deps: RepositoryDeps): TaskRe
       return db.tasks.where('deletedAt').below(deletedBefore.toISOString()).delete();
     },
 
+    purge(ids) {
+      return db.transaction('rw', db.tasks, async () => {
+        const tasks = await db.tasks.toArray();
+        const byId = new Map(tasks.map((task) => [task.id, task]));
+        const targets = new Set<ID>();
+        for (const id of ids) {
+          if (byId.get(id)?.deletedAt == null) continue;
+          targets.add(id);
+          for (const childId of descendantIds(id, tasks)) {
+            if (byId.get(childId)?.deletedAt != null) targets.add(childId);
+          }
+        }
+        await db.tasks.bulkDelete([...targets]);
+        return targets.size;
+      });
+    },
+
     subscribe(listener, onError) {
       return subscribeQuery(listActive, listener, onError);
+    },
+
+    subscribeDeleted(listener, onError) {
+      return subscribeQuery(listDeleted, listener, onError);
     },
   };
 }

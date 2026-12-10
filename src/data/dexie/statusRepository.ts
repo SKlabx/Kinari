@@ -15,6 +15,16 @@ function assertUniqueName(statuses: readonly StatusDef[], name: string, exceptId
   }
 }
 
+/** 「完了」の種類のステータスがなくなると、チェックボックスで完了にできなくなるため残す */
+function assertDoneRemains(statuses: readonly StatusDef[], changedId: ID): void {
+  if (!statuses.some((status) => status.id !== changedId && status.category === 'done')) {
+    throw new DomainError(
+      'last-done-status',
+      '種類が「完了」のステータスは最低 1 つ必要です',
+    );
+  }
+}
+
 export function createStatusRepository(db: KinariDB, deps: RepositoryDeps): StatusRepository {
   async function list(): Promise<StatusDef[]> {
     return sortByOrder(await db.statuses.toArray());
@@ -50,6 +60,9 @@ export function createStatusRepository(db: KinariDB, deps: RepositoryDeps): Stat
           next.name = requireName(patch.name);
           assertUniqueName(statuses, next.name, id);
         }
+        if (current.category === 'done' && next.category !== 'done') {
+          assertDoneRemains(statuses, id);
+        }
         if (current.category !== next.category) {
           // 完了カテゴリに出入りしたら、このステータスのタスクの完了時刻も合わせる
           const now = timestamp(deps);
@@ -78,6 +91,7 @@ export function createStatusRepository(db: KinariDB, deps: RepositoryDeps): Stat
         if (statuses.length <= 1) {
           throw new DomainError('last-status', 'ステータスは最低 1 つ必要です');
         }
+        if (target.category === 'done') assertDoneRemains(statuses, id);
         const replacement = statuses.find((status) => status.id === replacementId);
         if (!replacement || replacement.id === id) {
           throw new DomainError('invalid-replacement', '移し先のステータスを選んでください');

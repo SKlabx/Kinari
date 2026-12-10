@@ -60,3 +60,11 @@ export function useProjects(): LiveState<Project[]> {
     useCallback<Subscribe<Project[]>>((l, e) => projects.subscribe(l, e), [projects]),
   );
 }
+
+/** ゴミ箱のタスク（削除が新しい順） */
+export function useDeletedTasks(): LiveState<Task[]> {
+  const { tasks } = useRepositories();
+  return useLiveData(
+    useCallback<Subscribe<Task[]>>((l, e) => tasks.subscribeDeleted(l, e), [tasks]),
+  );
+}

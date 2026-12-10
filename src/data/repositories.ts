@@ -32,8 +32,15 @@ export interface TaskRepository {
   restore(ids: readonly ID[]): Promise<ID[]>;
   /** 指定日時より前にゴミ箱に入れたタスクを完全に削除し、件数を返す */
   purgeDeleted(deletedBefore: Date): Promise<number>;
+  /**
+   * ゴミ箱のタスクを完全に削除し、件数を返す。ゴミ箱にあるサブタスクも一緒に消す。
+   * ゴミ箱に入っていないタスクは消さない
+   */
+  purge(ids: readonly ID[]): Promise<number>;
   /** ゴミ箱に入っていないタスクの変化を購読する */
   subscribe(listener: Listener<Task[]>, onError?: ErrorListener): Unsubscribe;
+  /** ゴミ箱のタスク（削除が新しい順）の変化を購読する */
+  subscribeDeleted(listener: Listener<Task[]>, onError?: ErrorListener): Unsubscribe;
 }
 
 export interface StatusInput {
@@ -47,7 +54,10 @@ export interface StatusRepository {
   list(): Promise<StatusDef[]>;
   create(input: StatusInput): Promise<StatusDef>;
   update(id: ID, patch: StatusPatch): Promise<StatusDef>;
-  /** 削除する。そのステータスのタスクは replacementId のステータスに移す */
+  /**
+   * 削除する。そのステータスのタスクは replacementId のステータスに移す。
+   * 最後の 1 つと、種類が「完了」の最後の 1 つは削除できない
+   */
   remove(id: ID, replacementId: ID): Promise<void>;
   subscribe(listener: Listener<StatusDef[]>, onError?: ErrorListener): Unsubscribe;
 }

@@ -91,12 +91,13 @@ test('マウスで同じ列の中の順番を入れ替えられる', async ({ pa
   );
   await expect(todo.getByRole('listitem')).toContainText(['カードC', 'カードA', 'カードB']);
 
+  // 保存されたデータで確かめる（リスト表示は保存済みの内容を表示する）
+  await page.getByRole('button', { name: 'リスト', exact: true }).click();
+  const list = page.getByRole('list', { name: 'すべてのタスク' }).getByRole('listitem');
+  await expect(list).toContainText(['カードC', 'カードA', 'カードB']);
+
   await page.reload();
-  await expect(column(page, '未着手').getByRole('listitem')).toContainText([
-    'カードC',
-    'カードA',
-    'カードB',
-  ]);
+  await expect(list).toContainText(['カードC', 'カードA', 'カードB']);
 });
 
 test('キーボードでも別の列へ動かせる', async ({ page }) => {
@@ -105,8 +106,11 @@ test('キーボードでも別の列へ動かせる', async ({ page }) => {
 
   const handle = page.getByRole('button', { name: '「キーで動かす」を移動' });
   await handle.focus();
+  // dnd-kit は持ち上げた直後からキーを受け付けるまでに少し時間がかかる
   await page.keyboard.press('Space');
+  await page.waitForTimeout(200);
   await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(400);
   await page.keyboard.press('Space');
 
   await expect(
@@ -115,6 +119,15 @@ test('キーボードでも別の列へ動かせる', async ({ page }) => {
 });
 
 test('完了の列へ動かすと完了になる', async ({ page }) => {
+  // 失敗したときに原因がわかるよう、画面のエラーを集めておく
+  const errors: string[] = [];
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  page.on('pageerror', (error) => {
+    errors.push(error.message);
+  });
+
   await addTask(page, '終わらせる');
   await page.getByRole('button', { name: 'ボード', exact: true }).click();
   await drag(
@@ -127,7 +140,11 @@ test('完了の列へ動かすと完了になる', async ({ page }) => {
   ).toBeVisible();
 
   await page.getByRole('button', { name: 'リスト', exact: true }).click();
-  await expect(page.getByRole('checkbox', { name: '「終わらせる」を未完了に戻す' })).toBeChecked();
+  const row = page.getByRole('list', { name: 'すべてのタスク' }).getByRole('listitem');
+  await expect(
+    page.getByRole('checkbox', { name: '「終わらせる」を未完了に戻す' }),
+    `画面のエラー：${errors.join(' | ') || 'なし'}／行の内容：${(await row.allTextContents()).join(' | ')}`,
+  ).toBeChecked();
 });
 
 test('カードの名前を押すと詳細パネルが開く', async ({ page }) => {

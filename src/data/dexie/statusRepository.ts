@@ -88,11 +88,11 @@ export function createStatusRepository(db: KinariDB, deps: RepositoryDeps): Stat
         if (statuses.length <= 1) {
           throw new DomainError('last-status', 'ステータスは最低 1 つ必要です');
         }
-        if (target.category === 'done') assertDoneRemains(statuses, id);
         const replacement = statuses.find((status) => status.id === replacementId);
         if (!replacement || replacement.id === id) {
           throw new DomainError('invalid-replacement', '移し先のステータスを選んでください');
         }
+        if (target.category === 'done') assertDoneRemains(statuses, id);
         const now = timestamp(deps);
         await db.tasks
           .where('statusId')

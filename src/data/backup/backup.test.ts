@@ -129,7 +129,9 @@ describe('parseBackup', () => {
 
   it('形が違えば、場所を添えて返す', () => {
     const broken = sample({ tasks: [task('a', { dueDate: '12/24' })] });
-    expect(errorOf(fileText(broken))).toMatch(/^データの形が正しくありません（tasks\[0\]\.dueDate：/);
+    expect(errorOf(fileText(broken))).toMatch(
+      /^データの形が正しくありません（tasks\[0\]\.dueDate：/,
+    );
   });
 });
 

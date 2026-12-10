@@ -16,9 +16,7 @@ export interface BackupFile {
   data: BackupData;
 }
 
-export type BackupParseResult =
-  | { ok: true; backup: BackupFile }
-  | { ok: false; error: string };
+export type BackupParseResult = { ok: true; backup: BackupFile } | { ok: false; error: string };
 
 export function createBackupFile(data: BackupData, now: Date): BackupFile {
   return {
@@ -130,7 +128,10 @@ export function parseBackup(text: string): BackupParseResult {
   try {
     json = JSON.parse(text);
   } catch {
-    return { ok: false, error: 'JSON として読み取れませんでした。ファイルが壊れていないか確かめてください' };
+    return {
+      ok: false,
+      error: 'JSON として読み取れませんでした。ファイルが壊れていないか確かめてください',
+    };
   }
 
   const envelope = backupEnvelopeSchema.safeParse(json);

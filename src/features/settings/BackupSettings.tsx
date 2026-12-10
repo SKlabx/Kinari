@@ -35,7 +35,9 @@ export function BackupSettings() {
       .then((data) => {
         const now = new Date();
         downloadTextFile(backupFileName(now), serializeBackup(createBackupFile(data, now)));
-        showToast({ message: `バックアップを書き出しました（タスク ${String(data.tasks.length)} 件）` });
+        showToast({
+          message: `バックアップを書き出しました（タスク ${String(data.tasks.length)} 件）`,
+        });
       })
       .catch((caught: unknown) => {
         reportActionError(caught, '書き出せませんでした。もう一度お試しください');
@@ -111,8 +113,7 @@ export function BackupSettings() {
           pending ? (
             <div className="space-y-2">
               <p>
-                {format(new Date(pending.exportedAt), 'yyyy年M月d日 H:mm')}{' '}
-                に書き出したデータです。
+                {format(new Date(pending.exportedAt), 'yyyy年M月d日 H:mm')} に書き出したデータです。
               </p>
               <p>{describeContents(pending)}</p>
               <p className="font-medium text-ink">

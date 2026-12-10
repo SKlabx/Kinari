@@ -29,14 +29,14 @@ interface TaskTableViewProps {
 /** 列ごとの幅の目安（表が横に長くなりすぎないように） */
 const COLUMN_WIDTHS: Record<TableColumn, string> = {
   title: 'min-w-64',
-  status: 'w-36',
-  priority: 'w-24',
-  dueDate: 'w-56',
-  startDate: 'w-56',
+  status: 'min-w-36',
+  priority: 'min-w-24',
+  dueDate: 'min-w-44',
+  startDate: 'min-w-44',
   tags: 'min-w-40',
-  createdAt: 'w-36',
-  updatedAt: 'w-36',
-  completedAt: 'w-36',
+  createdAt: 'min-w-36',
+  updatedAt: 'min-w-36',
+  completedAt: 'min-w-36',
 };
 
 interface RowProps {

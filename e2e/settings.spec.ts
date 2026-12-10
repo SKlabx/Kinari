@@ -90,7 +90,9 @@ test('種類が「完了」の最後のステータスは、種類を変えら�
   await openSettings(page);
   const kind = page.getByLabel('「完了」の種類');
   await kind.selectOption({ label: '種類：未着手' });
-  await expect(page.getByText('種類が「完了」のステータスは最低 1 つ必要です', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('種類が「完了」のステータスは最低 1 つ必要です', { exact: true }),
+  ).toBeVisible();
   await expect(kind).toHaveValue('done');
 });
 

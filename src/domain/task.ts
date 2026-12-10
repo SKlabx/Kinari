@@ -1,0 +1,197 @@
+import { mergeDefined } from '../lib/object';
+import { DomainError } from './errors';
+import { sortByOrder } from './order';
+import {
+  PRIORITIES,
+  type DateOnly,
+  type ID,
+  type Priority,
+  type StatusCategory,
+  type StatusDef,
+  type Task,
+  type TimeOfDay,
+  type Timestamp,
+} from './types';
+import { MAX_TITLE_LENGTH, isDateOnly, isTimeOfDay } from './validation';
+
+/** 利用者が編集できるタスクの項目 */
+export type TaskEditableFields = Pick<
+  Task,
+  | 'title'
+  | 'statusId'
+  | 'priority'
+  | 'dueDate'
+  | 'dueTime'
+  | 'startDate'
+  | 'startTime'
+  | 'tagIds'
+  | 'projectId'
+  | 'parentId'
+  | 'body'
+  | 'order'
+>;
+
+/** 部分更新。undefined の項目は変更しない。null は「値を消す」 */
+export type TaskPatch = Partial<TaskEditableFields>;
+
+export interface NewTaskInput {
+  title: string;
+  /** 省略すると、カテゴリ「未着手」の先頭のステータスになる */
+  statusId?: ID;
+  priority?: Priority | null;
+  dueDate?: DateOnly | null;
+  dueTime?: TimeOfDay | null;
+  startDate?: DateOnly | null;
+  startTime?: TimeOfDay | null;
+  tagIds?: ID[];
+  projectId?: ID | null;
+  parentId?: ID | null;
+  body?: string;
+}
+
+export interface BuildTaskContext {
+  id: ID;
+  now: Timestamp;
+  order: number;
+  statuses: readonly StatusDef[];
+}
+
+function requireStatus(statuses: readonly StatusDef[], statusId: ID): StatusDef {
+  const status = statuses.find((s) => s.id === statusId);
+  if (!status) {
+    throw new DomainError('not-found', 'ステータスが見つかりません');
+  }
+  return status;
+}
+
+/** 新しいタスクの既定のステータス：カテゴリ「未着手」の先頭。なければ並び順の先頭 */
+export function defaultStatusId(statuses: readonly StatusDef[]): ID {
+  const sorted = sortByOrder(statuses);
+  const status = sorted.find((s) => s.category === 'todo') ?? sorted[0];
+  if (!status) {
+    throw new DomainError('not-found', 'ステータスがありません');
+  }
+  return status.id;
+}
+
+/**
+ * ステータスが変わったときの completedAt を決める。
+ * 完了カテゴリに入ったら今の時刻、完了のままなら元の時刻を保ち、完了から外れたら消す。
+ */
+export function resolveCompletedAt(
+  previous: Timestamp | null,
+  previousCategory: StatusCategory | undefined,
+  nextCategory: StatusCategory,
+  now: Timestamp,
+): Timestamp | null {
+  if (nextCategory !== 'done') return null;
+  if (previousCategory === 'done' && previous !== null) return previous;
+  return now;
+}
+
+/** 項目の形式を検証し、正規化する（前後の空白を除く、日付がなければ時刻も消す、など） */
+export function normalizeTaskFields(fields: TaskEditableFields): TaskEditableFields {
+  const title = fields.title.trim();
+  if (title.length > MAX_TITLE_LENGTH) {
+    throw new DomainError(
+      'validation',
+      `タイトルは${String(MAX_TITLE_LENGTH)}文字以内で入力してください`,
+    );
+  }
+  if (fields.priority !== null && !PRIORITIES.includes(fields.priority)) {
+    throw new DomainError('validation', '優先度の値が正しくありません');
+  }
+  for (const date of [fields.dueDate, fields.startDate]) {
+    if (date !== null && !isDateOnly(date)) {
+      throw new DomainError('validation', '日付の形式が正しくありません');
+    }
+  }
+  for (const time of [fields.dueTime, fields.startTime]) {
+    if (time !== null && !isTimeOfDay(time)) {
+      throw new DomainError('validation', '時刻の形式が正しくありません');
+    }
+  }
+  if (!Number.isFinite(fields.order)) {
+    throw new DomainError('validation', '並び順の値が正しくありません');
+  }
+  return {
+    ...fields,
+    title,
+    dueTime: fields.dueDate === null ? null : fields.dueTime,
+    startTime: fields.startDate === null ? null : fields.startTime,
+    tagIds: [...new Set(fields.tagIds)],
+  };
+}
+
+/** 入力から新しいタスクを組み立てる（保存はしない） */
+export function buildTask(input: NewTaskInput, context: BuildTaskContext): Task {
+  const statusId = input.statusId ?? defaultStatusId(context.statuses);
+  const status = requireStatus(context.statuses, statusId);
+  const fields = normalizeTaskFields({
+    title: input.title,
+    statusId,
+    priority: input.priority ?? null,
+    dueDate: input.dueDate ?? null,
+    dueTime: input.dueTime ?? null,
+    startDate: input.startDate ?? null,
+    startTime: input.startTime ?? null,
+    tagIds: input.tagIds ?? [],
+    projectId: input.projectId ?? null,
+    parentId: input.parentId ?? null,
+    body: input.body ?? '',
+    order: context.order,
+  });
+  return {
+    id: context.id,
+    ...fields,
+    createdAt: context.now,
+    updatedAt: context.now,
+    completedAt: status.category === 'done' ? context.now : null,
+    deletedAt: null,
+  };
+}
+
+function editableFieldsOf(task: Task): TaskEditableFields {
+  return {
+    title: task.title,
+    statusId: task.statusId,
+    priority: task.priority,
+    dueDate: task.dueDate,
+    dueTime: task.dueTime,
+    startDate: task.startDate,
+    startTime: task.startTime,
+    tagIds: task.tagIds,
+    projectId: task.projectId,
+    parentId: task.parentId,
+    body: task.body,
+    order: task.order,
+  };
+}
+
+/** タスクに部分更新を当てた新しいタスクを返す（保存はしない。親子関係の検証は呼び出し側で行う） */
+export function applyTaskPatch(
+  task: Task,
+  patch: TaskPatch,
+  statuses: readonly StatusDef[],
+  now: Timestamp,
+): Task {
+  const fields = normalizeTaskFields(mergeDefined(editableFieldsOf(task), patch));
+  const nextStatus = requireStatus(statuses, fields.statusId);
+  const previousCategory = statuses.find((s) => s.id === task.statusId)?.category;
+  return {
+    ...task,
+    ...fields,
+    completedAt: resolveCompletedAt(
+      task.completedAt,
+      previousCategory,
+      nextStatus.category,
+      now,
+    ),
+    updatedAt: now,
+  };
+}
+
+/** タスクが完了しているか（ステータスのカテゴリで判定） */
+export function isTaskDone(task: Task, statuses: readonly StatusDef[]): boolean {
+  return statuses.find((s) => s.id === task.statusId)?.category === 'done';
+}

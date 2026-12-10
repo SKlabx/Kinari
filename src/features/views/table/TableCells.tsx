@@ -165,7 +165,11 @@ export function DateCell({
 
   function saveDate(value: string | null) {
     if (field === 'due') {
-      saveTaskPatch(repositories, task.id, value === null ? { dueDate: null, dueTime: null } : { dueDate: value });
+      saveTaskPatch(
+        repositories,
+        task.id,
+        value === null ? { dueDate: null, dueTime: null } : { dueDate: value },
+      );
     } else {
       saveTaskPatch(
         repositories,
@@ -176,7 +180,11 @@ export function DateCell({
   }
 
   function saveTime(value: string | null) {
-    saveTaskPatch(repositories, task.id, field === 'due' ? { dueTime: value } : { startTime: value });
+    saveTaskPatch(
+      repositories,
+      task.id,
+      field === 'due' ? { dueTime: value } : { startTime: value },
+    );
   }
 
   return (
@@ -226,7 +234,10 @@ export function TagsCell({ task, tags }: { task: Task; tags: readonly Tag[] }) {
           assigned.map((tag) => (
             <span
               key={tag.id}
-              className={cx('rounded px-1.5 py-0.5 text-xs font-medium', COLOR_STYLES[tag.color].chip)}
+              className={cx(
+                'rounded px-1.5 py-0.5 text-xs font-medium',
+                COLOR_STYLES[tag.color].chip,
+              )}
             >
               {tag.name}
             </span>

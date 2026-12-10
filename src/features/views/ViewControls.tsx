@@ -26,7 +26,11 @@ export function LayoutSwitcher({
   onChange: (layout: TaskLayout) => void;
 }) {
   return (
-    <div role="group" aria-label="表示形式" className="flex gap-0.5 rounded-md bg-paper-sunken p-0.5">
+    <div
+      role="group"
+      aria-label="表示形式"
+      className="flex gap-0.5 rounded-md bg-paper-sunken p-0.5"
+    >
       {LAYOUTS.map(({ value: layout, label, icon: Icon }) => (
         <button
           key={layout}

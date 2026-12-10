@@ -17,7 +17,11 @@ describe('normalizeVisibleColumns', () => {
 
 describe('setColumnVisible', () => {
   it('列を表示に加えると、表示順の位置に入る', () => {
-    expect(setColumnVisible(['title', 'tags'], 'status', true)).toEqual(['title', 'status', 'tags']);
+    expect(setColumnVisible(['title', 'tags'], 'status', true)).toEqual([
+      'title',
+      'status',
+      'tags',
+    ]);
   });
 
   it('列を非表示にできる', () => {

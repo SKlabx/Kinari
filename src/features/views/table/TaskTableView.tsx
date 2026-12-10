@@ -117,7 +117,13 @@ function TaskTableRow({ task, statuses, tags, columns, now, onOpen }: RowProps) 
 }
 
 /** 表形式の一覧。セルをその場で編集できる（PC での既定の表示） */
-export function TaskTableView({ tasks, statuses, tags, visibleColumns, label }: TaskTableViewProps) {
+export function TaskTableView({
+  tasks,
+  statuses,
+  tags,
+  visibleColumns,
+  label,
+}: TaskTableViewProps) {
   const now = useNow();
   const { openTask } = useTaskPanel();
   return (

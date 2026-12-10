@@ -30,7 +30,9 @@ test.describe('PC', () => {
     for (const name of ['タイトル', 'ステータス', '優先度', '期日', 'タグ']) {
       await expect(table(page).getByRole('columnheader', { name, exact: true })).toBeVisible();
     }
-    await expect(table(page).getByRole('textbox', { name: '「表のタスク」のタイトル' })).toBeVisible();
+    await expect(
+      table(page).getByRole('textbox', { name: '「表のタスク」のタイトル' }),
+    ).toBeVisible();
   });
 
   test('セルでタイトルを直接書き換えられる（Esc で取り消し）', async ({ page }) => {
@@ -38,9 +40,9 @@ test.describe('PC', () => {
     const input = table(page).getByRole('textbox', { name: '「元の名前」のタイトル' });
     await input.fill('新しい名前');
     await input.press('Enter');
-    await expect(table(page).getByRole('textbox', { name: '「新しい名前」のタイトル' })).toHaveValue(
-      '新しい名前',
-    );
+    await expect(
+      table(page).getByRole('textbox', { name: '「新しい名前」のタイトル' }),
+    ).toHaveValue('新しい名前');
 
     const renamed = table(page).getByRole('textbox', { name: '「新しい名前」のタイトル' });
     await renamed.fill('取り消す名前');
@@ -48,7 +50,9 @@ test.describe('PC', () => {
     await expect(renamed).toHaveValue('新しい名前');
 
     await page.reload();
-    await expect(table(page).getByRole('textbox', { name: '「新しい名前」のタイトル' })).toBeVisible();
+    await expect(
+      table(page).getByRole('textbox', { name: '「新しい名前」のタイトル' }),
+    ).toBeVisible();
   });
 
   test('ステータス・優先度・期日をセルで変えられ、過ぎた期日は期限切れになる', async ({ page }) => {
@@ -63,7 +67,9 @@ test.describe('PC', () => {
 
     await page.reload();
     await expect(t.getByLabel('「請求」のステータス')).toHaveValue(/.+/);
-    await expect(t.getByLabel('「請求」のステータス').locator('option:checked')).toHaveText('進行中');
+    await expect(t.getByLabel('「請求」のステータス').locator('option:checked')).toHaveText(
+      '進行中',
+    );
     await expect(t.getByLabel('「請求」の優先度').locator('option:checked')).toHaveText('高');
     await expect(t.getByLabel('「請求」の期日の時刻')).toHaveValue('18:30');
   });
@@ -75,7 +81,9 @@ test.describe('PC', () => {
     await page.keyboard.press('Escape');
 
     await table(page).getByRole('checkbox', { name: '「提出」を完了にする' }).click();
-    await expect(table(page).getByRole('checkbox', { name: '「提出」を未完了に戻す' })).toBeChecked();
+    await expect(
+      table(page).getByRole('checkbox', { name: '「提出」を未完了に戻す' }),
+    ).toBeChecked();
     await expect(table(page).getByText(/^\d{4}\/\d{2}\/\d{2} \d{2}:\d{2}$/)).toBeVisible();
   });
 

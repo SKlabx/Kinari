@@ -100,6 +100,7 @@ export function TaskCollection({
       return (
         <TaskTableView
           tasks={result.tasks}
+          allTasks={tasks.data}
           groups={result.groups}
           statuses={statuses.data}
           tags={tags.data}
@@ -121,6 +122,7 @@ export function TaskCollection({
       return (
         <TaskListView
           tasks={result.tasks}
+          allTasks={tasks.data}
           groups={result.groups}
           statuses={statuses.data}
           label={label}

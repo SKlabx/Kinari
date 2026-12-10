@@ -3,16 +3,19 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 import { ColorBadge } from '../../../components/ColorBadge';
 import { isOverdue, statusIdForCompletion } from '../../../domain/completion';
 import { isTaskDone } from '../../../domain/task';
-import type { StatusDef, Task } from '../../../domain/types';
+import type { TaskTreeRow } from '../../../domain/taskTree';
+import type { StatusDef } from '../../../domain/types';
 import { cx } from '../../../lib/cx';
 import { formatDue } from '../../../lib/date';
 import { useRepositories } from '../../../state/repositoriesContext';
 import { showToast } from '../../../state/toastStore';
 import { PRIORITY_COLORS, PRIORITY_LABELS } from '../../tasks/labels';
 import { deleteTaskWithUndo, reportActionError } from '../../tasks/taskActions';
+import { ProgressBadge, TreeToggle } from '../tree/TreeControls';
+import { indentStyle } from '../tree/useTaskTree';
 
 interface TaskRowProps {
-  task: Task;
+  row: TaskTreeRow;
   statuses: readonly StatusDef[];
   now: Date;
   onOpen: (id: string) => void;
@@ -21,7 +24,8 @@ interface TaskRowProps {
 const iconButtonClass =
   'inline-flex size-8 shrink-0 items-center justify-center rounded-md text-ink-muted hover:bg-paper-sunken hover:text-ink [&_svg]:size-4';
 
-export function TaskRow({ task, statuses, now, onOpen }: TaskRowProps) {
+export function TaskRow({ row, statuses, now, onOpen }: TaskRowProps) {
+  const { task } = row;
   const repositories = useRepositories();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(task.title);
@@ -79,7 +83,8 @@ export function TaskRow({ task, statuses, now, onOpen }: TaskRowProps) {
   }
 
   return (
-    <li className="group flex items-center gap-3 py-2.5">
+    <li className="group flex items-center gap-2 py-2.5" style={indentStyle(row.depth)}>
+      <TreeToggle row={row} title={title} />
       <input
         type="checkbox"
         checked={done}
@@ -120,6 +125,7 @@ export function TaskRow({ task, statuses, now, onOpen }: TaskRowProps) {
           </button>
         )}
         <div className="mt-1 flex flex-wrap items-center gap-2 empty:hidden">
+          <ProgressBadge progress={row.progress} />
           {task.dueDate !== null && (
             <span
               className={cx(

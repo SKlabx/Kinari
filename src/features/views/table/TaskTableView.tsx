@@ -4,8 +4,11 @@ import { COLUMN_LABELS, type TableColumn } from '../../../domain/columns';
 import { isOverdue, statusIdForCompletion } from '../../../domain/completion';
 import { isTaskDone } from '../../../domain/task';
 import type { TaskGroup } from '../../../domain/query';
+import type { TaskTreeRow } from '../../../domain/taskTree';
 import type { StatusDef, Tag, Task } from '../../../domain/types';
 import { GroupHeading } from '../GroupHeading';
+import { ProgressBadge, TreeToggle } from '../tree/TreeControls';
+import { indentStyle, useTaskTree } from '../tree/useTaskTree';
 import { cx } from '../../../lib/cx';
 import { useNow } from '../../../state/clock';
 import { useRepositories } from '../../../state/repositoriesContext';
@@ -23,6 +26,8 @@ import {
 
 interface TaskTableViewProps {
   tasks: readonly Task[];
+  /** 進み具合を数えるための、すべてのタスク */
+  allTasks: readonly Task[];
   statuses: readonly StatusDef[];
   tags: readonly Tag[];
   visibleColumns: readonly TableColumn[];
@@ -46,7 +51,7 @@ const COLUMN_WIDTHS: Record<TableColumn, string> = {
 };
 
 interface RowProps {
-  task: Task;
+  row: TaskTreeRow;
   statuses: readonly StatusDef[];
   tags: readonly Tag[];
   columns: readonly TableColumn[];
@@ -54,7 +59,8 @@ interface RowProps {
   onOpen: (id: string) => void;
 }
 
-function TaskTableRow({ task, statuses, tags, columns, now, onOpen }: RowProps) {
+function TaskTableRow({ row, statuses, tags, columns, now, onOpen }: RowProps) {
+  const { task } = row;
   const repositories = useRepositories();
   const done = isTaskDone(task, statuses);
   const title = task.title === '' ? '無題' : task.title;
@@ -70,7 +76,15 @@ function TaskTableRow({ task, statuses, tags, columns, now, onOpen }: RowProps) 
   function renderCell(column: TableColumn): ReactNode {
     switch (column) {
       case 'title':
-        return <TitleCell task={task} done={done} onOpen={onOpen} />;
+        return (
+          <div className="flex items-center gap-1" style={indentStyle(row.depth)}>
+            <TreeToggle row={row} title={title} />
+            <div className="min-w-0 flex-1">
+              <TitleCell task={task} done={done} onOpen={onOpen} />
+            </div>
+            <ProgressBadge progress={row.progress} />
+          </div>
+        );
       case 'status':
         return <StatusCell task={task} statuses={statuses} />;
       case 'priority':
@@ -127,6 +141,7 @@ function TaskTableRow({ task, statuses, tags, columns, now, onOpen }: RowProps) 
 /** 表形式の一覧。セルをその場で編集できる（PC での既定の表示） */
 export function TaskTableView({
   tasks,
+  allTasks,
   statuses,
   tags,
   visibleColumns,
@@ -135,11 +150,12 @@ export function TaskTableView({
 }: TaskTableViewProps) {
   const now = useNow();
   const { openTask } = useTaskPanel();
-  const renderRows = (rows: readonly Task[]) =>
-    rows.map((task) => (
+  const toRows = useTaskTree(allTasks, statuses);
+  const renderRows = (items: readonly Task[]) =>
+    toRows(items).map((row) => (
       <TaskTableRow
-        key={task.id}
-        task={task}
+        key={row.task.id}
+        row={row}
         statuses={statuses}
         tags={tags}
         columns={visibleColumns}

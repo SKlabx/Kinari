@@ -38,7 +38,10 @@ const all = [
 ];
 
 function shape(rows: ReturnType<typeof buildTaskTree>) {
-  return rows.map((row) => `${'  '.repeat(row.depth)}${row.task.id}${row.hasChildren ? (row.collapsed ? ' ▶' : ' ▼') : ''}`);
+  return rows.map(
+    (row) =>
+      `${'  '.repeat(row.depth)}${row.task.id}${row.hasChildren ? (row.collapsed ? ' ▶' : ' ▼') : ''}`,
+  );
 }
 
 describe('subtaskProgressMap', () => {

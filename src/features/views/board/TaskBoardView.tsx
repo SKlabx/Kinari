@@ -23,7 +23,7 @@ import {
   groupTasksByStatus,
   planCardMove,
   type BoardColumn as Column,
-  type CardMove,
+  type CardMoveResult,
 } from '../../../domain/board';
 import type { StatusDef, Tag, Task } from '../../../domain/types';
 import { cx } from '../../../lib/cx';
@@ -40,6 +40,8 @@ interface TaskBoardViewProps {
   statuses: readonly StatusDef[];
   tags: readonly Tag[];
   label: string;
+  /** ビューで並び替えをしているか（していれば、列の中の順番は変えられない） */
+  sorted?: boolean;
 }
 
 interface DropTarget {
@@ -121,7 +123,7 @@ function BoardColumnView({
 }
 
 /** ステータスごとの列にカードを並べるボード。ドラッグで別の列や順番へ動かせる */
-export function TaskBoardView({ tasks, statuses, tags, label }: TaskBoardViewProps) {
+export function TaskBoardView({ tasks, statuses, tags, label, sorted = false }: TaskBoardViewProps) {
   const repositories = useRepositories();
   const now = useNow();
   const { openTask } = useTaskPanel();
@@ -131,7 +133,7 @@ export function TaskBoardView({ tasks, statuses, tags, label }: TaskBoardViewPro
   const [pending, setPending] = useState<{
     base: readonly Task[];
     id: string;
-    move: CardMove;
+    move: NonNullable<CardMoveResult>;
   } | null>(null);
 
   const shownTasks = useMemo(
@@ -141,7 +143,10 @@ export function TaskBoardView({ tasks, statuses, tags, label }: TaskBoardViewPro
         : tasks,
     [tasks, pending],
   );
-  const columns = useMemo(() => groupTasksByStatus(shownTasks, statuses), [shownTasks, statuses]);
+  const columns = useMemo(
+    () => groupTasksByStatus(shownTasks, statuses, sorted),
+    [shownTasks, statuses, sorted],
+  );
 
   const sensors = useSensors(
     // 少し動かしてからドラッグを始める（クリックと区別するため）
@@ -182,7 +187,7 @@ export function TaskBoardView({ tasks, statuses, tags, label }: TaskBoardViewPro
     const target = locate(columns, over.id);
     if (!target) return;
     const id = String(active.id);
-    const move = planCardMove(columns, id, target.statusId, target.index);
+    const move = planCardMove(columns, id, target.statusId, target.index, !sorted);
     if (!move) return;
     setPending({ base: tasks, id, move });
     saveTaskPatch(repositories, id, move, '移動できませんでした。もう一度お試しください');

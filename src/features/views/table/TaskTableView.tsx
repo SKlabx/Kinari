@@ -3,7 +3,9 @@ import type { ReactNode } from 'react';
 import { COLUMN_LABELS, type TableColumn } from '../../../domain/columns';
 import { isOverdue, statusIdForCompletion } from '../../../domain/completion';
 import { isTaskDone } from '../../../domain/task';
+import type { TaskGroup } from '../../../domain/query';
 import type { StatusDef, Tag, Task } from '../../../domain/types';
+import { GroupHeading } from '../GroupHeading';
 import { cx } from '../../../lib/cx';
 import { useNow } from '../../../state/clock';
 import { useRepositories } from '../../../state/repositoriesContext';
@@ -24,6 +26,8 @@ interface TaskTableViewProps {
   tags: readonly Tag[];
   visibleColumns: readonly TableColumn[];
   label: string;
+  /** グループ化しているときの見出しごとのまとまり */
+  groups?: readonly TaskGroup[] | null;
 }
 
 /** 列ごとの幅の目安（表が横に長くなりすぎないように） */
@@ -123,9 +127,22 @@ export function TaskTableView({
   tags,
   visibleColumns,
   label,
+  groups = null,
 }: TaskTableViewProps) {
   const now = useNow();
   const { openTask } = useTaskPanel();
+  const renderRows = (rows: readonly Task[]) =>
+    rows.map((task) => (
+      <TaskTableRow
+        key={task.id}
+        task={task}
+        statuses={statuses}
+        tags={tags}
+        columns={visibleColumns}
+        now={now}
+        onOpen={openTask}
+      />
+    ));
   return (
     <div className="-mx-5 overflow-x-auto sm:-mx-8">
       <table aria-label={label} className="w-full min-w-[40rem] border-collapse text-sm">
@@ -148,19 +165,24 @@ export function TaskTableView({
             </th>
           </tr>
         </thead>
-        <tbody>
-          {tasks.map((task) => (
-            <TaskTableRow
-              key={task.id}
-              task={task}
-              statuses={statuses}
-              tags={tags}
-              columns={visibleColumns}
-              now={now}
-              onOpen={openTask}
-            />
-          ))}
-        </tbody>
+        {groups === null ? (
+          <tbody>{renderRows(tasks)}</tbody>
+        ) : (
+          groups.map((group) => (
+            <tbody key={group.key}>
+              <tr>
+                <th
+                  scope="rowgroup"
+                  colSpan={visibleColumns.length + 2}
+                  className="px-2 pt-5 pb-2 text-left font-normal"
+                >
+                  <GroupHeading group={group} />
+                </th>
+              </tr>
+              {renderRows(group.tasks)}
+            </tbody>
+          ))
+        )}
       </table>
     </div>
   );

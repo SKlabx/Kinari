@@ -1,0 +1,306 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DomainError, type DomainErrorCode } from '../../domain/errors';
+import { MAX_SUBTASK_DEPTH } from '../../domain/hierarchy';
+import type { ID, StatusDef, Task } from '../../domain/types';
+import { createId } from '../../lib/id';
+import type { Repositories } from '../repositories';
+import { SCHEMA_VERSION, createDexieRepositories, openKinariDB, type KinariDB } from './index';
+
+const DAY = 24 * 60 * 60 * 1000;
+
+let db: KinariDB;
+let repos: Repositories;
+let clock: number;
+
+beforeEach(async () => {
+  clock = Date.UTC(2026, 11, 1, 9, 0, 0);
+  db = openKinariDB(`kinari-test-${createId()}`);
+  await db.open();
+  repos = createDexieRepositories(db, { now: () => new Date(clock), createId });
+});
+
+afterEach(async () => {
+  await db.delete();
+});
+
+function advance(ms: number): void {
+  clock += ms;
+}
+
+async function expectDomainError(promise: Promise<unknown>, code: DomainErrorCode): Promise<void> {
+  const error = await promise.then(
+    () => undefined,
+    (reason: unknown) => reason,
+  );
+  expect(error).toBeInstanceOf(DomainError);
+  expect((error as DomainError).code).toBe(code);
+}
+
+async function statusByName(name: string): Promise<StatusDef> {
+  const status = (await repos.statuses.list()).find((s) => s.name === name);
+  if (!status) throw new Error(`ステータス「${name}」がありません`);
+  return status;
+}
+
+describe('データベース', () => {
+  it('スキーマのバージョンが SCHEMA_VERSION と一致する', () => {
+    expect(db.verno).toBe(SCHEMA_VERSION);
+  });
+
+  it('初回は既定のステータスが 4 つ作られる', async () => {
+    const statuses = await repos.statuses.list();
+    expect(statuses.map((s) => [s.name, s.category])).toEqual([
+      ['未着手', 'todo'],
+      ['進行中', 'in_progress'],
+      ['完了', 'done'],
+      ['保留', 'on_hold'],
+    ]);
+  });
+
+  it('開き直しても既定のステータスは増えない', async () => {
+    const name = db.name;
+    db.close();
+    db = openKinariDB(name);
+    await db.open();
+    expect(await db.statuses.count()).toBe(4);
+  });
+});
+
+describe('タスク', () => {
+  it('作成すると既定のステータスで、末尾に追加される', async () => {
+    const first = await repos.tasks.create({ title: '1 つ目' });
+    const second = await repos.tasks.create({ title: '2 つ目' });
+    expect(first.statusId).toBe((await statusByName('未着手')).id);
+    expect(second.order).toBeGreaterThan(first.order);
+    expect((await repos.tasks.list()).map((t) => t.title)).toEqual(['1 つ目', '2 つ目']);
+  });
+
+  it('更新は即時に保存され、完了にすると completedAt が入る', async () => {
+    const task = await repos.tasks.create({ title: '請求書を送る' });
+    advance(DAY);
+    const done = await repos.tasks.update(task.id, { statusId: (await statusByName('完了')).id });
+    expect(done.completedAt).toBe(new Date(clock).toISOString());
+    expect(await repos.tasks.get(task.id)).toEqual(done);
+  });
+
+  it('不正な値では保存しない', async () => {
+    const task = await repos.tasks.create({ title: 'テスト' });
+    await expectDomainError(repos.tasks.update(task.id, { dueDate: '2026-02-30' }), 'validation');
+    expect((await repos.tasks.get(task.id))?.dueDate).toBeNull();
+  });
+
+  it('存在しないタスクの更新はエラー', async () => {
+    await expectDomainError(repos.tasks.update('missing', { title: 'x' }), 'not-found');
+  });
+});
+
+describe('サブタスク', () => {
+  it(`${String(MAX_SUBTASK_DEPTH)} 階層までは作れ、それより深くは作れない`, async () => {
+    let parentId: ID | null = null;
+    for (let depth = 0; depth <= MAX_SUBTASK_DEPTH; depth += 1) {
+      const task: Task = await repos.tasks.create({ title: `深さ ${String(depth)}`, parentId });
+      parentId = task.id;
+    }
+    await expectDomainError(
+      repos.tasks.create({ title: '深すぎる', parentId }),
+      'invalid-parent',
+    );
+  });
+
+  it('自分の子孫の下には移動できない', async () => {
+    const parent = await repos.tasks.create({ title: '親' });
+    const child = await repos.tasks.create({ title: '子', parentId: parent.id });
+    await expectDomainError(
+      repos.tasks.update(parent.id, { parentId: child.id }),
+      'invalid-parent',
+    );
+  });
+
+  it('ゴミ箱にある親の下には作れない', async () => {
+    const parent = await repos.tasks.create({ title: '親' });
+    await repos.tasks.softDelete(parent.id);
+    await expectDomainError(repos.tasks.create({ title: '子', parentId: parent.id }), 'not-found');
+  });
+});
+
+describe('削除とゴミ箱', () => {
+  it('削除するとサブタスクも一緒にゴミ箱に入り、元に戻せる', async () => {
+    const parent = await repos.tasks.create({ title: '親' });
+    const child = await repos.tasks.create({ title: '子', parentId: parent.id });
+    const grandchild = await repos.tasks.create({ title: '孫', parentId: child.id });
+    const other = await repos.tasks.create({ title: '別' });
+
+    const deleted = await repos.tasks.softDelete(parent.id);
+    expect(deleted.sort()).toEqual([parent.id, child.id, grandchild.id].sort());
+    expect((await repos.tasks.list()).map((t) => t.id)).toEqual([other.id]);
+    expect(await repos.tasks.listDeleted()).toHaveLength(3);
+
+    await repos.tasks.restore(deleted);
+    expect(await repos.tasks.list()).toHaveLength(4);
+    expect(await repos.tasks.listDeleted()).toHaveLength(0);
+  });
+
+  it('サブタスクだけを戻すと、ゴミ箱にある親もたどって戻す', async () => {
+    const parent = await repos.tasks.create({ title: '親' });
+    const child = await repos.tasks.create({ title: '子', parentId: parent.id });
+    const sibling = await repos.tasks.create({ title: '兄弟', parentId: parent.id });
+    await repos.tasks.softDelete(parent.id);
+
+    const restored = await repos.tasks.restore([child.id]);
+    expect(restored.sort()).toEqual([parent.id, child.id].sort());
+    expect((await repos.tasks.listDeleted()).map((t) => t.id)).toEqual([sibling.id]);
+  });
+
+  it('ゴミ箱のタスクは更新できない', async () => {
+    const task = await repos.tasks.create({ title: '消す' });
+    await repos.tasks.softDelete(task.id);
+    await expectDomainError(repos.tasks.update(task.id, { title: 'x' }), 'not-found');
+  });
+
+  it('指定日時より前にゴミ箱に入れたものだけを完全に削除する', async () => {
+    const old = await repos.tasks.create({ title: '古い' });
+    await repos.tasks.softDelete(old.id);
+    advance(31 * DAY);
+    const recent = await repos.tasks.create({ title: '新しい' });
+    await repos.tasks.softDelete(recent.id);
+    const active = await repos.tasks.create({ title: '残す' });
+
+    const purged = await repos.tasks.purgeDeleted(new Date(clock - 30 * DAY));
+    expect(purged).toBe(1);
+    expect(await repos.tasks.get(old.id)).toBeUndefined();
+    expect((await repos.tasks.listDeleted()).map((t) => t.id)).toEqual([recent.id]);
+    expect((await repos.tasks.list()).map((t) => t.id)).toEqual([active.id]);
+  });
+});
+
+describe('ステータス', () => {
+  it('追加・名前変更・色変更ができる', async () => {
+    const created = await repos.statuses.create({
+      name: 'レビュー待ち',
+      color: 'purple',
+      category: 'in_progress',
+    });
+    const updated = await repos.statuses.update(created.id, { name: '確認待ち', color: 'pink' });
+    expect(updated).toMatchObject({ name: '確認待ち', color: 'pink', category: 'in_progress' });
+    expect((await repos.statuses.list()).at(-1)?.id).toBe(created.id);
+  });
+
+  it('同じ名前は使えない', async () => {
+    await expectDomainError(
+      repos.statuses.create({ name: ' 完了 ', color: 'red', category: 'done' }),
+      'duplicate-name',
+    );
+  });
+
+  it('削除すると、そのステータスのタスクは移し先に移り、completedAt も合わせる', async () => {
+    const done = await statusByName('完了');
+    const todo = await statusByName('未着手');
+    const task = await repos.tasks.create({ title: '終わった', statusId: done.id });
+    expect(task.completedAt).not.toBeNull();
+
+    await repos.statuses.remove(done.id, todo.id);
+    const moved = await repos.tasks.get(task.id);
+    expect(moved?.statusId).toBe(todo.id);
+    expect(moved?.completedAt).toBeNull();
+    expect(await repos.statuses.list()).toHaveLength(3);
+  });
+
+  it('カテゴリを完了に変えると、そのステータスのタスクに completedAt が入る', async () => {
+    const onHold = await statusByName('保留');
+    const task = await repos.tasks.create({ title: '保留中', statusId: onHold.id });
+    await repos.statuses.update(onHold.id, { category: 'done' });
+    expect((await repos.tasks.get(task.id))?.completedAt).not.toBeNull();
+  });
+
+  it('移し先が不正なら削除しない', async () => {
+    const done = await statusByName('完了');
+    await expectDomainError(repos.statuses.remove(done.id, done.id), 'invalid-replacement');
+    await expectDomainError(repos.statuses.remove(done.id, 'missing'), 'invalid-replacement');
+  });
+
+  it('最後の 1 つは削除できない', async () => {
+    const statuses = await repos.statuses.list();
+    const [keep, ...rest] = statuses;
+    if (!keep) throw new Error('ステータスがありません');
+    for (const status of rest) {
+      await repos.statuses.remove(status.id, keep.id);
+    }
+    await expectDomainError(repos.statuses.remove(keep.id, keep.id), 'last-status');
+  });
+});
+
+describe('タグ', () => {
+  it('名前順に並び、削除するとタスクからも外れる', async () => {
+    const work = await repos.tags.create({ name: '仕事', color: 'blue' });
+    const home = await repos.tags.create({ name: 'いえ', color: 'green' });
+    expect((await repos.tags.list()).map((t) => t.name)).toEqual(['いえ', '仕事']);
+
+    const task = await repos.tasks.create({ title: '資料', tagIds: [work.id, home.id] });
+    await repos.tags.remove(work.id);
+    expect((await repos.tasks.get(task.id))?.tagIds).toEqual([home.id]);
+  });
+
+  it('同じ名前は使えない（大文字・小文字は区別しない）', async () => {
+    await repos.tags.create({ name: 'Work', color: 'blue' });
+    await expectDomainError(repos.tags.create({ name: 'work', color: 'red' }), 'duplicate-name');
+  });
+});
+
+describe('プロジェクトとビュー', () => {
+  it('プロジェクトを削除しても、タスクは残り、指定だけ外れる', async () => {
+    const project = await repos.projects.create({ name: '引っ越し', color: 'orange', icon: '📦' });
+    const task = await repos.tasks.create({ title: '段ボール', projectId: project.id });
+    const view = await repos.views.create({
+      name: '引っ越しの一覧',
+      type: 'table',
+      filters: [],
+      sorts: [],
+      groupBy: null,
+      visibleColumns: ['title', 'status'],
+      projectId: project.id,
+    });
+
+    await repos.projects.remove(project.id);
+    expect((await repos.tasks.get(task.id))?.projectId).toBeNull();
+    expect((await repos.views.get(view.id))?.projectId).toBeNull();
+    expect(await repos.projects.list()).toHaveLength(0);
+  });
+
+  it('ビューの設定を更新できる', async () => {
+    const view = await repos.views.create({
+      name: 'ボード',
+      type: 'board',
+      filters: [],
+      sorts: [],
+      groupBy: 'status',
+      visibleColumns: [],
+      projectId: null,
+    });
+    advance(1000);
+    const updated = await repos.views.update(view.id, {
+      sorts: [{ field: 'dueDate', direction: 'asc' }],
+    });
+    expect(updated.sorts).toEqual([{ field: 'dueDate', direction: 'asc' }]);
+    expect(updated.updatedAt).not.toBe(view.updatedAt);
+  });
+});
+
+describe('変更の購読', () => {
+  it('タスクが変わるたびに最新の一覧が届く', async () => {
+    const received: Task[][] = [];
+    const unsubscribe = repos.tasks.subscribe((tasks) => {
+      received.push(tasks);
+    });
+    try {
+      await vi.waitFor(() => {
+        expect(received.at(-1)).toEqual([]);
+      });
+      await repos.tasks.create({ title: '届くか' });
+      await vi.waitFor(() => {
+        expect(received.at(-1)?.map((t) => t.title)).toEqual(['届くか']);
+      });
+    } finally {
+      unsubscribe();
+    }
+  });
+});

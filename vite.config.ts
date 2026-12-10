@@ -12,5 +12,7 @@ export default defineConfig({
   test: {
     include: ['src/**/*.test.{ts,tsx}'],
     environment: 'node',
+    // テストでは本物の IndexedDB の代わりにメモリ上の実装を使う
+    setupFiles: ['fake-indexeddb/auto'],
   },
 });

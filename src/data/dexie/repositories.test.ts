@@ -326,6 +326,36 @@ describe('プロジェクトとビュー', () => {
   });
 });
 
+describe('バックアップ', () => {
+  it('全データを取り出し、そのまま置き換えられる（ゴミ箱のタスクも含む）', async () => {
+    const tag = await repos.tags.create({ name: '仕事', color: 'blue' });
+    const kept = await repos.tasks.create({ title: '残す', tagIds: [tag.id] });
+    const trashed = await repos.tasks.create({ title: '消した' });
+    await repos.tasks.softDelete(trashed.id);
+    const snapshot = await repos.backup.exportAll();
+    expect(snapshot.tasks).toHaveLength(2);
+
+    await repos.tasks.create({ title: 'あとで足した' });
+    await repos.tags.create({ name: '家', color: 'green' });
+    await repos.backup.replaceAll(snapshot);
+
+    expect((await repos.tasks.list()).map((t) => t.id)).toEqual([kept.id]);
+    expect((await repos.tasks.listDeleted()).map((t) => t.id)).toEqual([trashed.id]);
+    expect((await repos.tags.list()).map((t) => t.name)).toEqual(['仕事']);
+  });
+
+  it('途中で失敗したら、元のデータのまま残す', async () => {
+    const task = await repos.tasks.create({ title: '元のデータ' });
+    const snapshot = await repos.backup.exportAll();
+    // 同じ ID のタグが 2 つあると、追加の途中で失敗する
+    const duplicate = { id: 'dup', name: '重複', color: 'gray' as const };
+    await expect(
+      repos.backup.replaceAll({ ...snapshot, tasks: [], tags: [duplicate, duplicate] }),
+    ).rejects.toThrow();
+    expect((await repos.tasks.list()).map((t) => t.id)).toEqual([task.id]);
+  });
+});
+
 describe('変更の購読', () => {
   it('タスクが変わるたびに最新の一覧が届く', async () => {
     const received: Task[][] = [];

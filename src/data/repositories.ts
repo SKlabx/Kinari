@@ -109,7 +109,24 @@ export interface ViewRepository {
   subscribe(listener: Listener<View[]>, onError?: ErrorListener): Unsubscribe;
 }
 
+/** バックアップに含める全データ（ゴミ箱のタスクも含む） */
+export interface BackupData {
+  tasks: Task[];
+  statuses: StatusDef[];
+  tags: Tag[];
+  projects: Project[];
+  views: View[];
+}
+
+export interface BackupRepository {
+  /** 全データを取り出す */
+  exportAll(): Promise<BackupData>;
+  /** 全データを data で置き換える。途中で失敗したら何も変えない */
+  replaceAll(data: BackupData): Promise<void>;
+}
+
 export interface Repositories {
+  backup: BackupRepository;
   tasks: TaskRepository;
   statuses: StatusRepository;
   tags: TagRepository;

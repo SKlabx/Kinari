@@ -35,7 +35,11 @@ function byDue(tasks: readonly Task[]): Task[] {
 }
 
 /** 未完了で、期日が今日より前のタスク（今日の時刻を過ぎたものは「今日」に含める） */
-function isOverdueBeforeToday(task: Task, statuses: readonly StatusDef[], today: DateOnly): boolean {
+function isOverdueBeforeToday(
+  task: Task,
+  statuses: readonly StatusDef[],
+  today: DateOnly,
+): boolean {
   return task.dueDate !== null && task.dueDate < today && !isTaskDone(task, statuses);
 }
 
@@ -87,11 +91,7 @@ export const SMART_VIEW_SELECTORS: Record<
 };
 
 /** サイドバーに出す件数（未完了のタスクだけ数える） */
-export function countSmartView(
-  id: SmartViewId,
-  tasks: readonly Task[],
-  ctx: QueryContext,
-): number {
+export function countSmartView(id: SmartViewId, tasks: readonly Task[], ctx: QueryContext): number {
   return SMART_VIEW_SELECTORS[id](tasks, ctx).tasks.filter(
     (task) => !isTaskDone(task, ctx.statuses),
   ).length;

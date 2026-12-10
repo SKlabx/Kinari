@@ -38,7 +38,9 @@ test('「今日」には期限切れと今日のタスクが見出し付きで�
   page,
 }) => {
   await expect(nav(page).getByRole('link', { name: /^今日\s*（未完了\s*2\s*件）$/ })).toBeVisible();
-  await expect(nav(page).getByRole('link', { name: /^期限切れ\s*（未完了\s*1\s*件）$/ })).toBeVisible();
+  await expect(
+    nav(page).getByRole('link', { name: /^期限切れ\s*（未完了\s*1\s*件）$/ }),
+  ).toBeVisible();
 
   await nav(page).getByRole('link', { name: /^今日/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: '今日' })).toBeVisible();
@@ -50,7 +52,9 @@ test('「今日」には期限切れと今日のタスクが見出し付きで�
 });
 
 test('「期限切れ」で完了にすると一覧と件数から消える', async ({ page }) => {
-  await nav(page).getByRole('link', { name: /^期限切れ/ }).click();
+  await nav(page)
+    .getByRole('link', { name: /^期限切れ/ })
+    .click();
   await expect(page.getByRole('heading', { level: 1, name: '期限切れ' })).toBeVisible();
   await page.getByRole('checkbox', { name: '「去年の宿題」を完了にする' }).check();
   await expect(page.getByText('期限切れのタスクはありません')).toBeVisible();

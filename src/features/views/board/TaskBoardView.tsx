@@ -2,7 +2,8 @@ import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   closestCorners,
   useDroppable,
   useSensor,
@@ -17,7 +18,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import { ColorBadge } from '../../../components/ColorBadge';
 import {
   groupTasksByStatus,
@@ -86,7 +87,7 @@ function BoardColumnView({
   return (
     <section
       aria-label={`${status.name}（${String(tasks.length)}件）`}
-      className="flex w-72 shrink-0 flex-col rounded-xl bg-paper-sunken/70 p-2"
+      className="flex min-w-0 flex-col rounded-xl bg-paper-sunken/70 p-2"
     >
       <header className="flex items-center gap-2 px-1.5 pt-1 pb-2.5">
         <ColorBadge color={status.color}>{status.name}</ColorBadge>
@@ -155,9 +156,15 @@ export function TaskBoardView({
   );
 
   const sensors = useSensors(
-    // 少し動かしてからドラッグを始める（クリックと区別するため）
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+    // マウスは少し動かしてからドラッグを始める（クリックと区別するため）
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    // 指は長押しで持ち上げる（ふつうに触って動かしたときは画面をスクロールできるように）
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
+    // Enter は詳細を開くのに使うので、持ち上げと置くのは Space だけにする
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+      keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space'] },
+    }),
   );
 
   const titleOf = (id: UniqueIdentifier) => {
@@ -214,14 +221,17 @@ export function TaskBoardView({
         announcements,
         screenReaderInstructions: {
           draggable:
-            'Space キーまたは Enter キーでカードを持ち上げ、矢印キーで動かし、もう一度押すと置きます。Esc キーで取り消します。',
+            'Enter キーで詳細を開きます。Space キーでカードを持ち上げ、矢印キーで動かし、もう一度 Space キーで置きます。Esc キーで取り消します。',
         },
       }}
     >
+      {/* 横にスクロールしなくても全部の列が見えるよう、画面幅に合わせて並べる。
+          スマホは縦に積み、タブレットは 2 列、PC はステータスの数だけ横に並べる */}
       <div
         role="region"
         aria-label={label}
-        className="relative -mx-5 flex items-stretch gap-3 overflow-x-auto px-5 pb-4 sm:-mx-8 sm:px-8"
+        style={{ '--board-columns': String(columns.length) } as CSSProperties}
+        className="grid grid-cols-1 items-stretch gap-3 pb-4 sm:grid-cols-2 lg:grid-cols-[repeat(var(--board-columns),minmax(0,1fr))]"
       >
         {columns.map((column) => (
           <BoardColumnView

@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+
+/*
+ * デザイントークン
+ * 生成り色の紙、墨色の文字、藍色のアクセント 1 色。
+ * ダークモード（フェーズ3）ではこの値を差し替える。
+ */
+@theme {
+  --color-paper: #f7f4ec;
+  --color-paper-raised: #fcfaf5;
+  --color-ink: #2b2a27;
+  --color-ink-muted: #625f57;
+  --color-line: #e2ddd0;
+  --color-ai: #2f4a7a;
+  --color-ai-soft: #e2e7f0;
+
+  --font-sans:
+    'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', YuGothic,
+    'Noto Sans JP', 'Meiryo', system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ai);
+    outline-offset: 2px;
+  }
+}

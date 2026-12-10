@@ -1,0 +1,32 @@
+# 依存関係
+node_modules/
+
+# ビルド成果物
+dist/
+*.tsbuildinfo
+
+# テスト
+coverage/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+
+# ログ
+*.log
+npm-debug.log*
+
+# 環境変数・秘密情報（コミットしない）
+.env
+.env.*
+!.env.example
+
+# エディタ・OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code の個人設定
+.claude/settings.local.json

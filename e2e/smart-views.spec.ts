@@ -45,7 +45,7 @@ test('「今日」には期限切れと今日のタスクが見出し付きで�
   await nav(page).getByRole('link', { name: /^今日/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: '今日' })).toBeVisible();
   const main = page.getByRole('main');
-  await expect(main.getByText('期限切れ', { exact: true })).toBeVisible();
+  await expect(main.getByText('期限切れ', { exact: true }).first()).toBeVisible();
   await expect(main.getByRole('textbox', { name: '「去年の宿題」のタイトル' })).toBeVisible();
   await expect(main.getByRole('textbox', { name: '「今日の買い物」のタイトル' })).toBeVisible();
   await expect(main.getByRole('textbox', { name: '「いつかやる」のタイトル' })).toHaveCount(0);
@@ -56,7 +56,8 @@ test('「期限切れ」で完了にすると一覧と件数から消える', as
     .getByRole('link', { name: /^期限切れ/ })
     .click();
   await expect(page.getByRole('heading', { level: 1, name: '期限切れ' })).toBeVisible();
-  await page.getByRole('checkbox', { name: '「去年の宿題」を完了にする' }).check();
+  // 完了にすると一覧から消えるので、check() ではなく click() で押す
+  await page.getByRole('checkbox', { name: '「去年の宿題」を完了にする' }).click();
   await expect(page.getByText('期限切れのタスクはありません')).toBeVisible();
   await expect(nav(page).getByRole('link', { name: '期限切れ', exact: true })).toBeVisible();
 });

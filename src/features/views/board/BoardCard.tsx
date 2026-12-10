@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { CalendarDays, GripVertical } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 import { ColorBadge } from '../../../components/ColorBadge';
 import { isOverdue } from '../../../domain/completion';
 import { isTaskDone } from '../../../domain/task';
@@ -22,43 +22,24 @@ function displayTitle(task: Task): string {
 }
 
 /** カードの中身（ドラッグ中に指先に表示するカードでも使う） */
-function CardBody({
-  task,
-  statuses,
-  tags,
-  now,
-  onOpen,
-}: CardContentProps & { onOpen?: (id: string) => void }) {
+function CardBody({ task, statuses, tags, now }: CardContentProps) {
   const done = isTaskDone(task, statuses);
   const overdue = isOverdue(task, statuses, now);
   const assigned = task.tagIds
     .map((id) => tags.find((tag) => tag.id === id))
     .filter((tag): tag is Tag => tag !== undefined);
-  const titleClass = cx(
-    'block w-full text-left text-sm leading-snug break-words',
-    done ? 'text-ink-muted line-through' : 'text-ink',
-    task.title === '' && 'text-ink-muted italic',
-  );
 
   return (
     <div className="min-w-0 flex-1 space-y-2">
-      {onOpen ? (
-        <button
-          type="button"
-          data-task-opener={task.id}
-          onClick={() => {
-            onOpen(task.id);
-          }}
-          className={cx(
-            titleClass,
-            'rounded hover:underline hover:decoration-line hover:underline-offset-4',
-          )}
-        >
-          {displayTitle(task)}
-        </button>
-      ) : (
-        <p className={titleClass}>{displayTitle(task)}</p>
-      )}
+      <p
+        className={cx(
+          'text-sm leading-snug break-words',
+          done ? 'text-ink-muted line-through' : 'text-ink',
+          task.title === '' && 'text-ink-muted italic',
+        )}
+      >
+        {displayTitle(task)}
+      </p>
       {(task.dueDate !== null || task.priority !== null || assigned.length > 0) && (
         <div className="flex flex-wrap items-center gap-1.5">
           {task.dueDate !== null && (
@@ -95,10 +76,12 @@ function CardBody({
   );
 }
 
-const cardClass =
-  'flex items-start gap-1 rounded-lg bg-paper-raised p-2.5 pl-1 shadow-sm ring-1 ring-line/80';
+const cardClass = 'flex rounded-lg bg-paper-raised p-2.5 shadow-sm ring-1 ring-line/80';
 
-/** ボードのカード。左のつまみでドラッグ（キーボードでは Space で持ち上げ、矢印キーで動かす） */
+/**
+ * ボードのカード。クリック（Enter）で詳細を開き、つかんで動かすと移動する。
+ * キーボードでは Space で持ち上げ、矢印キーで動かし、もう一度 Space で置く
+ */
 export function BoardCard({
   task,
   statuses,
@@ -106,33 +89,39 @@ export function BoardCard({
   now,
   onOpen,
 }: CardContentProps & { onOpen: (id: string) => void }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    setActivatorNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: task.id, data: { type: 'card', statusId: task.statusId } });
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id: task.id,
+    data: { type: 'card', statusId: task.statusId },
+    attributes: { roleDescription: '移動できるカード' },
+  });
 
   return (
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cx(cardClass, isDragging && 'opacity-40')}
+      className={cx(isDragging && 'opacity-40')}
+      onKeyDown={(event) => {
+        // Enter で詳細を開く（Space は持ち上げに使う）。持ち上げている間は開かない
+        if (event.key === 'Enter' && !isDragging && !event.nativeEvent.isComposing) {
+          event.preventDefault();
+          onOpen(task.id);
+        }
+      }}
     >
-      <button
-        type="button"
-        ref={setActivatorNodeRef}
+      <div
         {...attributes}
         {...listeners}
-        aria-label={`「${displayTitle(task)}」を移動`}
-        className="inline-flex h-6 w-5 shrink-0 cursor-grab touch-none items-center justify-center rounded text-ink-muted/60 hover:bg-paper-sunken hover:text-ink active:cursor-grabbing"
+        data-task-opener={task.id}
+        onClick={() => {
+          onOpen(task.id);
+        }}
+        className={cx(
+          cardClass,
+          'cursor-grab text-left transition-shadow hover:shadow-md hover:ring-line active:cursor-grabbing',
+        )}
       >
-        <GripVertical aria-hidden="true" className="size-4" />
-      </button>
-      <CardBody task={task} statuses={statuses} tags={tags} now={now} onOpen={onOpen} />
+        <CardBody task={task} statuses={statuses} tags={tags} now={now} />
+      </div>
     </li>
   );
 }
@@ -141,9 +130,6 @@ export function BoardCard({
 export function CardOverlay(props: CardContentProps) {
   return (
     <div className={cx(cardClass, 'cursor-grabbing shadow-xl ring-ai/40')}>
-      <span className="inline-flex h-6 w-5 shrink-0 items-center justify-center text-ink-muted/60">
-        <GripVertical aria-hidden="true" className="size-4" />
-      </span>
       <CardBody {...props} />
     </div>
   );

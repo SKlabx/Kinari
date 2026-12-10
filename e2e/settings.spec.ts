@@ -16,7 +16,7 @@ function nav(page: Page) {
 }
 
 async function openSettings(page: Page) {
-  await nav(page).getByRole('link', { name: '設定' }).click();
+  await page.getByRole('link', { name: '設定' }).click();
   await expect(page.getByRole('heading', { level: 1, name: '設定' })).toBeVisible();
 }
 

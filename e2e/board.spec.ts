@@ -69,11 +69,7 @@ test('マウスで別の列へ動かすとステータスが変わり、リロ�
   await addTask(page, '動かすカード');
   await page.getByRole('button', { name: 'ボード', exact: true }).click();
 
-  await drag(
-    page,
-    card(page, '動かすカード'),
-    column(page, '進行中'),
-  );
+  await drag(page, card(page, '動かすカード'), column(page, '進行中'));
   await expect(
     column(page, '進行中').getByRole('button', { name: '動かすカード', exact: true }),
   ).toBeVisible();
@@ -131,11 +127,7 @@ test('キーボードでも別の列へ動かせる', async ({ page }) => {
 test('完了の列へ動かすと完了になる', async ({ page }) => {
   await addTask(page, '終わらせる');
   await page.getByRole('button', { name: 'ボード', exact: true }).click();
-  await drag(
-    page,
-    card(page, '終わらせる'),
-    column(page, '完了'),
-  );
+  await drag(page, card(page, '終わらせる'), column(page, '完了'));
   await expect(
     column(page, '完了').getByRole('button', { name: '終わらせる', exact: true }),
   ).toBeVisible();

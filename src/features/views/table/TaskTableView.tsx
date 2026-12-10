@@ -14,6 +14,7 @@ import { deleteTaskWithUndo, reportActionError, saveTaskPatch } from '../../task
 import {
   DateCell,
   PriorityCell,
+  ProjectCell,
   StatusCell,
   TagsCell,
   TimestampCell,
@@ -38,6 +39,7 @@ const COLUMN_WIDTHS: Record<TableColumn, string> = {
   dueDate: 'min-w-44',
   startDate: 'min-w-44',
   tags: 'min-w-40',
+  project: 'min-w-40',
   createdAt: 'min-w-36',
   updatedAt: 'min-w-36',
   completedAt: 'min-w-36',
@@ -83,6 +85,8 @@ function TaskTableRow({ task, statuses, tags, columns, now, onOpen }: RowProps) 
         return <TimestampCell value={task.createdAt} />;
       case 'updatedAt':
         return <TimestampCell value={task.updatedAt} />;
+      case 'project':
+        return <ProjectCell task={task} />;
       case 'completedAt':
         return <TimestampCell value={task.completedAt} />;
     }

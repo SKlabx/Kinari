@@ -5,7 +5,12 @@ import { Button } from '../../components/ui/Button';
 import { isDomainError } from '../../domain/errors';
 import { PRIORITIES, type Priority } from '../../domain/types';
 import { useRepositories } from '../../state/repositoriesContext';
-import { setQuickAddOpen, useQuickAddOpen } from '../../state/quickAddStore';
+import {
+  setQuickAddOpen,
+  useQuickAddOpen,
+  useQuickAddProjectId,
+} from '../../state/quickAddStore';
+import { ProjectSelect } from '../projects/ProjectSelect';
 import { showToast } from '../../state/toastStore';
 import { PRIORITY_LABELS } from './labels';
 
@@ -20,6 +25,7 @@ function QuickAddForm() {
   const [dueDate, setDueDate] = useState('');
   const [dueTime, setDueTime] = useState('');
   const [priority, setPriority] = useState<Priority | ''>('');
+  const [projectId, setProjectId] = useState(useQuickAddProjectId());
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -36,6 +42,7 @@ function QuickAddForm() {
         dueDate: dueDate === '' ? null : dueDate,
         dueTime: dueDate === '' || dueTime === '' ? null : dueTime,
         priority: priority === '' ? null : priority,
+        projectId,
       });
       setQuickAddOpen(false);
       showToast({ message: `「${trimmed}」を追加しました` });
@@ -120,6 +127,10 @@ function QuickAddForm() {
               </option>
             ))}
           </select>
+        </label>
+        <label className="col-span-2 space-y-1 text-xs text-ink-muted sm:col-span-3">
+          <span>プロジェクト</span>
+          <ProjectSelect value={projectId} onChange={setProjectId} className={fieldClass} />
         </label>
       </div>
 

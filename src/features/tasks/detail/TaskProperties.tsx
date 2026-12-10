@@ -4,6 +4,7 @@ import type { TaskPatch } from '../../../domain/task';
 import { sortByOrder } from '../../../domain/order';
 import { PRIORITIES, type StatusDef, type Tag, type Task } from '../../../domain/types';
 import { useRepositories } from '../../../state/repositoriesContext';
+import { ProjectSelect } from '../../projects/ProjectSelect';
 import { PRIORITY_LABELS } from '../labels';
 import { reportActionError } from '../taskActions';
 import { TagField } from './TagField';
@@ -89,6 +90,7 @@ export function TaskProperties({ task, statuses, tags }: TaskPropertiesProps) {
   const statusId = useId();
   const priorityId = useId();
   const tagLabelId = useId();
+  const projectId = useId();
 
   function save(patch: TaskPatch) {
     repositories.tasks.update(task.id, patch).catch((error: unknown) => {
@@ -157,6 +159,17 @@ export function TaskProperties({ task, statuses, tags }: TaskPropertiesProps) {
             save({ startTime });
           }}
         />
+
+        <PropertyRow label="プロジェクト" htmlFor={projectId}>
+          <ProjectSelect
+            id={projectId}
+            value={task.projectId}
+            onChange={(next) => {
+              save({ projectId: next });
+            }}
+            className={controlClass}
+          />
+        </PropertyRow>
 
         <PropertyRow label="タグ" labelId={tagLabelId}>
           <TagField task={task} tags={tags} labelId={tagLabelId} />

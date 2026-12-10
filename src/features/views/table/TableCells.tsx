@@ -8,6 +8,7 @@ import { COLOR_STYLES } from '../../../lib/colors';
 import { cx } from '../../../lib/cx';
 import { useRepositories } from '../../../state/repositoriesContext';
 import { showToast } from '../../../state/toastStore';
+import { ProjectSelect } from '../../projects/ProjectSelect';
 import { TagField } from '../../tasks/detail/TagField';
 import { PRIORITY_LABELS } from '../../tasks/labels';
 import { saveTaskPatch } from '../../tasks/taskActions';
@@ -146,6 +147,21 @@ export function PriorityCell({ task }: { task: Task }) {
         </option>
       ))}
     </select>
+  );
+}
+
+export function ProjectCell({ task }: { task: Task }) {
+  const repositories = useRepositories();
+  return (
+    <ProjectSelect
+      value={task.projectId}
+      label={`「${displayTitle(task)}」のプロジェクト`}
+      noneLabel="—"
+      onChange={(projectId) => {
+        saveTaskPatch(repositories, task.id, { projectId });
+      }}
+      className={cellControlClass}
+    />
   );
 }
 

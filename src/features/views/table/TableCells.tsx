@@ -85,6 +85,7 @@ export function TitleCell({
       />
       <button
         type="button"
+        data-task-opener={task.id}
         aria-label={`「${title}」を開く`}
         onClick={() => {
           onOpen(task.id);
@@ -225,9 +226,12 @@ export function TagsCell({ task, tags }: { task: Task; tags: readonly Tag[] }) {
   return (
     <Popover.Root>
       <Popover.Trigger
-        aria-label={`「${displayTitle(task)}」のタグを編集`}
         className="flex min-h-8 w-full flex-wrap items-center gap-1 rounded border border-transparent px-1.5 py-1 text-left hover:border-line"
       >
+        {/* 見えているタグ名も読み上げ名に含める（WCAG 2.5.3） */}
+        <span className="sr-only">
+          {`「${displayTitle(task)}」のタグを編集${assigned.length > 0 ? '：' : ''}`}
+        </span>
         {assigned.length === 0 ? (
           <Tags aria-hidden="true" className="size-4 text-ink-muted/50" />
         ) : (

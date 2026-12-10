@@ -20,6 +20,8 @@ async function addTaskWithShortcut(page: Page, title: string) {
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
   await expect(page.getByText('タスクはまだありません')).toBeVisible();
+  // ここではリスト表示を確かめる（PC の既定はテーブル）
+  await page.getByRole('button', { name: 'リスト', exact: true }).click();
 });
 
 test('Q キーで追加でき、リロードしても残っている', async ({ page }) => {

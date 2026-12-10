@@ -1,0 +1,161 @@
+import { Trash2 } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { COLUMN_LABELS, type TableColumn } from '../../../domain/columns';
+import { isOverdue, statusIdForCompletion } from '../../../domain/completion';
+import { isTaskDone } from '../../../domain/task';
+import type { StatusDef, Tag, Task } from '../../../domain/types';
+import { cx } from '../../../lib/cx';
+import { useNow } from '../../../state/clock';
+import { useRepositories } from '../../../state/repositoriesContext';
+import { useTaskPanel } from '../../../state/taskPanel';
+import { deleteTaskWithUndo, reportActionError, saveTaskPatch } from '../../tasks/taskActions';
+import {
+  DateCell,
+  PriorityCell,
+  StatusCell,
+  TagsCell,
+  TimestampCell,
+  TitleCell,
+} from './TableCells';
+
+interface TaskTableViewProps {
+  tasks: readonly Task[];
+  statuses: readonly StatusDef[];
+  tags: readonly Tag[];
+  visibleColumns: readonly TableColumn[];
+  label: string;
+}
+
+/** 列ごとの幅の目安（表が横に長くなりすぎないように） */
+const COLUMN_WIDTHS: Record<TableColumn, string> = {
+  title: 'min-w-64',
+  status: 'w-36',
+  priority: 'w-24',
+  dueDate: 'w-56',
+  startDate: 'w-56',
+  tags: 'min-w-40',
+  createdAt: 'w-36',
+  updatedAt: 'w-36',
+  completedAt: 'w-36',
+};
+
+interface RowProps {
+  task: Task;
+  statuses: readonly StatusDef[];
+  tags: readonly Tag[];
+  columns: readonly TableColumn[];
+  now: Date;
+  onOpen: (id: string) => void;
+}
+
+function TaskTableRow({ task, statuses, tags, columns, now, onOpen }: RowProps) {
+  const repositories = useRepositories();
+  const done = isTaskDone(task, statuses);
+  const title = task.title === '' ? '無題' : task.title;
+
+  function toggleDone() {
+    try {
+      saveTaskPatch(repositories, task.id, { statusId: statusIdForCompletion(statuses, !done) });
+    } catch (error: unknown) {
+      reportActionError(error, '更新できませんでした。もう一度お試しください');
+    }
+  }
+
+  function renderCell(column: TableColumn): ReactNode {
+    switch (column) {
+      case 'title':
+        return <TitleCell task={task} done={done} onOpen={onOpen} />;
+      case 'status':
+        return <StatusCell task={task} statuses={statuses} />;
+      case 'priority':
+        return <PriorityCell task={task} />;
+      case 'dueDate':
+        return <DateCell task={task} field="due" overdue={isOverdue(task, statuses, now)} />;
+      case 'startDate':
+        return <DateCell task={task} field="start" />;
+      case 'tags':
+        return <TagsCell task={task} tags={tags} />;
+      case 'createdAt':
+        return <TimestampCell value={task.createdAt} />;
+      case 'updatedAt':
+        return <TimestampCell value={task.updatedAt} />;
+      case 'completedAt':
+        return <TimestampCell value={task.completedAt} />;
+    }
+  }
+
+  return (
+    <tr className="group border-b border-line/70 hover:bg-paper-raised/60">
+      <td className="w-10 py-1 pl-2">
+        <input
+          type="checkbox"
+          checked={done}
+          onChange={toggleDone}
+          aria-label={done ? `「${title}」を未完了に戻す` : `「${title}」を完了にする`}
+          className="size-4 cursor-pointer accent-ai"
+        />
+      </td>
+      {columns.map((column) => (
+        <td key={column} className="px-1 py-1 align-middle">
+          {renderCell(column)}
+        </td>
+      ))}
+      <td className="w-10 py-1 pr-2 text-right">
+        <button
+          type="button"
+          aria-label={`「${title}」を削除`}
+          onClick={() => {
+            void deleteTaskWithUndo(repositories, task);
+          }}
+          className="inline-flex size-8 items-center justify-center rounded-md text-ink-muted opacity-0 group-hover:opacity-100 hover:bg-paper-sunken hover:text-red-700 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+        >
+          <Trash2 aria-hidden="true" className="size-4" />
+        </button>
+      </td>
+    </tr>
+  );
+}
+
+/** 表形式の一覧。セルをその場で編集できる（PC での既定の表示） */
+export function TaskTableView({ tasks, statuses, tags, visibleColumns, label }: TaskTableViewProps) {
+  const now = useNow();
+  const { openTask } = useTaskPanel();
+  return (
+    <div className="-mx-5 overflow-x-auto sm:-mx-8">
+      <table aria-label={label} className="w-full min-w-[40rem] border-collapse text-sm">
+        <thead>
+          <tr className="border-y border-line text-left text-xs text-ink-muted">
+            <th scope="col" className="w-10 py-2 pl-2 font-normal">
+              <span className="sr-only">完了</span>
+            </th>
+            {visibleColumns.map((column) => (
+              <th
+                key={column}
+                scope="col"
+                className={cx('px-2.5 py-2 font-normal whitespace-nowrap', COLUMN_WIDTHS[column])}
+              >
+                {COLUMN_LABELS[column]}
+              </th>
+            ))}
+            <th scope="col" className="w-10 py-2 pr-2 font-normal">
+              <span className="sr-only">操作</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {tasks.map((task) => (
+            <TaskTableRow
+              key={task.id}
+              task={task}
+              statuses={statuses}
+              tags={tags}
+              columns={visibleColumns}
+              now={now}
+              onOpen={openTask}
+            />
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

@@ -1,5 +1,5 @@
 import * as Popover from '@radix-ui/react-popover';
-import { Columns3Cog, List, Table2 } from 'lucide-react';
+import { Columns3, Columns3Cog, List, Table2 } from 'lucide-react';
 import { useId } from 'react';
 import { Button } from '../../components/ui/Button';
 import {
@@ -14,10 +14,11 @@ import type { TaskLayout } from '../../state/displayPrefsSchema';
 
 const LAYOUTS: { value: TaskLayout; label: string; icon: typeof Table2 }[] = [
   { value: 'table', label: 'テーブル', icon: Table2 },
+  { value: 'board', label: 'ボード', icon: Columns3 },
   { value: 'list', label: 'リスト', icon: List },
 ];
 
-/** 表示形式（テーブル／リスト）の切り替え */
+/** 表示形式（テーブル／ボード／リスト）の切り替え */
 export function LayoutSwitcher({
   value,
   onChange,

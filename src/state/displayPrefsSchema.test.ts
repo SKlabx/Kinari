@@ -20,3 +20,9 @@ describe('parseDisplayPrefs', () => {
     });
   });
 });
+
+describe('parseDisplayPrefs（ボード）', () => {
+  it('ボードも表示形式として受け付ける', () => {
+    expect(parseDisplayPrefs({ layout: 'board', visibleColumns: [] }).layout).toBe('board');
+  });
+});

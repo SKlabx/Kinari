@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui/States';
 import { ColumnsMenu, LayoutSwitcher } from '../../features/views/ViewControls';
 import { TaskListView } from '../../features/views/list/TaskListView';
+import { TaskBoardView } from '../../features/views/board/TaskBoardView';
 import { TaskTableView } from '../../features/views/table/TaskTableView';
 import type { TableColumn } from '../../domain/columns';
 import { useDisplayPrefs } from '../../state/displayPrefs';
@@ -65,6 +66,11 @@ function AllTasksContent({
         visibleColumns={visibleColumns}
         label={LABEL}
       />
+    );
+  }
+  if (layout === 'board') {
+    return (
+      <TaskBoardView tasks={tasks.data} statuses={statuses.data} tags={tags.data} label={LABEL} />
     );
   }
   return <TaskListView tasks={tasks.data} statuses={statuses.data} label={LABEL} />;

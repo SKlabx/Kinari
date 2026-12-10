@@ -5,7 +5,9 @@ import {
 } from '../domain/columns';
 
 /** 「すべてのタスク」画面の表示形式 */
-export type TaskLayout = 'table' | 'list';
+export type TaskLayout = 'table' | 'board' | 'list';
+
+export const TASK_LAYOUTS: readonly TaskLayout[] = ['table', 'board', 'list'];
 
 export interface DisplayPrefs {
   /** null は画面の幅に合わせて自動で決める */
@@ -24,7 +26,7 @@ export function parseDisplayPrefs(value: unknown): DisplayPrefs {
   const layout = 'layout' in value ? value.layout : null;
   const columns = 'visibleColumns' in value ? value.visibleColumns : null;
   return {
-    layout: layout === 'table' || layout === 'list' ? layout : null,
+    layout: TASK_LAYOUTS.find((l) => l === layout) ?? null,
     visibleColumns: Array.isArray(columns)
       ? normalizeVisibleColumns(columns)
       : DEFAULT_DISPLAY_PREFS.visibleColumns,

@@ -10,6 +10,7 @@ import { restorePanelFocus, useTaskPanel } from '../../../state/taskPanel';
 import { showToast } from '../../../state/toastStore';
 import { deleteTaskWithUndo, reportActionError } from '../taskActions';
 import { MarkdownField } from './MarkdownField';
+import { SubtaskSection } from './SubtaskSection';
 import { TaskProperties } from './TaskProperties';
 
 function TitleField({ task }: { task: Task }) {
@@ -58,11 +59,13 @@ function TitleField({ task }: { task: Task }) {
 
 function TaskDetail({
   task,
+  allTasks,
   statuses,
   tags,
   onClose,
 }: {
   task: Task;
+  allTasks: readonly Task[];
   statuses: readonly StatusDef[];
   tags: readonly Tag[];
   onClose: () => void;
@@ -86,6 +89,7 @@ function TaskDetail({
       <div className="flex-1 space-y-6 overflow-y-auto px-5 pt-2 pb-10 sm:px-8">
         <TitleField task={task} />
         <TaskProperties task={task} statuses={statuses} tags={tags} />
+        <SubtaskSection task={task} allTasks={allTasks} statuses={statuses} />
         <MarkdownField task={task} />
       </div>
     </>
@@ -154,6 +158,7 @@ function TaskDetailContent({ taskId, onClose }: { taskId: string; onClose: () =>
     <TaskDetail
       key={task.id}
       task={task}
+      allTasks={tasks.data}
       statuses={statuses.data}
       tags={tags.data}
       onClose={onClose}

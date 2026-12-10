@@ -1,5 +1,6 @@
 import { DomainError } from '../../domain/errors';
 import { nextOrder, sortByOrder } from '../../domain/order';
+import { normalizeProjectIcon } from '../../domain/projects';
 import type { Project } from '../../domain/types';
 import { requireName } from '../../domain/validation';
 import { mergeDefined } from '../../lib/object';
@@ -23,7 +24,7 @@ export function createProjectRepository(db: KinariDB, deps: RepositoryDeps): Pro
           id: deps.createId(),
           name: requireName(input.name),
           color: input.color,
-          icon: input.icon,
+          icon: normalizeProjectIcon(input.icon),
           archived: false,
           order: nextOrder(projects),
           createdAt: now,
@@ -40,6 +41,7 @@ export function createProjectRepository(db: KinariDB, deps: RepositoryDeps): Pro
         if (!current) throw new DomainError('not-found', 'プロジェクトが見つかりません');
         const next = mergeDefined<Project>(current, patch);
         if (patch.name !== undefined) next.name = requireName(patch.name);
+        if (patch.icon !== undefined) next.icon = normalizeProjectIcon(patch.icon);
         next.updatedAt = timestamp(deps);
         await db.projects.put(next);
         return next;

@@ -307,6 +307,14 @@ describe('プロジェクトとビュー', () => {
     expect(await repos.projects.list()).toHaveLength(0);
   });
 
+  it('アイコンは 1 文字に整え、アーカイブできる', async () => {
+    const project = await repos.projects.create({ name: '旅行', color: 'blue', icon: ' 🧳と' });
+    expect(project.icon).toBe('🧳');
+    const archived = await repos.projects.update(project.id, { archived: true, icon: '' });
+    expect(archived.archived).toBe(true);
+    expect(archived.icon).toBe('');
+  });
+
   it('ビューの設定を更新できる', async () => {
     const view = await repos.views.create({
       name: 'ボード',

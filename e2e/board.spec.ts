@@ -11,6 +11,13 @@ async function addTask(page: Page, title: string) {
   await expect(dialog).toBeHidden();
 }
 
+/** ボードのカード（カード全体がボタン。押すと詳細が開き、つかむと動かせる） */
+function card(page: Page, title: string) {
+  return page
+    .getByRole('region', { name: 'すべてのタスク' })
+    .getByRole('button', { name: title, exact: true });
+}
+
 function column(page: Page, name: string) {
   return page
     .getByRole('region', { name: 'すべてのタスク' })
@@ -64,7 +71,7 @@ test('マウスで別の列へ動かすとステータスが変わり、リロ�
 
   await drag(
     page,
-    page.getByRole('button', { name: '「動かすカード」を移動' }),
+    card(page, '動かすカード'),
     column(page, '進行中'),
   );
   await expect(
@@ -88,7 +95,7 @@ test('マウスで同じ列の中の順番を入れ替えられる', async ({ pa
 
   await drag(
     page,
-    page.getByRole('button', { name: '「カードC」を移動' }),
+    card(page, 'カードC'),
     todo.getByRole('listitem').filter({ hasText: 'カードA' }),
     -10,
   );
@@ -107,8 +114,7 @@ test('キーボードでも別の列へ動かせる', async ({ page }) => {
   await addTask(page, 'キーで動かす');
   await page.getByRole('button', { name: 'ボード', exact: true }).click();
 
-  const handle = page.getByRole('button', { name: '「キーで動かす」を移動' });
-  await handle.focus();
+  await card(page, 'キーで動かす').focus();
   // dnd-kit は持ち上げた直後からキーを受け付けるまでに少し時間がかかる
   await page.keyboard.press('Space');
   await page.waitForTimeout(200);
@@ -127,7 +133,7 @@ test('完了の列へ動かすと完了になる', async ({ page }) => {
   await page.getByRole('button', { name: 'ボード', exact: true }).click();
   await drag(
     page,
-    page.getByRole('button', { name: '「終わらせる」を移動' }),
+    card(page, '終わらせる'),
     column(page, '完了'),
   );
   await expect(
@@ -138,11 +144,39 @@ test('完了の列へ動かすと完了になる', async ({ page }) => {
   await expect(page.getByRole('checkbox', { name: '「終わらせる」を未完了に戻す' })).toBeChecked();
 });
 
-test('カードの名前を押すと詳細パネルが開く', async ({ page }) => {
+test('カードを押すと詳細パネルが開き、閉じるとカードにフォーカスが戻る', async ({ page }) => {
   await addTask(page, '詳しく見る');
   await page.getByRole('button', { name: 'ボード', exact: true }).click();
-  await column(page, '未着手').getByRole('button', { name: '詳しく見る', exact: true }).click();
-  await expect(page.getByRole('dialog').getByRole('textbox', { name: 'タイトル' })).toHaveValue(
-    '詳しく見る',
-  );
+  await card(page, '詳しく見る').click();
+  const panel = page.getByRole('dialog');
+  await expect(panel.getByRole('textbox', { name: 'タイトル' })).toHaveValue('詳しく見る');
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(card(page, '詳しく見る')).toBeFocused();
+
+  // キーボードでは Enter で開く
+  await page.keyboard.press('Enter');
+  await expect(panel.getByRole('textbox', { name: 'タイトル' })).toHaveValue('詳しく見る');
+});
+
+test('つかんで動かしたときは詳細パネルを開かない', async ({ page }) => {
+  await addTask(page, '開かずに動かす');
+  await page.getByRole('button', { name: 'ボード', exact: true }).click();
+  await drag(page, card(page, '開かずに動かす'), column(page, '保留'));
+  await expect(column(page, '保留').getByRole('button', { name: '開かずに動かす' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toBeHidden();
+});
+
+test('列は横にスクロールしなくても、すべて画面に収まる', async ({ page }) => {
+  await addTask(page, '幅の確認');
+  await page.getByRole('button', { name: 'ボード', exact: true }).click();
+  const board = page.getByRole('region', { name: 'すべてのタスク' });
+  const overflow = await board.evaluate((element) => element.scrollWidth - element.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  const viewport = page.viewportSize();
+  for (const name of ['未着手', '進行中', '完了', '保留']) {
+    const box = await column(page, name).boundingBox();
+    expect(box).not.toBeNull();
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(viewport?.width ?? 0);
+  }
 });

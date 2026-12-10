@@ -33,7 +33,9 @@ test('＋ボタンで追加し、全画面の詳細パネルで編集できる',
   await panel.getByLabel('ステータス').selectOption({ label: '進行中' });
   await panel.getByRole('button', { name: 'パネルを閉じる' }).click();
   await expect(panel).toBeHidden();
-  await expect(list.getByText('進行中', { exact: true })).toBeVisible();
+  // スマホの一覧ではステータスを省いているので、もう一度開いて確かめる
+  await list.getByRole('button', { name: 'スマホで追加', exact: true }).click();
+  await expect(panel.getByLabel('ステータス').locator('option:checked')).toHaveText('進行中');
 });
 
 test('ボードとテーブルは横にスクロールでき、ページ全体ははみ出さない', async ({ page }) => {

@@ -15,6 +15,13 @@ function titleInputs(page: Page) {
   return page.getByRole('table').getByRole('textbox', { name: /のタイトル$/ });
 }
 
+/** テーブルのタイトルを上から順に読む */
+function titleValues(page: Page) {
+  return titleInputs(page).evaluateAll((elements) =>
+    elements.map((element) => (element instanceof HTMLInputElement ? element.value : '')),
+  );
+}
+
 async function setStatus(page: Page, title: string, status: string) {
   await page.getByLabel(`「${title}」のステータス`).selectOption({ label: status });
 }
@@ -85,12 +92,12 @@ test('優先度で並び替えられる（未設定は最後）', async ({ page 
   await page.getByLabel('並び替え 1 の項目').selectOption({ label: '優先度' });
   await page.keyboard.press('Escape');
 
-  await expect(titleInputs(page)).toHaveValues(['高いもの', '低いもの', '未設定のもの']);
+  await expect.poll(() => titleValues(page)).toEqual(['高いもの', '低いもの', '未設定のもの']);
 
   await page.getByRole('button', { name: /^並び替え/ }).click();
   await page.getByLabel('並び替え 1 の向き').selectOption('desc');
   await page.keyboard.press('Escape');
-  await expect(titleInputs(page)).toHaveValues(['低いもの', '高いもの', '未設定のもの']);
+  await expect.poll(() => titleValues(page)).toEqual(['低いもの', '高いもの', '未設定のもの']);
 });
 
 test('グループ化すると見出しごとにまとまる（リストでも）', async ({ page }) => {
@@ -114,7 +121,7 @@ test('ビューとして保存すると、サイドバーから開け、変更�
   await filterByStatus(page, '進行中');
 
   await page.getByRole('button', { name: 'ビューとして保存' }).click();
-  await page.getByLabel('ビューの名前').fill('進行中だけ');
+  await page.getByRole('textbox', { name: 'ビューの名前', exact: true }).fill('進行中だけ');
   await page.getByRole('button', { name: '保存する' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: '進行中だけ' })).toBeVisible();
@@ -155,12 +162,12 @@ test('ビューとして保存すると、サイドバーから開け、変更�
 test('ビューの名前を変更でき、削除しても元に戻せる', async ({ page }) => {
   await addTask(page, 'タスク');
   await page.getByRole('button', { name: 'ビューとして保存' }).click();
-  await page.getByLabel('ビューの名前').fill('最初の名前');
+  await page.getByRole('textbox', { name: 'ビューの名前', exact: true }).fill('最初の名前');
   await page.getByRole('button', { name: '保存する' }).click();
   await expect(page.getByRole('heading', { level: 1, name: '最初の名前' })).toBeVisible();
 
   await page.getByRole('button', { name: '名前を変更' }).click();
-  await page.getByLabel('ビューの名前').fill('新しい名前');
+  await page.getByRole('textbox', { name: 'ビューの名前', exact: true }).fill('新しい名前');
   await page.getByRole('button', { name: '変更する' }).click();
   await expect(page.getByRole('heading', { level: 1, name: '新しい名前' })).toBeVisible();
 

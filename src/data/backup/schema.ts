@@ -18,7 +18,7 @@ const id = z.string().min(1);
 const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const timeOfDay = z.string().regex(/^\d{2}:\d{2}$/);
 const timestamp = z.string().refine((value) => !Number.isNaN(Date.parse(value)), {
-  message: '日時の形式が正しくありません',
+  error: '日時の形式が正しくありません',
 });
 const color = z.enum(COLOR_TOKENS);
 

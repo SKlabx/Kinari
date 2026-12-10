@@ -43,11 +43,17 @@ export function backupFileName(now: Date): string {
 
 /**
  * 古いバージョンのデータを今の形に変換する。
- * データ構造を変えたら（SCHEMA_VERSION を上げたら）、ここに変換を足す
+ * データ構造を変えたら（SCHEMA_VERSION を上げたら）、「そのバージョンから次へ」の変換をここに足す
  */
+const BACKUP_MIGRATIONS: Partial<Record<number, (data: unknown) => unknown>> = {};
+
 function migrateBackupData(data: unknown, fromVersion: number): unknown {
-  void fromVersion;
-  return data;
+  let current = data;
+  for (let version = fromVersion; version < SCHEMA_VERSION; version += 1) {
+    const migrate = BACKUP_MIGRATIONS[version];
+    if (migrate) current = migrate(current);
+  }
+  return current;
 }
 
 type Issue = z.ZodError['issues'][number];

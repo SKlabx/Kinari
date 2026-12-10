@@ -1,0 +1,124 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test, type Page } from '@playwright/test';
+
+test.use({ viewport: { width: 1280, height: 800 } });
+
+async function addTask(page: Page, title: string) {
+  await page.getByRole('heading', { level: 1 }).click();
+  await page.keyboard.press('q');
+  const dialog = page.getByRole('dialog', { name: 'タスクを追加' });
+  await page.keyboard.type(title);
+  await page.keyboard.press('Enter');
+  await expect(dialog).toBeHidden();
+}
+
+function taskList(page: Page) {
+  return page.getByRole('list', { name: 'すべてのタスク' });
+}
+
+async function openSettings(page: Page) {
+  await page.getByRole('link', { name: '設定' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: '設定' })).toBeVisible();
+}
+
+async function openAllTasks(page: Page) {
+  await page
+    .getByRole('navigation', { name: 'メインメニュー' })
+    .getByRole('link', { name: 'すべてのタスク' })
+    .click();
+  await expect(page.getByRole('heading', { level: 1, name: 'すべてのタスク' })).toBeVisible();
+}
+
+/** 書き出して、保存されたファイルのパスを返す */
+async function exportBackup(page: Page): Promise<string> {
+  const downloading = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'JSON に書き出す' }).click();
+  const download = await downloading;
+  expect(download.suggestedFilename()).toMatch(/^kinari-backup-\d{8}-\d{4}\.json$/);
+  const path = await download.path();
+  return path;
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByText('タスクはまだありません')).toBeVisible();
+  await page.getByRole('button', { name: 'リスト', exact: true }).click();
+});
+
+test('書き出したファイルに全データが入っている', async ({ page }) => {
+  await addTask(page, '残すタスク');
+  await addTask(page, '消したタスク');
+  await page.getByRole('button', { name: '「消したタスク」を削除' }).click();
+
+  await openSettings(page);
+  const path = await exportBackup(page);
+  const backup = JSON.parse(await readFile(path, 'utf-8')) as {
+    format: string;
+    data: { tasks: { title: string; deletedAt: string | null }[]; statuses: unknown[] };
+  };
+  expect(backup.format).toBe('kinari-backup');
+  expect(backup.data.statuses).toHaveLength(4);
+  expect(backup.data.tasks.map((task) => [task.title, task.deletedAt !== null]).sort()).toEqual([
+    ['残すタスク', false],
+    ['消したタスク', true],
+  ]);
+});
+
+test('読み込むと確認のうえで置き換わり、「元に戻す」で戻せる', async ({ page }) => {
+  await addTask(page, 'バックアップ前');
+  await openSettings(page);
+  const path = await exportBackup(page);
+
+  await openAllTasks(page);
+  await addTask(page, 'あとで足した');
+  await expect(taskList(page).getByRole('listitem')).toHaveCount(2);
+
+  await openSettings(page);
+  await page.getByLabel('バックアップファイルを選ぶ').setInputFiles(path);
+  const dialog = page.getByRole('alertdialog', { name: 'バックアップを読み込む' });
+  await expect(dialog).toContainText('タスク 1 件');
+  await expect(dialog).toContainText('置き換わります');
+  await dialog.getByRole('button', { name: '置き換えて読み込む' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText('バックアップを読み込みました')).toBeVisible();
+
+  await openAllTasks(page);
+  await expect(taskList(page).getByRole('listitem')).toHaveCount(1);
+  await expect(taskList(page)).toContainText('バックアップ前');
+
+  await page.getByRole('button', { name: '元に戻す' }).click();
+  await expect(taskList(page).getByRole('listitem')).toHaveCount(2);
+  await expect(taskList(page)).toContainText('あとで足した');
+});
+
+test('キャンセルすると何も変わらない', async ({ page }) => {
+  await addTask(page, 'そのまま');
+  await openSettings(page);
+  const path = await exportBackup(page);
+  await openAllTasks(page);
+  await addTask(page, '追加分');
+
+  await openSettings(page);
+  await page.getByLabel('バックアップファイルを選ぶ').setInputFiles(path);
+  const dialog = page.getByRole('alertdialog', { name: 'バックアップを読み込む' });
+  await dialog.getByRole('button', { name: 'キャンセル' }).click();
+  await expect(dialog).toBeHidden();
+
+  await openAllTasks(page);
+  await expect(taskList(page).getByRole('listitem')).toHaveCount(2);
+});
+
+test('バックアップでないファイルは読み込まず、理由を表示する', async ({ page }) => {
+  await openSettings(page);
+  await page.getByLabel('バックアップファイルを選ぶ').setInputFiles({
+    name: 'memo.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from('{"hello":"world"}'),
+  });
+  await expect(
+    page.getByText(
+      '「memo.json」を読み込めませんでした。Kinari のバックアップファイルではありません',
+    ),
+  ).toBeVisible();
+  await expect(page.getByRole('alertdialog')).toBeHidden();
+});

@@ -66,12 +66,12 @@ test('入力欄の中で Q を押してもダイアログは開かない', async
 
 test('チェックボックスで完了・未完了を切り替えられる', async ({ page }) => {
   await addTaskWithShortcut(page, '洗濯');
-  await page.getByRole('checkbox', { name: '「洗濯」を完了にする' }).check();
+  await page.getByRole('checkbox', { name: '「洗濯」を完了にする' }).click();
   const undo = page.getByRole('checkbox', { name: '「洗濯」を未完了に戻す' });
   await expect(undo).toBeChecked();
   await expect(taskList(page).getByText('完了', { exact: true })).toBeVisible();
 
-  await undo.uncheck();
+  await undo.click();
   await expect(page.getByRole('checkbox', { name: '「洗濯」を完了にする' })).not.toBeChecked();
   await expect(taskList(page).getByText('未着手', { exact: true })).toBeVisible();
 });

@@ -60,6 +60,12 @@ export function buildTaskTree(
 
   const rows: TaskTreeRow[] = [];
   const visited = new Set<ID>();
+  // 折りたたんだ親の子孫：行は出さないが、たどり済みとして扱う
+  const hide = (task: Task) => {
+    if (visited.has(task.id)) return;
+    visited.add(task.id);
+    for (const child of children.get(task.id) ?? []) hide(child);
+  };
   const visit = (task: Task, depth: number) => {
     if (visited.has(task.id)) return;
     visited.add(task.id);
@@ -72,8 +78,10 @@ export function buildTaskTree(
       collapsed: isCollapsed,
       progress: progress.get(task.id) ?? null,
     });
-    if (isCollapsed) return;
-    for (const child of kids) visit(child, depth + 1);
+    for (const child of kids) {
+      if (isCollapsed) hide(child);
+      else visit(child, depth + 1);
+    }
   };
   for (const root of roots) visit(root, 0);
 

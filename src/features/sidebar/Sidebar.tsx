@@ -1,8 +1,15 @@
-import { Layers, ListTodo, Plus, Settings } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { AlertCircle, CalendarRange, Layers, ListTodo, Plus, Settings, Sun } from 'lucide-react';
+import { useMemo, type ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { cx } from '../../lib/cx';
-import { useViews } from '../../state/liveData';
+import {
+  SMART_VIEW_IDS,
+  SMART_VIEW_LABELS,
+  countSmartView,
+  type SmartViewId,
+} from '../../domain/smartViews';
+import { useNow } from '../../state/clock';
+import { useStatuses, useTasks, useViews } from '../../state/liveData';
 import { openQuickAdd } from '../../state/quickAddStore';
 
 interface SidebarProps {
@@ -16,12 +23,18 @@ function SidebarLink({
   children,
   onNavigate,
   end,
+  count,
+  alert = false,
 }: {
   to: string;
   icon: ReactNode;
   children: ReactNode;
   onNavigate: (() => void) | undefined;
   end?: boolean;
+  /** 右端に出す件数（0 なら出さない） */
+  count?: number;
+  /** 件数を目立たせる（期限切れなど） */
+  alert?: boolean;
 }) {
   return (
     <NavLink
@@ -38,8 +51,58 @@ function SidebarLink({
       }
     >
       <span aria-hidden="true">{icon}</span>
-      <span className="truncate">{children}</span>
+      <span className="flex-1 truncate">{children}</span>
+      {count !== undefined && count > 0 && (
+        <span
+          className={cx(
+            'text-xs tabular-nums',
+            alert ? 'font-medium text-red-700' : 'text-ink-muted',
+          )}
+        >
+          <span className="sr-only">（未完了 </span>
+          {count}
+          <span className="sr-only"> 件）</span>
+        </span>
+      )}
     </NavLink>
+  );
+}
+
+const SMART_VIEW_ICONS: Record<SmartViewId, ReactNode> = {
+  today: <Sun />,
+  week: <CalendarRange />,
+  overdue: <AlertCircle />,
+};
+
+/** 「今日」「今週」「期限切れ」。未完了の件数を添える */
+function SmartViewLinks({ onNavigate }: SidebarProps) {
+  const tasks = useTasks();
+  const statuses = useStatuses();
+  const now = useNow();
+  const counts = useMemo(() => {
+    if (tasks.status !== 'ready' || statuses.status !== 'ready') return null;
+    const ctx = { statuses: statuses.data, tags: [], projects: [], now };
+    return Object.fromEntries(
+      SMART_VIEW_IDS.map((id) => [id, countSmartView(id, tasks.data, ctx)]),
+    ) as Record<SmartViewId, number>;
+  }, [tasks, statuses, now]);
+
+  return (
+    <>
+      {SMART_VIEW_IDS.map((id) => (
+        <li key={id}>
+          <SidebarLink
+            to={`/${id}`}
+            icon={SMART_VIEW_ICONS[id]}
+            onNavigate={onNavigate}
+            count={counts?.[id]}
+            alert={id === 'overdue'}
+          >
+            {SMART_VIEW_LABELS[id]}
+          </SidebarLink>
+        </li>
+      ))}
+    </>
   );
 }
 
@@ -102,6 +165,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
               すべてのタスク
             </SidebarLink>
           </li>
+          <SmartViewLinks onNavigate={onNavigate} />
         </ul>
 
         <section aria-labelledby="sidebar-views-heading">

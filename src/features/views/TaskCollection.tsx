@@ -1,7 +1,8 @@
 import { ListFilter, ListTodo } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui/States';
-import { applyQuery } from '../../domain/query';
+import { applyQuery, type QueryContext, type QueryResult } from '../../domain/query';
+import type { Task } from '../../domain/types';
 import { useNow } from '../../state/clock';
 import { useProjects, useStatuses, useTags, useTasks } from '../../state/liveData';
 import { AddTaskButton } from '../tasks/AddTaskButton';
@@ -10,8 +11,20 @@ import { TaskListView } from './list/TaskListView';
 import { TaskTableView } from './table/TaskTableView';
 import type { ViewSettings } from './viewSettings';
 
+interface TaskCollectionProps {
+  settings: ViewSettings;
+  label: string;
+  /**
+   * 表示するタスクと見出しを決める（スマートビューなど）。省略すると settings.query を使う。
+   * 描画のたびに作り直さないよう、モジュールの関数など同じものを渡すこと
+   */
+  select?: (tasks: readonly Task[], ctx: QueryContext) => QueryResult;
+  /** 表示するタスクがないときの表示 */
+  emptyState?: ReactNode;
+}
+
 /** タスクを読み込み、ビューの設定（絞り込み・並び替え・グループ・表示形式）に従って表示する */
-export function TaskCollection({ settings, label }: { settings: ViewSettings; label: string }) {
+export function TaskCollection({ settings, label, select, emptyState }: TaskCollectionProps) {
   const tasks = useTasks();
   const statuses = useStatuses();
   const tags = useTags();
@@ -34,13 +47,9 @@ export function TaskCollection({ settings, label }: { settings: ViewSettings; la
     ) {
       return null;
     }
-    return applyQuery(tasks.data, settings.query, {
-      statuses: statuses.data,
-      tags: tags.data,
-      projects: projects.data,
-      now,
-    });
-  }, [tasks, statuses, tags, projects, settings.query, now]);
+    const ctx = { statuses: statuses.data, tags: tags.data, projects: projects.data, now };
+    return select ? select(tasks.data, ctx) : applyQuery(tasks.data, settings.query, ctx);
+  }, [tasks, statuses, tags, projects, settings.query, now, select]);
 
   if ([tasks, statuses, tags, projects].some((s) => s.status === 'error')) {
     return (
@@ -52,7 +61,7 @@ export function TaskCollection({ settings, label }: { settings: ViewSettings; la
   }
   if (!ready || result === null) return <LoadingState />;
 
-  if (tasks.data.length === 0) {
+  if (tasks.data.length === 0 && !emptyState) {
     return (
       <EmptyState
         icon={<ListTodo />}
@@ -63,6 +72,7 @@ export function TaskCollection({ settings, label }: { settings: ViewSettings; la
     );
   }
   if (result.tasks.length === 0) {
+    if (emptyState) return emptyState;
     return (
       <EmptyState
         icon={<ListFilter />}
@@ -91,7 +101,7 @@ export function TaskCollection({ settings, label }: { settings: ViewSettings; la
           statuses={statuses.data}
           tags={tags.data}
           label={label}
-          sorted={settings.query.sorts.length > 0}
+          sorted={select !== undefined || settings.query.sorts.length > 0}
         />
       );
     case 'list':

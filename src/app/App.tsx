@@ -9,6 +9,7 @@ import { AllTasksPage } from './pages/AllTasksPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ViewPage } from './pages/ViewPage';
+import { SmartViewPage } from './pages/SmartViewPage';
 import { RepositoriesProvider } from './RepositoriesProvider';
 
 function FullScreen({ children }: { children: ReactNode }) {
@@ -23,6 +24,9 @@ function AppRoutes() {
         <Routes>
           <Route element={<AppLayout />}>
             <Route index element={<AllTasksPage />} />
+            <Route path="today" element={<SmartViewPage key="today" view="today" />} />
+            <Route path="week" element={<SmartViewPage key="week" view="week" />} />
+            <Route path="overdue" element={<SmartViewPage key="overdue" view="overdue" />} />
             <Route path="views/:viewId" element={<ViewPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="*" element={<NotFoundPage />} />

@@ -14,7 +14,9 @@ export function trashPurgeCutoff(now: Date): Date {
 /** 完全に削除されるまでの残り日数（切り上げ。過ぎていれば 0） */
 export function daysUntilPurge(deletedAt: Timestamp, now: Date): number {
   const purgeAt = new Date(deletedAt).getTime() + TRASH_RETENTION_DAYS * DAY_MS;
-  return Math.max(0, Math.ceil((purgeAt - now.getTime()) / DAY_MS));
+  // 画面の時計は 1 分ごとにしか進まないので、削除した直後は now が削除時刻より前のことがある
+  const days = Math.ceil((purgeAt - now.getTime()) / DAY_MS);
+  return Math.min(TRASH_RETENTION_DAYS, Math.max(0, days));
 }
 
 export interface TrashEntry {

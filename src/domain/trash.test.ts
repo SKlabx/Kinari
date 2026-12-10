@@ -39,6 +39,10 @@ describe('daysUntilPurge', () => {
     expect(daysUntilPurge(deletedAt, new Date('2026-12-30T13:00:00.000Z'))).toBe(1);
   });
 
+  it('時計が削除時刻より遅れていても、保存期間より長くは返さない', () => {
+    expect(daysUntilPurge(deletedAt, new Date('2026-12-01T11:59:30.000Z'))).toBe(30);
+  });
+
   it('過ぎていれば 0', () => {
     expect(daysUntilPurge(deletedAt, new Date('2027-01-05T00:00:00.000Z'))).toBe(0);
   });

@@ -76,7 +76,9 @@ export function TaskCollection({
     return (
       <EmptyState
         icon={<ListTodo />}
-        title={projectId === null ? 'タスクはまだありません' : 'このプロジェクトのタスクはまだありません'}
+        title={
+          projectId === null ? 'タスクはまだありません' : 'このプロジェクトのタスクはまだありません'
+        }
         description="「新しいタスク」ボタンか、Q キーで追加できます。"
         action={<AddTaskButton />}
       />

@@ -37,9 +37,7 @@ export function ProjectSettings() {
   }
 
   // 使っているものを先に、アーカイブしたものを後ろに
-  const list = sortByOrder(projects.data).sort(
-    (a, b) => Number(a.archived) - Number(b.archived),
-  );
+  const list = sortByOrder(projects.data).sort((a, b) => Number(a.archived) - Number(b.archived));
 
   function save(id: string, patch: ProjectPatch) {
     return repositories.projects.update(id, patch).catch((error: unknown) => {

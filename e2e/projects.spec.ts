@@ -39,7 +39,9 @@ test('プロジェクトを作り、そのページで追加したタスクは�
   const list = page.getByRole('list', { name: '引っ越し' });
   await expect(list.getByRole('button', { name: '段ボールを買う', exact: true })).toBeVisible();
   await expect(list.getByRole('button', { name: '関係ないタスク', exact: true })).toHaveCount(0);
-  await expect(nav(page).getByRole('link', { name: /^引っ越し\s*（未完了\s*1\s*件）$/ })).toBeVisible();
+  await expect(
+    nav(page).getByRole('link', { name: /^引っ越し\s*（未完了\s*1\s*件）$/ }),
+  ).toBeVisible();
 
   // 詳細パネルでほかのタスクも割り当てる
   await nav(page).getByRole('link', { name: 'すべてのタスク' }).click();
@@ -79,7 +81,9 @@ test('アーカイブするとサイドバーから消え、設定から戻せ�
   await confirm.getByRole('button', { name: '削除する' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'すべてのタスク' })).toBeVisible();
   await expect(
-    page.getByRole('list', { name: 'すべてのタスク' }).getByRole('button', { name: '宿を取る', exact: true }),
+    page
+      .getByRole('list', { name: 'すべてのタスク' })
+      .getByRole('button', { name: '宿を取る', exact: true }),
   ).toBeVisible();
 });
 

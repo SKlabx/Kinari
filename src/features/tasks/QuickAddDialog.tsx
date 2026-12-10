@@ -5,11 +5,7 @@ import { Button } from '../../components/ui/Button';
 import { isDomainError } from '../../domain/errors';
 import { PRIORITIES, type Priority } from '../../domain/types';
 import { useRepositories } from '../../state/repositoriesContext';
-import {
-  setQuickAddOpen,
-  useQuickAddOpen,
-  useQuickAddProjectId,
-} from '../../state/quickAddStore';
+import { setQuickAddOpen, useQuickAddOpen, useQuickAddProjectId } from '../../state/quickAddStore';
 import { ProjectSelect } from '../projects/ProjectSelect';
 import { showToast } from '../../state/toastStore';
 import { PRIORITY_LABELS } from './labels';

@@ -15,7 +15,8 @@ interface ProjectDialogProps {
   onSubmit: (input: ProjectInput) => Promise<void>;
 }
 
-const fieldClass = 'w-full rounded-md border border-line bg-paper-raised px-3 py-2 text-base text-ink';
+const fieldClass =
+  'w-full rounded-md border border-line bg-paper-raised px-3 py-2 text-base text-ink';
 
 function ProjectForm({
   initial,

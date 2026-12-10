@@ -28,7 +28,10 @@ async function filterByStatus(page: Page, status: string) {
   await page.getByRole('button', { name: /^フィルター/ }).click();
   await page.getByRole('button', { name: '条件を追加' }).click();
   await page.getByLabel('条件 1 の項目').selectOption({ label: 'ステータス' });
-  await page.getByRole('group', { name: '条件 1 の値' }).getByRole('checkbox', { name: status }).check();
+  await page
+    .getByRole('group', { name: '条件 1 の値' })
+    .getByRole('checkbox', { name: status })
+    .check();
   await page.keyboard.press('Escape');
 }
 
@@ -117,7 +120,9 @@ test('ビューとして保存すると、サイドバーから開け、変更�
   await expect(page.getByRole('heading', { level: 1, name: '進行中だけ' })).toBeVisible();
   await expect(page).toHaveURL(/#\/views\//);
   await expect(titleInputs(page)).toHaveValue('進めている作業');
-  const navLink = page.getByRole('navigation', { name: 'メインメニュー' }).getByRole('link', { name: '進行中だけ' });
+  const navLink = page
+    .getByRole('navigation', { name: 'メインメニュー' })
+    .getByRole('link', { name: '進行中だけ' });
   await expect(navLink).toBeVisible();
 
   // 表示形式を変えると「未保存の変更」になり、元に戻せる
@@ -135,7 +140,10 @@ test('ビューとして保存すると、サイドバーから開け、変更�
   await expect(page.getByRole('list', { name: '進行中だけ' })).toContainText('進めている作業');
 
   // 「すべてのタスク」は、ビューの影響を受けない
-  await page.getByRole('navigation', { name: 'メインメニュー' }).getByRole('link', { name: 'すべてのタスク' }).click();
+  await page
+    .getByRole('navigation', { name: 'メインメニュー' })
+    .getByRole('link', { name: 'すべてのタスク' })
+    .click();
   await page.getByRole('button', { name: /^フィルター/ }).click();
   await page.getByRole('button', { name: 'すべて削除' }).click();
   await page.keyboard.press('Escape');

@@ -319,7 +319,12 @@ export function groupTasks(
   ctx: QueryContext,
 ): TaskGroup[] {
   const groups: TaskGroup[] = [];
-  const add = (key: string, label: string, color: ColorToken | null, match: (t: Task) => boolean) => {
+  const add = (
+    key: string,
+    label: string,
+    color: ColorToken | null,
+    match: (t: Task) => boolean,
+  ) => {
     const matched = tasks.filter(match);
     if (matched.length > 0) groups.push({ key, label, color, tasks: matched });
   };
@@ -351,11 +356,21 @@ export function groupTasks(
       for (const tag of [...ctx.tags].sort((a, b) => a.name.localeCompare(b.name, 'ja'))) {
         add(tag.id, tag.name, tag.color, (t) => t.tagIds.includes(tag.id));
       }
-      add('none', 'タグなし', null, (t) => !t.tagIds.some((id) => ctx.tags.some((tag) => tag.id === id)));
+      add(
+        'none',
+        'タグなし',
+        null,
+        (t) => !t.tagIds.some((id) => ctx.tags.some((tag) => tag.id === id)),
+      );
       break;
     case 'dueDate':
       for (const bucket of DUE_BUCKETS) {
-        add(bucket.key, bucket.label, bucket.color, (t) => dueBucketOf(t, ctx.statuses, ctx.now) === bucket.key);
+        add(
+          bucket.key,
+          bucket.label,
+          bucket.color,
+          (t) => dueBucketOf(t, ctx.statuses, ctx.now) === bucket.key,
+        );
       }
       break;
   }
@@ -371,7 +386,11 @@ export interface QueryResult {
   groups: TaskGroup[] | null;
 }
 
-export function applyQuery(tasks: readonly Task[], query: TaskQuery, ctx: QueryContext): QueryResult {
+export function applyQuery(
+  tasks: readonly Task[],
+  query: TaskQuery,
+  ctx: QueryContext,
+): QueryResult {
   const sorted = sortTasks(filterTasks(tasks, query.filters, ctx), query.sorts, ctx);
   return {
     tasks: sorted,

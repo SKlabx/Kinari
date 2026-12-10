@@ -6,8 +6,7 @@ import { COLUMN_LABELS } from '../../../domain/columns';
 import type { GroupField, SortDirection, SortRule } from '../../../domain/types';
 import { DIRECTION_LABELS, GROUP_OPTIONS, QUERY_FIELDS } from './queryLabels';
 
-const controlClass =
-  'min-h-8 rounded-md border border-line bg-paper-raised px-2 text-sm text-ink';
+const controlClass = 'min-h-8 rounded-md border border-line bg-paper-raised px-2 text-sm text-ink';
 
 /** 並び替え（上の条件から順に比べる） */
 export function SortMenu({
@@ -70,7 +69,8 @@ export function SortMenu({
                     value={sort.direction}
                     aria-label={`並び替え ${n} の向き`}
                     onChange={(event) => {
-                      const direction: SortDirection = event.target.value === 'desc' ? 'desc' : 'asc';
+                      const direction: SortDirection =
+                        event.target.value === 'desc' ? 'desc' : 'asc';
                       onChange(sorts.map((s, i) => (i === index ? { ...s, direction } : s)));
                     }}
                     className={controlClass}

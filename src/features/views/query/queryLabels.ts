@@ -23,7 +23,12 @@ export const GROUP_OPTIONS: readonly { value: GroupField; label: string }[] = [
 ];
 
 export const OPERATOR_LABELS: Record<FieldKind, Partial<Record<FilterOperator, string>>> = {
-  text: { contains: 'を含む', notContains: 'を含まない', isEmpty: 'が空', isNotEmpty: 'が空ではない' },
+  text: {
+    contains: 'を含む',
+    notContains: 'を含まない',
+    isEmpty: 'が空',
+    isNotEmpty: 'が空ではない',
+  },
   choice: {
     is: 'がいずれか',
     isNot: 'がいずれでもない',

@@ -73,7 +73,11 @@ describe('planCardMove', () => {
 
 describe('並び替えをしているビュー', () => {
   it('渡された順のまま列に分ける', () => {
-    const columns = groupTasksByStatus([tasks[2], tasks[0], tasks[1]].filter((t) => t !== undefined), statuses, true);
+    const columns = groupTasksByStatus(
+      [tasks[2], tasks[0], tasks[1]].filter((t) => t !== undefined),
+      statuses,
+      true,
+    );
     expect(columns[0]?.tasks.map((t) => t.id)).toEqual(['c', 'b', 'a']);
   });
 

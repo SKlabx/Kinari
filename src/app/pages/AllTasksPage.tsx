@@ -32,7 +32,8 @@ export function AllTasksPage() {
 
   function update(next: ViewSettings) {
     if (next.layout !== settings.layout) prefs.setLayout(next.layout);
-    if (next.visibleColumns !== settings.visibleColumns) prefs.setVisibleColumns(next.visibleColumns);
+    if (next.visibleColumns !== settings.visibleColumns)
+      prefs.setVisibleColumns(next.visibleColumns);
     if (next.query !== settings.query) prefs.setQuery(next.query);
   }
 

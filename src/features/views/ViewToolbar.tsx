@@ -21,11 +21,7 @@ export function ViewToolbar({
   const { query, layout } = settings;
 
   return (
-    <div
-      role="group"
-      aria-label="表示の設定"
-      className="mb-5 flex flex-wrap items-center gap-2"
-    >
+    <div role="group" aria-label="表示の設定" className="mb-5 flex flex-wrap items-center gap-2">
       <LayoutSwitcher
         value={layout}
         onChange={(next) => {

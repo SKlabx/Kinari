@@ -51,40 +51,86 @@ describe('resolveDateValue', () => {
 });
 
 describe('matchesCondition', () => {
-  const t = task({ title: '請求書を送る', statusId: 'doing', priority: 'high', tagIds: ['work'], dueDate: '2026-12-09' });
+  const t = task({
+    title: '請求書を送る',
+    statusId: 'doing',
+    priority: 'high',
+    tagIds: ['work'],
+    dueDate: '2026-12-09',
+  });
   const blank = task({ title: '' });
 
   it('タイトル：含む・含まない・空（大文字小文字は区別しない）', () => {
-    expect(matchesCondition(t, cond({ field: 'title', operator: 'contains', value: '請求' }), ctx)).toBe(true);
-    expect(matchesCondition(t, cond({ field: 'title', operator: 'notContains', value: '請求' }), ctx)).toBe(false);
-    expect(matchesCondition(blank, cond({ field: 'title', operator: 'isEmpty', value: null }), ctx)).toBe(true);
+    expect(
+      matchesCondition(t, cond({ field: 'title', operator: 'contains', value: '請求' }), ctx),
+    ).toBe(true);
+    expect(
+      matchesCondition(t, cond({ field: 'title', operator: 'notContains', value: '請求' }), ctx),
+    ).toBe(false);
+    expect(
+      matchesCondition(blank, cond({ field: 'title', operator: 'isEmpty', value: null }), ctx),
+    ).toBe(true);
   });
 
   it('ステータス・優先度：いずれか・いずれでもない・未設定', () => {
-    expect(matchesCondition(t, cond({ field: 'status', operator: 'is', value: ['todo', 'doing'] }), ctx)).toBe(true);
-    expect(matchesCondition(t, cond({ field: 'status', operator: 'isNot', value: ['doing'] }), ctx)).toBe(false);
-    expect(matchesCondition(t, cond({ field: 'priority', operator: 'is', value: ['high'] }), ctx)).toBe(true);
-    expect(matchesCondition(blank, cond({ field: 'priority', operator: 'isEmpty', value: null }), ctx)).toBe(true);
+    expect(
+      matchesCondition(t, cond({ field: 'status', operator: 'is', value: ['todo', 'doing'] }), ctx),
+    ).toBe(true);
+    expect(
+      matchesCondition(t, cond({ field: 'status', operator: 'isNot', value: ['doing'] }), ctx),
+    ).toBe(false);
+    expect(
+      matchesCondition(t, cond({ field: 'priority', operator: 'is', value: ['high'] }), ctx),
+    ).toBe(true);
+    expect(
+      matchesCondition(blank, cond({ field: 'priority', operator: 'isEmpty', value: null }), ctx),
+    ).toBe(true);
   });
 
   it('タグ：いずれかを含む・いずれも含まない・なし', () => {
-    expect(matchesCondition(t, cond({ field: 'tags', operator: 'contains', value: ['work', 'home'] }), ctx)).toBe(true);
-    expect(matchesCondition(t, cond({ field: 'tags', operator: 'notContains', value: ['work'] }), ctx)).toBe(false);
-    expect(matchesCondition(blank, cond({ field: 'tags', operator: 'isEmpty', value: null }), ctx)).toBe(true);
+    expect(
+      matchesCondition(
+        t,
+        cond({ field: 'tags', operator: 'contains', value: ['work', 'home'] }),
+        ctx,
+      ),
+    ).toBe(true);
+    expect(
+      matchesCondition(t, cond({ field: 'tags', operator: 'notContains', value: ['work'] }), ctx),
+    ).toBe(false);
+    expect(
+      matchesCondition(blank, cond({ field: 'tags', operator: 'isEmpty', value: null }), ctx),
+    ).toBe(true);
   });
 
   it('日付：今日より前・以降・同じ日・未設定', () => {
-    expect(matchesCondition(t, cond({ field: 'dueDate', operator: 'before', value: '@today' }), ctx)).toBe(true);
-    expect(matchesCondition(t, cond({ field: 'dueDate', operator: 'onOrAfter', value: '@today' }), ctx)).toBe(false);
-    expect(matchesCondition(t, cond({ field: 'dueDate', operator: 'is', value: '2026-12-09' }), ctx)).toBe(true);
-    expect(matchesCondition(blank, cond({ field: 'dueDate', operator: 'before', value: '@today' }), ctx)).toBe(false);
-    expect(matchesCondition(blank, cond({ field: 'dueDate', operator: 'isEmpty', value: null }), ctx)).toBe(true);
+    expect(
+      matchesCondition(t, cond({ field: 'dueDate', operator: 'before', value: '@today' }), ctx),
+    ).toBe(true);
+    expect(
+      matchesCondition(t, cond({ field: 'dueDate', operator: 'onOrAfter', value: '@today' }), ctx),
+    ).toBe(false);
+    expect(
+      matchesCondition(t, cond({ field: 'dueDate', operator: 'is', value: '2026-12-09' }), ctx),
+    ).toBe(true);
+    expect(
+      matchesCondition(blank, cond({ field: 'dueDate', operator: 'before', value: '@today' }), ctx),
+    ).toBe(false);
+    expect(
+      matchesCondition(blank, cond({ field: 'dueDate', operator: 'isEmpty', value: null }), ctx),
+    ).toBe(true);
   });
 
   it('値がまだ入っていない条件は、すべてに合う', () => {
-    expect(matchesCondition(t, cond({ field: 'title', operator: 'contains', value: '' }), ctx)).toBe(true);
-    expect(matchesCondition(t, cond({ field: 'status', operator: 'is', value: [] }), ctx)).toBe(true);
-    expect(matchesCondition(t, cond({ field: 'dueDate', operator: 'before', value: null }), ctx)).toBe(true);
+    expect(
+      matchesCondition(t, cond({ field: 'title', operator: 'contains', value: '' }), ctx),
+    ).toBe(true);
+    expect(matchesCondition(t, cond({ field: 'status', operator: 'is', value: [] }), ctx)).toBe(
+      true,
+    );
+    expect(
+      matchesCondition(t, cond({ field: 'dueDate', operator: 'before', value: null }), ctx),
+    ).toBe(true);
   });
 });
 
@@ -111,28 +157,42 @@ describe('sortTasks', () => {
   const c = task({ title: 'う', priority: null, dueDate: null }, 3);
 
   it('優先度順（空は最後。降順でも最後）', () => {
-    expect(sortTasks([a, c, b], [{ field: 'priority', direction: 'asc' }], ctx).map((t) => t.title)).toEqual(['い', 'あ', 'う']);
-    expect(sortTasks([a, c, b], [{ field: 'priority', direction: 'desc' }], ctx).map((t) => t.title)).toEqual(['あ', 'い', 'う']);
+    expect(
+      sortTasks([a, c, b], [{ field: 'priority', direction: 'asc' }], ctx).map((t) => t.title),
+    ).toEqual(['い', 'あ', 'う']);
+    expect(
+      sortTasks([a, c, b], [{ field: 'priority', direction: 'desc' }], ctx).map((t) => t.title),
+    ).toEqual(['あ', 'い', 'う']);
   });
 
   it('期日順：同じ日なら時刻あり（日付だけはその日の終わり）が先', () => {
-    expect(sortTasks([c, a, b], [{ field: 'dueDate', direction: 'asc' }], ctx).map((t) => t.title)).toEqual(['い', 'あ', 'う']);
+    expect(
+      sortTasks([c, a, b], [{ field: 'dueDate', direction: 'asc' }], ctx).map((t) => t.title),
+    ).toEqual(['い', 'あ', 'う']);
   });
 
   it('並び替えがなければ order 順。同じ値なら order 順', () => {
     expect(sortTasks([c, b, a], [], ctx).map((t) => t.title)).toEqual(['あ', 'い', 'う']);
     const d = task({ title: 'え', priority: 'low' }, 0);
-    expect(sortTasks([a, d], [{ field: 'priority', direction: 'asc' }], ctx).map((t) => t.title)).toEqual(['え', 'あ']);
+    expect(
+      sortTasks([a, d], [{ field: 'priority', direction: 'asc' }], ctx).map((t) => t.title),
+    ).toEqual(['え', 'あ']);
   });
 
   it('タイトルは日本語の読み順で並ぶ', () => {
-    expect(sortTasks([c, a, b], [{ field: 'title', direction: 'desc' }], ctx).map((t) => t.title)).toEqual(['う', 'い', 'あ']);
+    expect(
+      sortTasks([c, a, b], [{ field: 'title', direction: 'desc' }], ctx).map((t) => t.title),
+    ).toEqual(['う', 'い', 'あ']);
   });
 });
 
 describe('groupTasks', () => {
   it('ステータスごと（タスクのないステータスは出さない）', () => {
-    const groups = groupTasks([task({ title: 'A', statusId: 'done' }), task({ title: 'B', statusId: 'todo' })], 'status', ctx);
+    const groups = groupTasks(
+      [task({ title: 'A', statusId: 'done' }), task({ title: 'B', statusId: 'todo' })],
+      'status',
+      ctx,
+    );
     expect(groups.map((g) => [g.label, g.tasks.map((t) => t.title)])).toEqual([
       ['未着手', ['B']],
       ['完了', ['A']],
@@ -153,7 +213,11 @@ describe('groupTasks', () => {
   });
 
   it('優先度ごと', () => {
-    const groups = groupTasks([task({ title: 'A' }), task({ title: 'B', priority: 'medium' })], 'priority', ctx);
+    const groups = groupTasks(
+      [task({ title: 'A' }), task({ title: 'B', priority: 'medium' })],
+      'priority',
+      ctx,
+    );
     expect(groups.map((g) => g.label)).toEqual(['優先度：中', '優先度なし']);
   });
 });

@@ -24,8 +24,7 @@ import { createId } from '../../../lib/id';
 import { PRIORITY_LABELS } from '../../tasks/labels';
 import { OPERATOR_LABELS, QUERY_FIELDS, RELATIVE_DATE_LABELS } from './queryLabels';
 
-const controlClass =
-  'min-h-8 rounded-md border border-line bg-paper-raised px-2 text-sm text-ink';
+const controlClass = 'min-h-8 rounded-md border border-line bg-paper-raised px-2 text-sm text-ink';
 
 function defaultValue(field: TaskField, operator: FilterOperator): FilterValue {
   if (isValuelessOperator(operator)) return null;
@@ -50,7 +49,11 @@ interface Choice {
   label: string;
 }
 
-function choicesFor(field: TaskField, statuses: readonly StatusDef[], tags: readonly Tag[]): Choice[] {
+function choicesFor(
+  field: TaskField,
+  statuses: readonly StatusDef[],
+  tags: readonly Tag[],
+): Choice[] {
   switch (field) {
     case 'status':
       return sortByOrder(statuses).map((s) => ({ value: s.id, label: s.name }));
@@ -196,9 +199,7 @@ export function FilterMenu({
           <p id={headingId} className="text-xs font-medium text-ink-muted">
             フィルター（すべての条件に合うタスクを表示）
           </p>
-          {filters.length === 0 && (
-            <p className="text-sm text-ink-muted">条件はまだありません。</p>
-          )}
+          {filters.length === 0 && <p className="text-sm text-ink-muted">条件はまだありません。</p>}
           <ol className="space-y-2.5">
             {filters.map((condition, index) => {
               const n = String(index + 1);
@@ -213,7 +214,12 @@ export function FilterMenu({
                     aria-label={`条件 ${n} の項目`}
                     onChange={(event) => {
                       const field = QUERY_FIELDS.find((f) => f === event.target.value);
-                      if (field) onChange(filters.map((f) => (f.id === condition.id ? { ...newCondition(field), id: f.id } : f)));
+                      if (field)
+                        onChange(
+                          filters.map((f) =>
+                            f.id === condition.id ? { ...newCondition(field), id: f.id } : f,
+                          ),
+                        );
                     }}
                     className={controlClass}
                   >
@@ -227,13 +233,17 @@ export function FilterMenu({
                     value={condition.operator}
                     aria-label={`条件 ${n} の判定`}
                     onChange={(event) => {
-                      const operator = OPERATORS_BY_KIND[kind].find((o) => o === event.target.value);
+                      const operator = OPERATORS_BY_KIND[kind].find(
+                        (o) => o === event.target.value,
+                      );
                       if (!operator) return;
                       const keepValue =
                         isValuelessOperator(operator) === isValuelessOperator(condition.operator);
                       update(condition.id, {
                         operator,
-                        value: keepValue ? condition.value : defaultValue(condition.field, operator),
+                        value: keepValue
+                          ? condition.value
+                          : defaultValue(condition.field, operator),
                       });
                     }}
                     className={controlClass}

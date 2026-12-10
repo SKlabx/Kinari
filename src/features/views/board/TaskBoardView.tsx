@@ -123,7 +123,13 @@ function BoardColumnView({
 }
 
 /** ステータスごとの列にカードを並べるボード。ドラッグで別の列や順番へ動かせる */
-export function TaskBoardView({ tasks, statuses, tags, label, sorted = false }: TaskBoardViewProps) {
+export function TaskBoardView({
+  tasks,
+  statuses,
+  tags,
+  label,
+  sorted = false,
+}: TaskBoardViewProps) {
   const repositories = useRepositories();
   const now = useNow();
   const { openTask } = useTaskPanel();

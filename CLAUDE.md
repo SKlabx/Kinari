@@ -17,5 +17,9 @@
 
 ## 開発環境
 
-- 利用者の PC には Node.js を入れられない（社内規定）。開発・テスト・ビルドはクラウド環境で行う
+- 利用者の PC には Node.js を入れられない（社内規定）。Claude のクラウドセッションも使えない
+- そのため、コードは手元で書いて `main` に push し、lint・型チェック・テスト・ビルド・E2E は GitHub Actions（`ci.yml`）で検証する
+- `package-lock.json` の更新と Prettier による整形は `maintenance.yml` が `main` 上で自動コミットする。push の前に必ず `git pull --rebase` する
+- CI の失敗内容は、公開リポジトリの check-run の annotations（GitHub API、認証不要）で読む
+- 依存パッケージのバージョンは npm レジストリ（`https://registry.npmjs.org/<name>/latest`）で確認し、peerDependencies の範囲も確かめてから固定する
 - 利用者は GitHub Pages に公開されたアプリをブラウザで開いて動作を確認する

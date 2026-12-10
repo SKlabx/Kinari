@@ -46,17 +46,11 @@ describe('isOverdue', () => {
   });
 
   it('時刻があれば、その時刻を過ぎたら期限切れ', () => {
-    expect(isOverdue(task({ dueDate: '2026-12-10', dueTime: '14:59' }), statuses, now)).toBe(
-      true,
-    );
-    expect(isOverdue(task({ dueDate: '2026-12-10', dueTime: '15:01' }), statuses, now)).toBe(
-      false,
-    );
+    expect(isOverdue(task({ dueDate: '2026-12-10', dueTime: '14:59' }), statuses, now)).toBe(true);
+    expect(isOverdue(task({ dueDate: '2026-12-10', dueTime: '15:01' }), statuses, now)).toBe(false);
   });
 
   it('完了したタスクは期限切れにならない', () => {
-    expect(isOverdue(task({ dueDate: '2026-12-01', statusId: 'done' }), statuses, now)).toBe(
-      false,
-    );
+    expect(isOverdue(task({ dueDate: '2026-12-01', statusId: 'done' }), statuses, now)).toBe(false);
   });
 });

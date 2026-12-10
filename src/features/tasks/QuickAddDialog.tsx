@@ -148,9 +148,8 @@ export function QuickAddDialog() {
           aria-describedby={undefined}
           onOpenAutoFocus={(event) => {
             // 開いたらすぐにタイトルを打てるよう、閉じるボタンではなくタイトル欄にフォーカスする
-            const titleInput = contentRef.current?.querySelector<HTMLInputElement>(
-              'input[data-autofocus]',
-            );
+            const titleInput =
+              contentRef.current?.querySelector<HTMLInputElement>('input[data-autofocus]');
             if (titleInput) {
               event.preventDefault();
               titleInput.focus();

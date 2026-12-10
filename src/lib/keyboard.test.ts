@@ -55,8 +55,8 @@ describe('isPlainShortcut', () => {
   });
 
   it('入力欄の中では反応しない', () => {
-    expect(
-      isPlainShortcut(keyEvent(), 'q', { tagName: 'INPUT', isContentEditable: false }),
-    ).toBe(false);
+    expect(isPlainShortcut(keyEvent(), 'q', { tagName: 'INPUT', isContentEditable: false })).toBe(
+      false,
+    );
   });
 });

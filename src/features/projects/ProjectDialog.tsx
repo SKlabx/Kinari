@@ -15,8 +15,7 @@ interface ProjectDialogProps {
   onSubmit: (input: ProjectInput) => Promise<void>;
 }
 
-const fieldClass =
-  'w-full rounded-md border border-line bg-paper-raised px-3 py-2 text-base text-ink';
+const fieldClass = 'rounded-md border border-line bg-paper-raised px-3 py-2 text-base text-ink';
 
 function ProjectForm({
   initial,
@@ -73,7 +72,7 @@ function ProjectForm({
             setError(null);
           }}
           placeholder="例：引っ越し"
-          className={fieldClass}
+          className={`${fieldClass} w-full`}
         />
         {error !== null && (
           <p id={errorId} role="alert" className="text-sm text-red-800">

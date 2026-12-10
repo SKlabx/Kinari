@@ -19,8 +19,8 @@ const statuses: StatusDef[] = [
   { id: 'done', name: '完了', color: 'green', category: 'done', order: 3000 },
 ];
 const tags: Tag[] = [
-  { id: 'work', name: '仕事', color: 'blue' },
-  { id: 'home', name: '家', color: 'green' },
+  { id: 'work', name: 'しごと', color: 'blue' },
+  { id: 'home', name: 'いえ', color: 'green' },
 ];
 // 2026 年 12 月 10 日（木）15 時。今週は 12 月 6 日（日）〜 12 日（土）
 const ctx: QueryContext = { statuses, tags, projects: [], now: new Date(2026, 11, 10, 15, 0) };
@@ -206,8 +206,8 @@ describe('groupTasks', () => {
       ctx,
     );
     expect(groups.map((g) => [g.label, g.tasks.map((t) => t.title)])).toEqual([
-      ['仕事', ['A']],
-      ['家', ['A']],
+      ['いえ', ['A']],
+      ['しごと', ['A']],
       ['タグなし', ['B']],
     ]);
   });

@@ -70,3 +70,16 @@ describe('planCardMove', () => {
     expect(planCardMove(columns, 'x', 'todo', 99)).toEqual({ statusId: 'todo', order: 4096 });
   });
 });
+
+describe('並び替えをしているビュー', () => {
+  it('渡された順のまま列に分ける', () => {
+    const columns = groupTasksByStatus([tasks[2], tasks[0], tasks[1]].filter((t) => t !== undefined), statuses, true);
+    expect(columns[0]?.tasks.map((t) => t.id)).toEqual(['c', 'b', 'a']);
+  });
+
+  it('順番は変えず、列が変わるときだけステータスを変える', () => {
+    const columns = groupTasksByStatus(tasks, statuses);
+    expect(planCardMove(columns, 'a', 'todo', 2, false)).toBeNull();
+    expect(planCardMove(columns, 'a', 'doing', 0, false)).toEqual({ statusId: 'doing' });
+  });
+});

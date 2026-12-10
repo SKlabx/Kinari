@@ -4,7 +4,12 @@ import { useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { ErrorState, LoadingState } from '../../components/ui/States';
-import { TRASH_RETENTION_DAYS, daysUntilPurge, groupTrash, type TrashEntry } from '../../domain/trash';
+import {
+  TRASH_RETENTION_DAYS,
+  daysUntilPurge,
+  groupTrash,
+  type TrashEntry,
+} from '../../domain/trash';
 import { useNow } from '../../state/clock';
 import { useDeletedTasks } from '../../state/liveData';
 import { useRepositories } from '../../state/repositoriesContext';

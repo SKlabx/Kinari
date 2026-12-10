@@ -45,16 +45,22 @@ test('ステータスを追加・名前変更・並べ替えでき、削除す�
   await openSettings(page);
   await page.getByLabel('新しいステータスの名前').fill('レビュー待ち');
   await page.getByRole('button', { name: 'ステータスを追加' }).click();
-  await expect.poll(() => statusNames(page)).toEqual(['未着手', '進行中', '完了', '保留', 'レビュー待ち']);
+  await expect
+    .poll(() => statusNames(page))
+    .toEqual(['未着手', '進行中', '完了', '保留', 'レビュー待ち']);
 
   const name = page.getByRole('textbox', { name: '「レビュー待ち」の名前' });
   await name.fill('確認待ち');
   await name.press('Enter');
   await page.getByRole('button', { name: '「確認待ち」を上へ' }).click();
-  await expect.poll(() => statusNames(page)).toEqual(['未着手', '進行中', '完了', '確認待ち', '保留']);
+  await expect
+    .poll(() => statusNames(page))
+    .toEqual(['未着手', '進行中', '完了', '確認待ち', '保留']);
 
   await page.reload();
-  await expect.poll(() => statusNames(page)).toEqual(['未着手', '進行中', '完了', '確認待ち', '保留']);
+  await expect
+    .poll(() => statusNames(page))
+    .toEqual(['未着手', '進行中', '完了', '確認待ち', '保留']);
 
   await openAllTasks(page);
   await addTask(page, 'レビュー依頼');
@@ -62,7 +68,9 @@ test('ステータスを追加・名前変更・並べ替えでき、削除す�
 
   await openSettings(page);
   await expect(
-    page.getByRole('listitem').filter({ has: page.getByRole('textbox', { name: '「確認待ち」の名前' }) }),
+    page
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('textbox', { name: '「確認待ち」の名前' }) }),
   ).toContainText('1 件');
   await page.getByRole('button', { name: '「確認待ち」を削除' }).click();
   const dialog = page.getByRole('alertdialog', { name: 'ステータス「確認待ち」を削除' });

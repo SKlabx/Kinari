@@ -18,10 +18,7 @@ function assertUniqueName(statuses: readonly StatusDef[], name: string, exceptId
 /** 「完了」の種類のステータスがなくなると、チェックボックスで完了にできなくなるため残す */
 function assertDoneRemains(statuses: readonly StatusDef[], changedId: ID): void {
   if (!statuses.some((status) => status.id !== changedId && status.category === 'done')) {
-    throw new DomainError(
-      'last-done-status',
-      '種類が「完了」のステータスは最低 1 つ必要です',
-    );
+    throw new DomainError('last-done-status', '種類が「完了」のステータスは最低 1 つ必要です');
   }
 }
 

@@ -1,11 +1,14 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { Menu, X } from 'lucide-react';
+import { Menu, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { Button } from '../components/ui/Button';
 import { ErrorState } from '../components/ui/States';
 import { Toaster } from '../components/ui/Toaster';
 import { Sidebar } from '../features/sidebar/Sidebar';
+import { QuickAddDialog } from '../features/tasks/QuickAddDialog';
+import { useQuickAddShortcut } from '../features/tasks/useQuickAddShortcut';
+import { openQuickAdd } from '../state/quickAddStore';
 import { AppErrorBoundary } from './AppErrorBoundary';
 
 function MobileHeader() {
@@ -42,7 +45,10 @@ function MobileHeader() {
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
-      <span className="font-semibold tracking-wide text-ink">Kinari</span>
+      <span className="flex-1 font-semibold tracking-wide text-ink">Kinari</span>
+      <Button variant="ghost" aria-label="新しいタスク" className="px-2" onClick={openQuickAdd}>
+        <Plus aria-hidden="true" className="size-5" />
+      </Button>
     </header>
   );
 }
@@ -50,6 +56,7 @@ function MobileHeader() {
 /** 左サイドバー＋メイン領域。スマホではサイドバーをドロワーにする */
 export function AppLayout() {
   const location = useLocation();
+  useQuickAddShortcut();
   return (
     <div className="min-h-dvh md:flex">
       <a
@@ -86,6 +93,7 @@ export function AppLayout() {
         </AppErrorBoundary>
       </main>
 
+      <QuickAddDialog />
       <Toaster />
     </div>
   );

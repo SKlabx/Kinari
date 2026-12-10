@@ -1,8 +1,9 @@
-import { Layers, ListTodo, Settings } from 'lucide-react';
+import { Layers, ListTodo, Plus, Settings } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router';
 import { cx } from '../../lib/cx';
 import { useViews } from '../../state/liveData';
+import { openQuickAdd } from '../../state/quickAddStore';
 
 interface SidebarProps {
   /** リンクを選んだとき（スマホではドロワーを閉じるのに使う） */
@@ -75,6 +76,24 @@ export function Sidebar({ onNavigate }: SidebarProps) {
   return (
     <div className="flex h-full flex-col gap-6 px-3 py-5">
       <p className="px-2.5 text-lg font-semibold tracking-wide text-ink">Kinari</p>
+
+      <button
+        type="button"
+        onClick={() => {
+          onNavigate?.();
+          openQuickAdd();
+        }}
+        className="flex min-h-9 items-center gap-2.5 rounded-md px-2.5 text-sm text-ink-muted transition-colors hover:bg-paper hover:text-ink"
+      >
+        <Plus aria-hidden="true" className="size-4 shrink-0" />
+        <span className="flex-1 text-left">新しいタスク</span>
+        <kbd
+          aria-hidden="true"
+          className="rounded border border-line bg-paper-raised px-1.5 font-sans text-[11px] text-ink-muted"
+        >
+          Q
+        </kbd>
+      </button>
 
       <nav aria-label="メインメニュー" className="flex flex-1 flex-col gap-6 overflow-y-auto">
         <ul className="space-y-0.5">

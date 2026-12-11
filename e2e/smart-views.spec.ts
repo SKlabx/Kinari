@@ -33,9 +33,7 @@ test.beforeEach(async ({ page }) => {
   await addTask(page, 'いつかやる', null);
 });
 
-test('サイドバーには「期限切れ」だけが件数付きで出て、「今日」「今週」はない', async ({
-  page,
-}) => {
+test('サイドバーには「期限切れ」だけが件数付きで出て、「今日」「今週」はない', async ({ page }) => {
   await expect(
     nav(page).getByRole('link', { name: /^期限切れ\s*（未完了\s*1\s*件）$/ }),
   ).toBeVisible();

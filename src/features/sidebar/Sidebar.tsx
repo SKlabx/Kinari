@@ -1,11 +1,4 @@
-import {
-  AlertCircle,
-  Inbox,
-  Keyboard,
-  ListTodo,
-  Plus,
-  Settings,
-} from 'lucide-react';
+import { AlertCircle, Inbox, Keyboard, ListTodo, Plus, Settings } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import { activeProjects, countOpenTasksByProject, nextProjectColor } from '../../domain/projects';
@@ -13,11 +6,7 @@ import { inboxTasks } from '../../domain/triage';
 import type { Project } from '../../domain/types';
 import { COLOR_STYLES } from '../../lib/colors';
 import { cx } from '../../lib/cx';
-import {
-  SMART_VIEW_LABELS,
-  countSmartView,
-  type SmartViewId,
-} from '../../domain/smartViews';
+import { SMART_VIEW_LABELS, countSmartView, type SmartViewId } from '../../domain/smartViews';
 import { useNow } from '../../state/clock';
 import { useProjects, useStatuses, useTasks } from '../../state/liveData';
 import { useRepositories } from '../../state/repositoriesContext';

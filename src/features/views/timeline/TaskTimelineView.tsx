@@ -754,12 +754,16 @@ export function TaskTimelineView({
         </div>
         <DragOverlay>
           {activeTask && (
-            <div className={cx(barClass(
-                activeTask,
-                statuses,
-                projects.find((p) => p.id === activeTask.projectId)?.color ?? null,
-              ),
-              'shadow-lg ring-1 ring-ai/40')}>
+            <div
+              className={cx(
+                barClass(
+                  activeTask,
+                  statuses,
+                  projects.find((p) => p.id === activeTask.projectId)?.color ?? null,
+                ),
+                'shadow-lg ring-1 ring-ai/40',
+              )}
+            >
               {displayTitle(activeTask)}
             </div>
           )}

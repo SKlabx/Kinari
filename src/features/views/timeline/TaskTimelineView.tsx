@@ -57,7 +57,12 @@ const LABEL_WIDTH = 10;
 type DragKind = 'move' | 'start' | 'end';
 
 /** Alt＋矢印キーで動かす向き */
-const KEY_STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 };
+const KEY_STEPS: Record<string, number> = {
+  ArrowLeft: -1,
+  ArrowRight: 1,
+  ArrowUp: -1,
+  ArrowDown: 1,
+};
 
 const HINT =
   'Enter キーで詳細を開きます。Alt キーを押しながら、左右の矢印キーで日付を、上下の矢印キーでプロジェクトを動かします。帯の端のつまみは、左右の矢印キーで開始日・期日を 1 日ずつ動かします。';
@@ -440,7 +445,12 @@ export function TaskTimelineView({
         ? moveTaskDates(task, span.start, shift(span.start))
         : resizeTaskDates(task, kind, shift(kind === 'start' ? span.start : span.end));
     if (patch === null) return;
-    saveTaskPatch(repositories, task.id, patch, '予定を変えられませんでした。もう一度お試しください');
+    saveTaskPatch(
+      repositories,
+      task.id,
+      patch,
+      '予定を変えられませんでした。もう一度お試しください',
+    );
     setMessage(`「${displayTitle(task)}」を${spanLabel({ ...task, ...patch })}にしました。`);
   }
 

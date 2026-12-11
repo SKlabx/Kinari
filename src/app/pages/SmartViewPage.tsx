@@ -58,7 +58,11 @@ export function SmartViewPage({ view }: { view: SmartViewId }) {
     <PageContainer>
       <PageHeader title={label} description={DESCRIPTIONS[view]} actions={<AddTaskButton />} />
       {settings.layout === 'table' && (
-        <div role="group" aria-label="表示の設定" className="mb-3 flex flex-wrap items-center gap-2">
+        <div
+          role="group"
+          aria-label="表示の設定"
+          className="mb-3 flex flex-wrap items-center gap-2"
+        >
           <ColumnsMenu value={settings.visibleColumns} onChange={prefs.setVisibleColumns} />
         </div>
       )}

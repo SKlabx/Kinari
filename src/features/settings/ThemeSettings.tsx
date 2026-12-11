@@ -23,7 +23,7 @@ export function ThemeSettings() {
             <label
               key={value}
               className={cx(
-                'flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-3 text-sm ring-1 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ai',
+                'relative flex min-h-10 cursor-pointer items-center gap-2 rounded-md px-3 text-sm ring-1 transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ai',
                 checked ? 'bg-ai-soft text-ink ring-ai' : 'text-ink-muted ring-line hover:text-ink',
               )}
             >
@@ -35,7 +35,7 @@ export function ThemeSettings() {
                 onChange={() => {
                   setThemePreference(value);
                 }}
-                className="sr-only"
+                className="absolute inset-0 cursor-pointer appearance-none rounded-md opacity-0"
               />
               <Icon aria-hidden="true" className="size-4" />
               {THEME_LABELS[value]}

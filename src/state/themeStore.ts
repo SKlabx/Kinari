@@ -44,9 +44,7 @@ const DARK_QUERY = '(prefers-color-scheme: dark)';
 function applyTheme(preference: ThemePreference) {
   const theme = resolveTheme(preference, window.matchMedia(DARK_QUERY).matches);
   document.documentElement.classList.toggle('dark', theme === 'dark');
-  document
-    .querySelector('meta[name="theme-color"]')
-    ?.setAttribute('content', THEME_COLORS[theme]);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme]);
 }
 
 /** 選んだテーマを画面に反映する。「システムに合わせる」なら OS の切り替えにも追従する */

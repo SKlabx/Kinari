@@ -43,7 +43,9 @@ export function ThemeSettings() {
           );
         })}
       </div>
-      <p className="mt-2 text-xs text-ink-muted">この端末だけの設定です（バックアップには含まれません）。</p>
+      <p className="mt-2 text-xs text-ink-muted">
+        この端末だけの設定です（バックアップには含まれません）。
+      </p>
     </fieldset>
   );
 }

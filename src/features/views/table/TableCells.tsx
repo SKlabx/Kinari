@@ -214,7 +214,7 @@ export function DateCell({
         onChange={(event) => {
           saveDate(event.target.value === '' ? null : event.target.value);
         }}
-        className={cx(cellControlClass, 'min-w-0 flex-1', overdue && 'font-medium text-red-700')}
+        className={cx(cellControlClass, 'min-w-28 flex-1', overdue && 'font-medium text-red-700')}
       />
       {date !== null && (
         <input
@@ -227,7 +227,7 @@ export function DateCell({
           // 狭い画面では時刻を隠す（詳細パネルで編集できる）
           className={cx(
             cellControlClass,
-            'hidden w-auto shrink-0 @4xl:block',
+            'hidden w-24 shrink-0 @4xl:block',
             overdue && 'text-red-700',
           )}
         />

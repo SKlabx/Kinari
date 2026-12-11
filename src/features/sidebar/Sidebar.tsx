@@ -288,15 +288,16 @@ function ProjectLinks({ onNavigate }: SidebarProps) {
 }
 
 /** サイドバーの中身（パソコンでは常に表示、スマホではドロワーの中に表示） */
-/** ロゴのマーク：黒い角丸の四角に白いチェック */
+/** ロゴのマーク：濃紺の角丸の四角に、2 本の線の白いチェック（アプリのアイコンと同じ形） */
 export function LogoMark() {
   return (
-    <span
-      aria-hidden="true"
-      className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-ink text-paper"
-    >
-      <Check className="size-4" strokeWidth={3} />
-    </span>
+    <svg aria-hidden="true" viewBox="0 0 50 50" className="size-7 shrink-0">
+      <rect width="50" height="50" rx="10" fill="#101828" />
+      <g stroke="#fff" strokeWidth="3.6" strokeLinecap="round" fill="none">
+        <path d="M12.5 25 19 33.5" />
+        <path d="M26 29.5 36.5 16" />
+      </g>
+    </svg>
   );
 }
 

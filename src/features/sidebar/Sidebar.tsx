@@ -1,6 +1,8 @@
-import { AlertCircle, Inbox, Keyboard, ListTodo, Plus, Settings } from 'lucide-react';
+import * as ContextMenu from '@radix-ui/react-context-menu';
+import { AlertCircle, Inbox, Keyboard, ListTodo, Plus, Settings, Trash2 } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
-import { NavLink, useNavigate } from 'react-router';
+import { NavLink, useLocation, useNavigate } from 'react-router';
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { activeProjects, countOpenTasksByProject, nextProjectColor } from '../../domain/projects';
 import { inboxTasks } from '../../domain/triage';
 import type { Project } from '../../domain/types';
@@ -151,7 +153,15 @@ function ProjectLinks({ onNavigate }: SidebarProps) {
   const statuses = useStatuses();
   const repositories = useRepositories();
   const navigate = useNavigate();
+  const location = useLocation();
   const [creating, setCreating] = useState(false);
+  // 右クリックメニューから削除しようとしているプロジェクト
+  const [deleting, setDeleting] = useState<Project | null>(null);
+  const deletingTaskCount =
+    deleting !== null && tasks.status === 'ready'
+      ? tasks.data.filter((task) => task.projectId === deleting.id && task.deletedAt === null)
+          .length
+      : 0;
 
   const counts = useMemo(
     () =>
@@ -192,19 +202,64 @@ function ProjectLinks({ onNavigate }: SidebarProps) {
       ) : (
         <ul className="space-y-0.5">
           {list.map((project) => (
-            <li key={project.id}>
-              <SidebarLink
-                to={`/projects/${project.id}`}
-                icon={<ProjectMark project={project} />}
-                onNavigate={onNavigate}
-                count={counts.get(project.id) ?? 0}
-              >
-                {project.name}
-              </SidebarLink>
-            </li>
+            <ContextMenu.Root key={project.id}>
+              {/* 右クリック（キーボードでは Shift＋F10）で、プロジェクトの操作を出す */}
+              <ContextMenu.Trigger asChild>
+                <li>
+                  <SidebarLink
+                    to={`/projects/${project.id}`}
+                    icon={<ProjectMark project={project} />}
+                    onNavigate={onNavigate}
+                    count={counts.get(project.id) ?? 0}
+                  >
+                    {project.name}
+                  </SidebarLink>
+                </li>
+              </ContextMenu.Trigger>
+              <ContextMenu.Portal>
+                <ContextMenu.Content
+                  aria-label={`プロジェクト「${project.name}」の操作`}
+                  collisionPadding={8}
+                  className="z-40 min-w-44 rounded-lg bg-paper-raised p-1 shadow-xl ring-1 ring-line"
+                >
+                  <ContextMenu.Item
+                    onSelect={() => {
+                      setDeleting(project);
+                    }}
+                    className="flex min-h-8 cursor-pointer items-center gap-2 rounded px-2 text-sm text-red-700 outline-none select-none data-[highlighted]:bg-paper-sunken"
+                  >
+                    <Trash2 aria-hidden="true" className="size-4" />
+                    削除
+                  </ContextMenu.Item>
+                </ContextMenu.Content>
+              </ContextMenu.Portal>
+            </ContextMenu.Root>
           ))}
         </ul>
       )}
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleting(null);
+        }}
+        title={`プロジェクト「${deleting?.name ?? ''}」を削除`}
+        description={
+          deletingTaskCount > 0
+            ? `${String(deletingTaskCount)} 件のタスクは残り、プロジェクトの指定だけが外れます。この操作は元に戻せません。`
+            : 'このプロジェクトのタスクはありません。この操作は元に戻せません。'
+        }
+        confirmLabel="削除する"
+        danger
+        onConfirm={async () => {
+          if (deleting === null) return;
+          const target = deleting;
+          await repositories.projects.remove(target.id);
+          setDeleting(null);
+          showToast({ message: `プロジェクト「${target.name}」を削除しました` });
+          // 開いていたプロジェクトを消したら「すべてのタスク」へ
+          if (location.pathname === `/projects/${target.id}`) void navigate('/');
+        }}
+      />
       <ProjectDialog
         open={creating}
         onOpenChange={setCreating}
@@ -236,13 +291,13 @@ export function Sidebar({ onNavigate }: SidebarProps) {
             onNavigate?.();
             openQuickAdd();
           }}
-          className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-sm text-ink-muted transition-colors hover:bg-paper hover:text-ink"
+          className="mb-2 flex min-h-9 w-full items-center gap-2.5 rounded-md bg-ai px-3 text-sm font-medium text-on-ai shadow-sm transition-colors hover:bg-ai/90"
         >
           <Plus aria-hidden="true" className="size-4 shrink-0" />
           <span className="flex-1 text-left">新しいタスク</span>
           <kbd
             aria-hidden="true"
-            className="rounded border border-line bg-paper-raised px-1.5 font-sans text-[11px] text-ink-muted"
+            className="rounded border border-on-ai/40 px-1.5 font-sans text-[11px] text-on-ai/90"
           >
             Q
           </kbd>

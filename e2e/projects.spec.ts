@@ -92,3 +92,21 @@ test('リストにプロジェクトの列を出し、セルで変えられる',
   await page.getByLabel('「請求書」のプロジェクト').selectOption({ label: '💼 仕事' });
   await expect(nav(page).getByRole('link', { name: /^仕事\s*（未完了\s*1\s*件）$/ })).toBeVisible();
 });
+
+test('サイドバーのプロジェクトを右クリックして削除できる。タスクは残る', async ({ page }) => {
+  await createProject(page, '片付け', '🧹');
+  await addTask(page, '棚を拭く');
+
+  await nav(page).getByRole('link', { name: /^片付け/ }).click({ button: 'right' });
+  await page
+    .getByRole('menu', { name: 'プロジェクト「片付け」の操作' })
+    .getByRole('menuitem', { name: '削除' })
+    .click();
+  const confirm = page.getByRole('alertdialog', { name: 'プロジェクト「片付け」を削除' });
+  await expect(confirm).toContainText('1 件のタスクは残り');
+  await confirm.getByRole('button', { name: '削除する' }).click();
+
+  await expect(nav(page).getByRole('link', { name: /^片付け/ })).toHaveCount(0);
+  await expect(page.getByRole('heading', { level: 1, name: 'すべてのタスク' })).toBeVisible();
+  await expect(titleField(page, '棚を拭く')).toBeVisible();
+});

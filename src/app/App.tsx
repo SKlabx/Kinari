@@ -6,6 +6,7 @@ import { AppErrorBoundary } from './AppErrorBoundary';
 import { AppLayout } from './AppLayout';
 import { getAppServices } from './bootstrap';
 import { AllTasksPage } from './pages/AllTasksPage';
+import { InboxPage } from './pages/InboxPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { ProjectPage } from './pages/ProjectPage';
@@ -24,6 +25,7 @@ function AppRoutes() {
         <Routes>
           <Route element={<AppLayout />}>
             <Route index element={<AllTasksPage />} />
+            <Route path="inbox" element={<InboxPage />} />
             <Route path="today" element={<SmartViewPage key="today" view="today" />} />
             <Route path="week" element={<SmartViewPage key="week" view="week" />} />
             <Route path="overdue" element={<SmartViewPage key="overdue" view="overdue" />} />

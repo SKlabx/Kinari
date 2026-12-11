@@ -5,6 +5,7 @@ import {
   CalendarRange,
   FileText,
   FolderOpen,
+  Inbox,
   Keyboard,
   ListTodo,
   Plus,
@@ -103,6 +104,14 @@ function PaletteBody({ onRun }: { onRun: (run: () => void) => void }) {
         run: () => {
           setShortcutsOpen(true);
         },
+      },
+      {
+        id: 'go-inbox',
+        section: '移動',
+        label: 'Inbox',
+        keywords: 'inbox いんぼっくす 仕分け しわけ',
+        icon: <Inbox />,
+        run: go('/inbox'),
       },
       {
         id: 'go-all',

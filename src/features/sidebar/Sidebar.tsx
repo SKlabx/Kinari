@@ -1,7 +1,17 @@
-import { AlertCircle, CalendarRange, Keyboard, ListTodo, Plus, Settings, Sun } from 'lucide-react';
+import {
+  AlertCircle,
+  CalendarRange,
+  Inbox,
+  Keyboard,
+  ListTodo,
+  Plus,
+  Settings,
+  Sun,
+} from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import { activeProjects, countOpenTasksByProject, nextProjectColor } from '../../domain/projects';
+import { inboxTasks } from '../../domain/triage';
 import type { Project } from '../../domain/types';
 import { COLOR_STYLES } from '../../lib/colors';
 import { cx } from '../../lib/cx';
@@ -31,6 +41,7 @@ function SidebarLink({
   onNavigate,
   end,
   count,
+  countLabel = '未完了',
   alert = false,
 }: {
   to: string;
@@ -40,6 +51,8 @@ function SidebarLink({
   end?: boolean;
   /** 右端に出す件数（0 なら出さない） */
   count?: number;
+  /** 件数の読み上げ（「未完了 3 件」の「未完了」） */
+  countLabel?: string;
   /** 件数を目立たせる（期限切れなど） */
   alert?: boolean;
 }) {
@@ -66,7 +79,7 @@ function SidebarLink({
             alert ? 'font-medium text-red-700' : 'text-ink-muted',
           )}
         >
-          <span className="sr-only">（未完了 </span>
+          <span className="sr-only">{`（${countLabel} `}</span>
           {count}
           <span className="sr-only"> 件）</span>
         </span>
@@ -80,6 +93,29 @@ const SMART_VIEW_ICONS: Record<SmartViewId, ReactNode> = {
   week: <CalendarRange />,
   overdue: <AlertCircle />,
 };
+
+/** Inbox。まだ仕分けていない件数を添える */
+function InboxLink({ onNavigate }: SidebarProps) {
+  const tasks = useTasks();
+  const statuses = useStatuses();
+  const count =
+    tasks.status === 'ready' && statuses.status === 'ready'
+      ? inboxTasks(tasks.data, statuses.data).length
+      : undefined;
+  return (
+    <li>
+      <SidebarLink
+        to="/inbox"
+        icon={<Inbox />}
+        onNavigate={onNavigate}
+        count={count}
+        countLabel="未仕分け"
+      >
+        Inbox
+      </SidebarLink>
+    </li>
+  );
+}
 
 /** 「今日」「今週」「期限切れ」。未完了の件数を添える */
 function SmartViewLinks({ onNavigate }: SidebarProps) {
@@ -230,6 +266,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
 
       <nav aria-label="メインメニュー" className="flex flex-1 flex-col gap-6 overflow-y-auto">
         <ul className="space-y-0.5">
+          <InboxLink onNavigate={onNavigate} />
           <li>
             <SidebarLink to="/" end icon={<ListTodo />} onNavigate={onNavigate}>
               すべてのタスク

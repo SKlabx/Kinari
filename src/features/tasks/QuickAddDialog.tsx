@@ -44,6 +44,8 @@ function QuickAddForm() {
         dueTime: dueDate === '' || dueTime === '' ? null : dueTime,
         priority: priority === '' ? null : priority,
         projectId,
+        // 優先度を決めずに追加したものは、あとで仕分けるために Inbox に入れる
+        inbox: priority === '',
       });
       setQuickAddOpen(false);
       showToast({ message: `「${trimmed}」を追加しました` });

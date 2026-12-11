@@ -3,8 +3,9 @@ import { isDomainError } from '../../domain/errors';
 import { postponedDueDate } from '../../domain/postpone';
 import { shortDateLabel } from '../../domain/recurrence';
 import type { TaskPatch } from '../../domain/task';
-import type { Task } from '../../domain/types';
+import type { Priority, Task } from '../../domain/types';
 import { showToast, showUndoToast } from '../../state/toastStore';
+import { PRIORITY_LABELS } from './labels';
 
 function displayTitle(task: Task): string {
   return task.title === '' ? '無題' : task.title;
@@ -79,5 +80,23 @@ export function postponeTask(repositories: Repositories, task: Task, now: Date):
     })
     .catch((error: unknown) => {
       reportActionError(error, '期日を変えられませんでした。もう一度お試しください');
+    });
+}
+
+/** Inbox の仕分けを終える：優先度を決めて Inbox から外し、「元に戻す」トーストを出す */
+export function finishTriage(repositories: Repositories, task: Task, priority: Priority): void {
+  const previous = { priority: task.priority, inbox: task.inbox };
+  repositories.tasks
+    .update(task.id, { priority, inbox: false })
+    .then(() => {
+      showUndoToast(
+        `「${displayTitle(task)}」を優先度「${PRIORITY_LABELS[priority]}」にしました`,
+        async () => {
+          await repositories.tasks.update(task.id, previous);
+        },
+      );
+    })
+    .catch((error: unknown) => {
+      reportActionError(error, '仕分けられませんでした。もう一度お試しください');
     });
 }

@@ -6,6 +6,7 @@ import { StatusSettings } from '../../features/settings/StatusSettings';
 import { TagSettings } from '../../features/settings/TagSettings';
 import { ThemeSettings } from '../../features/settings/ThemeSettings';
 import { TrashSettings } from '../../features/settings/TrashSettings';
+import { TriageSettings } from '../../features/settings/TriageSettings';
 import { PageContainer } from './PageContainer';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -25,6 +26,9 @@ export function SettingsPage() {
       <PageHeader title="設定" />
       <Section title="表示テーマ">
         <ThemeSettings />
+      </Section>
+      <Section title="Inbox の仕分け">
+        <TriageSettings />
       </Section>
       <Section title="ステータス">
         <StatusSettings />

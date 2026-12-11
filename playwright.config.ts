@@ -13,6 +13,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${String(PORT)}/Kinari/`,
     trace: 'on-first-retry',
+    // Service Worker はテストの邪魔にならないよう止める（pwa.spec.ts だけで動かす）
+    serviceWorkers: 'block',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

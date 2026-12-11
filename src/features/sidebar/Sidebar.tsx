@@ -294,13 +294,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           className="mb-2 flex min-h-9 w-full items-center gap-2.5 rounded-md bg-ai-soft px-3 text-sm font-medium text-ai ring-1 ring-ai/25 transition-colors hover:ring-ai/50"
         >
           <Plus aria-hidden="true" className="size-4 shrink-0" />
-          <span className="flex-1 text-left">新しいタスク</span>
-          <kbd
-            aria-hidden="true"
-            className="rounded border border-ai/30 px-1.5 font-sans text-[11px] text-ai"
-          >
-            Q
-          </kbd>
+          <span>新しいタスク</span>
         </button>
       </div>
 
@@ -334,13 +328,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
             className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-sm text-ink-muted transition-colors hover:bg-paper hover:text-ink"
           >
             <Keyboard aria-hidden="true" className="size-4 shrink-0" />
-            <span className="flex-1 text-left">ショートカット一覧</span>
-            <kbd
-              aria-hidden="true"
-              className="rounded border border-line bg-paper-raised px-1.5 font-sans text-[11px] text-ink-muted"
-            >
-              ?
-            </kbd>
+            <span>ショートカット一覧</span>
           </button>
         </li>
       </ul>

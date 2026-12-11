@@ -12,6 +12,7 @@ import { AddTaskButton } from '../tasks/AddTaskButton';
 import { TaskBoardView } from './board/TaskBoardView';
 import { TaskCalendarView } from './calendar/TaskCalendarView';
 import { TaskListView } from './list/TaskListView';
+import { TaskTimelineView } from './timeline/TaskTimelineView';
 import { TaskTableView } from './table/TaskTableView';
 import type { ViewSettings } from './viewSettings';
 
@@ -87,6 +88,19 @@ export function TaskCollection({
         statuses={statuses.data}
         label={label}
         modes={calendarModes}
+      />
+    );
+  }
+
+  // タイムラインも、プロジェクトの行へドラッグできるよう、タスクがなくても表示する
+  if (settings.layout === 'timeline') {
+    return (
+      <TaskTimelineView
+        tasks={result.tasks}
+        statuses={statuses.data}
+        projects={projects.data}
+        label={label}
+        projectId={projectId}
       />
     );
   }

@@ -46,7 +46,7 @@ export function ViewToolbar({
           onChange({ ...settings, query: { ...query, sorts } });
         }}
       />
-      {layout !== 'board' && layout !== 'calendar' && (
+      {layout === 'table' && (
         <GroupSelect
           value={query.groupBy}
           onChange={(groupBy) => {

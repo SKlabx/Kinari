@@ -55,13 +55,17 @@ async function seed(page: Page) {
 test.describe('PC', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('すべてのタスク（リスト・ボード・グループ）', async ({ page }) => {
+  test('すべてのタスク（リスト・ボード・タイムライン・グループ）', async ({ page }) => {
     await seed(page);
     await expectAccessible(page, 'リスト');
 
     await page.getByRole('button', { name: 'ボード', exact: true }).click();
     await expect(page.getByRole('region', { name: 'すべてのタスク' })).toBeVisible();
     await expectAccessible(page, 'ボード');
+
+    await page.getByRole('button', { name: 'タイムライン', exact: true }).click();
+    await expect(page.getByRole('region', { name: 'すべてのタスクのタイムライン' })).toBeVisible();
+    await expectAccessible(page, 'タイムライン');
 
     await page.getByRole('button', { name: 'リスト', exact: true }).click();
     await page.getByLabel('グループ').selectOption({ label: 'ステータス' });

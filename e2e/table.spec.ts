@@ -27,9 +27,10 @@ test.describe('PC', () => {
     await addTask(page, '表のタスク');
     await expect(page.getByRole('button', { name: 'テーブル', exact: true })).toHaveCount(0);
     await expect(page.getByRole('group', { name: '表示形式' }).getByRole('button')).toHaveText([
-      'リスト',
       'ボード',
       'カレンダー',
+      'タイムライン',
+      'リスト',
     ]);
     await expect(page.getByRole('button', { name: 'リスト', exact: true })).toHaveAttribute(
       'aria-pressed',

@@ -1,5 +1,5 @@
 import * as Popover from '@radix-ui/react-popover';
-import { CalendarDays, Columns3, Columns3Cog, List } from 'lucide-react';
+import { CalendarDays, Columns3, Columns3Cog, ChartGantt, List } from 'lucide-react';
 import { useId } from 'react';
 import { Button } from '../../components/ui/Button';
 import {
@@ -13,12 +13,13 @@ import { cx } from '../../lib/cx';
 import type { TaskLayout } from '../../state/displayPrefsSchema';
 
 const LAYOUTS: { value: TaskLayout; label: string; icon: typeof List }[] = [
-  { value: 'table', label: 'リスト', icon: List },
   { value: 'board', label: 'ボード', icon: Columns3 },
   { value: 'calendar', label: 'カレンダー', icon: CalendarDays },
+  { value: 'timeline', label: 'タイムライン', icon: ChartGantt },
+  { value: 'table', label: 'リスト', icon: List },
 ];
 
-/** 表示形式（リスト／ボード／カレンダー）の切り替え */
+/** 表示形式（ボード／カレンダー／タイムライン／リスト）の切り替え。画面上部のタブ */
 export function LayoutSwitcher({
   value,
   onChange,
@@ -30,7 +31,7 @@ export function LayoutSwitcher({
     <div
       role="group"
       aria-label="表示形式"
-      className="flex gap-0.5 rounded-md bg-paper-sunken p-0.5"
+      className="flex w-full gap-1 overflow-x-auto border-b border-line"
     >
       {LAYOUTS.map(({ value: layout, label, icon: Icon }) => (
         <button
@@ -41,13 +42,13 @@ export function LayoutSwitcher({
             onChange(layout);
           }}
           className={cx(
-            'inline-flex min-h-8 items-center gap-1.5 rounded px-2.5 text-xs transition-colors',
+            '-mb-px inline-flex min-h-9 shrink-0 items-center gap-1.5 border-b-2 px-3 text-sm transition-colors',
             value === layout
-              ? 'bg-paper-raised text-ink shadow-sm ring-1 ring-line'
-              : 'text-ink-muted hover:text-ink',
+              ? 'border-ai font-medium text-ink'
+              : 'border-transparent text-ink-muted hover:border-line hover:text-ink',
           )}
         >
-          <Icon aria-hidden="true" className="size-3.5" />
+          <Icon aria-hidden="true" className="size-4" />
           {label}
         </button>
       ))}

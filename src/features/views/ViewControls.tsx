@@ -3,7 +3,7 @@ import {
   CalendarDotsIcon as CalendarDays,
   CardsIcon as Columns3,
   SlidersHorizontalIcon as Columns3Cog,
-  ChartBarHorizontalIcon as ChartGantt,
+  AlignLeftIcon as ChartGantt,
   ListBulletsIcon as List,
 } from '@phosphor-icons/react';
 import { useId } from 'react';

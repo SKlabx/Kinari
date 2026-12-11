@@ -91,11 +91,14 @@ test('矢印キーで選び、「新しいタスク」から追加ダイアロ�
   await expect(palette(page)).toBeHidden();
 });
 
-test('右上の検索ボタンから開ける。サイドバーには検索ボタンがない', async ({ page }) => {
-  await expect(page.getByRole('complementary').getByRole('button', { name: /検索/ })).toHaveCount(
-    0,
-  );
-  await page.getByRole('main').getByRole('button', { name: '検索', exact: true }).click();
+test('上部メニューの検索窓に打つと、その文字でパレットが開く。検索ボタンはない', async ({ page }) => {
+  await expect(page.getByRole('button', { name: /^検索/ })).toHaveCount(0);
+  await page.getByRole('searchbox', { name: 'タスクを検索' }).fill('見つからない言葉');
   await expect(palette(page)).toBeVisible();
-  await expect(palette(page).getByRole('combobox')).toBeFocused();
+  const input = palette(page).getByRole('combobox');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('見つからない言葉');
+  await expect(palette(page).getByText('見つかりませんでした')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('searchbox', { name: 'タスクを検索' })).toHaveValue('');
 });

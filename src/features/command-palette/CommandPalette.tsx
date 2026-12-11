@@ -29,7 +29,7 @@ import { cx } from '../../lib/cx';
 import { toDateOnly } from '../../lib/date';
 import { useNow } from '../../state/clock';
 import { useProjects, useStatuses, useTasks } from '../../state/liveData';
-import { setPaletteOpen, usePaletteOpen } from '../../state/paletteStore';
+import { initialPaletteQuery, setPaletteOpen, usePaletteOpen } from '../../state/paletteStore';
 import { setShortcutsOpen } from '../../state/shortcutsStore';
 import { openQuickAdd } from '../../state/quickAddStore';
 import { useTaskPanel } from '../../state/taskPanel';
@@ -64,7 +64,8 @@ function PaletteBody({ onRun }: { onRun: (run: () => void) => void }) {
   const projects = useProjects();
   const now = useNow();
   const listId = useId();
-  const [query, setQuery] = useState('');
+  // 上部の検索窓から開いたときは、打った文字を入れておく
+  const [query, setQuery] = useState(initialPaletteQuery);
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -241,6 +242,11 @@ function PaletteBody({ onRun }: { onRun: (run: () => void) => void }) {
             setActive(0);
           }}
           onKeyDown={handleKeyDown}
+          onFocus={(event) => {
+            // 検索窓から引き継いだ文字の後ろにカーソルを置き、続けて打てるようにする
+            const end = event.currentTarget.value.length;
+            event.currentTarget.setSelectionRange(end, end);
+          }}
           className="min-h-12 min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-ink-muted focus:outline-none"
         />
       </div>

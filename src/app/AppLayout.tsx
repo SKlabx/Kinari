@@ -1,11 +1,12 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { Menu, Plus, Search, X } from 'lucide-react';
+import { Menu, Plus, X } from 'lucide-react';
 import { useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { Button } from '../components/ui/Button';
 import { ErrorState } from '../components/ui/States';
 import { Toaster } from '../components/ui/Toaster';
 import { CommandPalette } from '../features/command-palette/CommandPalette';
+import { SearchField } from '../features/command-palette/SearchField';
 import { usePaletteShortcut } from '../features/command-palette/usePaletteShortcut';
 import { ShortcutsDialog } from '../features/shortcuts/ShortcutsDialog';
 import { useShortcutsShortcut } from '../features/shortcuts/useShortcutsShortcut';
@@ -15,7 +16,6 @@ import { QuickAddDialog } from '../features/tasks/QuickAddDialog';
 import { LayoutSwitcher } from '../features/views/ViewControls';
 import { useQuickAddShortcut } from '../features/tasks/useQuickAddShortcut';
 import { useDisplayPrefs } from '../state/displayPrefs';
-import { setPaletteOpen } from '../state/paletteStore';
 import { useApplyTheme } from '../state/themeStore';
 import { openQuickAdd } from '../state/quickAddStore';
 import { AppErrorBoundary } from './AppErrorBoundary';
@@ -57,16 +57,6 @@ function MobileHeader() {
       <span className="flex-1 font-semibold tracking-wide text-ink">Kinari</span>
       <Button
         variant="ghost"
-        aria-label="検索"
-        className="px-2"
-        onClick={() => {
-          setPaletteOpen(true);
-        }}
-      >
-        <Search aria-hidden="true" className="size-5" />
-      </Button>
-      <Button
-        variant="ghost"
         aria-label="新しいタスク"
         className="px-2"
         onClick={() => {
@@ -85,7 +75,7 @@ function showsTaskCollection(pathname: string): boolean {
 }
 
 /**
- * 表示形式（ボード・カレンダー・タイムライン・リスト）のタブ。画面上部に固定し、どの画面でも選べる。
+ * 表示形式（ボード・カレンダー・タイムライン・リスト）のタブと、検索窓。画面上部に固定し、どの画面でも使える。
  * 一覧のない画面（Inbox・設定など）で選ぶと、その形式で「すべてのタスク」を開く
  */
 function LayoutBar() {
@@ -95,14 +85,21 @@ function LayoutBar() {
   const onCollection = showsTaskCollection(location.pathname);
   return (
     <div className="z-20 border-b border-line bg-paper/95 backdrop-blur md:sticky md:top-0">
-      <div className="mx-auto w-full max-w-7xl px-5 pt-2 sm:px-8">
-        <LayoutSwitcher
-          value={prefs.layout ?? 'table'}
-          onChange={(layout) => {
-            prefs.setLayout(layout);
-            if (!onCollection) void navigate('/');
-          }}
-        />
+      {/* タブは中央、検索窓は右端。スマホでは検索窓をタブの上に置く */}
+      <div className="mx-auto flex w-full max-w-7xl flex-col-reverse gap-2 px-5 pt-2 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr] md:items-center md:gap-4">
+        <div aria-hidden="true" className="hidden md:block" />
+        <div className="min-w-0">
+          <LayoutSwitcher
+            value={prefs.layout ?? 'table'}
+            onChange={(layout) => {
+              prefs.setLayout(layout);
+              if (!onCollection) void navigate('/');
+            }}
+          />
+        </div>
+        <div className="md:flex md:justify-end md:pb-1">
+          <SearchField />
+        </div>
       </div>
     </div>
   );

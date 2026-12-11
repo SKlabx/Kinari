@@ -11,6 +11,7 @@ import { useRepositories } from '../../../state/repositoriesContext';
 import { showToast } from '../../../state/toastStore';
 import { PRIORITY_COLORS, PRIORITY_LABELS } from '../../tasks/labels';
 import { deleteTaskWithUndo, reportActionError, saveTaskPatch } from '../../tasks/taskActions';
+import { PostponeButton } from '../../tasks/PostponeButton';
 import { RecurrenceBadge } from '../../tasks/RecurrenceBadge';
 import { ProgressBadge, TreeToggle } from '../tree/TreeControls';
 import { indentStyle } from '../tree/useTaskTree';
@@ -157,7 +158,8 @@ export function TaskRow({ row, statuses, now, onOpen }: TaskRowProps) {
         </span>
       )}
 
-      <div className="flex shrink-0 items-center">
+      <div className="flex shrink-0 items-center gap-0.5">
+        <PostponeButton task={task} className="min-h-8 min-w-8" />
         <button
           type="button"
           onClick={startEditing}

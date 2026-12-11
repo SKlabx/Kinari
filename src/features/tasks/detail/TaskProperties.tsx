@@ -6,6 +6,7 @@ import { PRIORITIES, type StatusDef, type Tag, type Task } from '../../../domain
 import { useRepositories } from '../../../state/repositoriesContext';
 import { ProjectSelect } from '../../projects/ProjectSelect';
 import { PRIORITY_LABELS } from '../labels';
+import { PostponeButton } from '../PostponeButton';
 import { saveTaskPatch } from '../taskActions';
 import { RecurrenceField } from './RecurrenceField';
 import { TagField } from './TagField';
@@ -46,8 +47,11 @@ function DateTimeInputs({
   time,
   onDateChange,
   onTimeChange,
+  action,
 }: {
   label: string;
+  /** 日付の横に置くボタン（期日の「+1」など） */
+  action?: ReactNode;
   date: string | null;
   time: string | null;
   onDateChange: (value: string | null) => void;
@@ -76,6 +80,7 @@ function DateTimeInputs({
           }}
           className={controlClass}
         />
+        {action}
       </div>
     </PropertyRow>
   );
@@ -140,6 +145,7 @@ export function TaskProperties({ task, statuses, tags }: TaskPropertiesProps) {
           label="期日"
           date={task.dueDate}
           time={task.dueTime}
+          action={<PostponeButton task={task} className="min-h-9 min-w-9" />}
           onDateChange={(dueDate) => {
             save(dueDate === null ? { dueDate, dueTime: null } : { dueDate });
           }}

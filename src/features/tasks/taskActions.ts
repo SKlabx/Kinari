@@ -1,5 +1,6 @@
 import type { Repositories } from '../../data/repositories';
 import { isDomainError } from '../../domain/errors';
+import { postponedDueDate } from '../../domain/postpone';
 import { shortDateLabel } from '../../domain/recurrence';
 import type { TaskPatch } from '../../domain/task';
 import type { Task } from '../../domain/types';
@@ -56,5 +57,27 @@ export function saveTaskPatch(
     )
     .catch((error: unknown) => {
       reportActionError(error, fallback);
+    });
+}
+
+/** 「+1」：期日を 1 日延ばし、「元に戻す」トーストを出す */
+export function postponeTask(repositories: Repositories, task: Task, now: Date): void {
+  const previous = task.dueDate;
+  const dueDate = postponedDueDate(previous, now);
+  repositories.tasks
+    .update(task.id, { dueDate })
+    .then(() => {
+      showUndoToast(
+        `「${displayTitle(task)}」の期日を${shortDateLabel(dueDate)}にしました`,
+        async () => {
+          await repositories.tasks.update(
+            task.id,
+            previous === null ? { dueDate: null, dueTime: null } : { dueDate: previous },
+          );
+        },
+      );
+    })
+    .catch((error: unknown) => {
+      reportActionError(error, '期日を変えられませんでした。もう一度お試しください');
     });
 }

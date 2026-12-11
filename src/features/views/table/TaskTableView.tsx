@@ -192,7 +192,7 @@ export function TaskTableView({
   return (
     // 外側の枠の幅（コンテナクエリ）で、日付の列の幅と時刻の表示を切り替える
     <div className="@container -mx-5 sm:-mx-8">
-      <div className="relative overflow-x-auto [--date-w:9rem] @4xl:[--date-w:15rem]">
+      <div className="relative overflow-x-auto [--date-w:11rem] @4xl:[--date-w:17rem]">
         <table
           aria-label={label}
           style={{ minWidth: tableMinWidth(visibleColumns) }}

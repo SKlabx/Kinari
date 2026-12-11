@@ -7,6 +7,7 @@ import { PRIORITIES, type StatusDef, type Tag, type Task } from '../../../domain
 import { COLOR_STYLES } from '../../../lib/colors';
 import { cx } from '../../../lib/cx';
 import { useRepositories } from '../../../state/repositoriesContext';
+import { PostponeButton } from '../../tasks/PostponeButton';
 import { showToast } from '../../../state/toastStore';
 import { ProjectSelect } from '../../projects/ProjectSelect';
 import { TagField } from '../../tasks/detail/TagField';
@@ -237,6 +238,7 @@ export function DateCell({
           )}
         />
       )}
+      {field === 'due' && <PostponeButton task={task} />}
       {overdue && <span className="sr-only">期限切れ</span>}
     </div>
   );

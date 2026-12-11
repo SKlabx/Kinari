@@ -11,6 +11,9 @@ const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 // 色の移り変わりの途中で点検しないよう、動きを止める
 test.use({ reducedMotion: 'reduce' });
 
+// axe の点検は重く、CI のマシンが遅いと 30 秒を超えることがあるので、時間に余裕を持たせる
+test.describe.configure({ timeout: 90_000 });
+
 async function expectAccessible(page: Page, screen: string) {
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
   const problems = results.violations.map((violation) => {

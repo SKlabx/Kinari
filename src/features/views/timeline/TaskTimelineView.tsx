@@ -53,6 +53,8 @@ const RANGE_LABELS: Record<TimelineRange, string> = {
  */
 const DAY_MIN_WIDTH: Record<TimelineRange, number> = { twoWeeks: 2, month: 1, quarter: 0.4 };
 const LABEL_WIDTH = 10;
+/** この日数より短い帯は、タイトルを帯の右に出す */
+const SHORT_DAYS: Record<TimelineRange, number> = { twoWeeks: 1, month: 3, quarter: 7 };
 
 type DragKind = 'move' | 'start' | 'end';
 
@@ -186,6 +188,7 @@ function ResizeHandle({
 function TaskBar({
   segment,
   statuses,
+  labelOutside,
   hintId,
   onOpen,
   onNudge,
@@ -193,6 +196,8 @@ function TaskBar({
 }: {
   segment: WeekSegment;
   statuses: readonly StatusDef[];
+  /** 帯が短くタイトルが読めないので、帯の右にタイトルを出す */
+  labelOutside: boolean;
   /** 操作の説明の id */
   hintId: string;
   onOpen: (id: string) => void;
@@ -247,9 +252,17 @@ function TaskBar({
           isDragging && 'opacity-40',
         )}
       >
-        <span className="truncate">{displayTitle(task)}</span>
+        <span className={labelOutside ? 'sr-only' : 'truncate'}>{displayTitle(task)}</span>
         <span className="sr-only">（{spanLabel(task)}）</span>
       </div>
+      {labelOutside && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-full z-10 ml-1 flex h-6 items-center text-xs whitespace-nowrap text-ink"
+        >
+          {displayTitle(task)}
+        </span>
+      )}
       {!segment.continuesBefore && <ResizeHandle task={task} edge="start" onNudge={onNudge} />}
       {!segment.continuesAfter && <ResizeHandle task={task} edge="end" onNudge={onNudge} />}
     </div>
@@ -631,7 +644,9 @@ export function TaskTimelineView({
                     )}
                   >
                     {showNumber &&
-                      (day.getDate() === 1 ? format(day, 'M/d') : String(day.getDate()))}
+                      (day.getDate() === 1 && range === 'twoWeeks'
+                        ? format(day, 'M/d')
+                        : String(day.getDate()))}
                   </div>
                 );
               })}
@@ -698,6 +713,7 @@ export function TaskTimelineView({
                       key={segment.task.id}
                       segment={segment}
                       statuses={statuses}
+                      labelOutside={segment.endColumn - segment.startColumn < SHORT_DAYS[range]}
                       hintId={hintId}
                       onOpen={openTask}
                       onNudge={nudge}

@@ -31,7 +31,7 @@ export function LayoutSwitcher({
     <div
       role="group"
       aria-label="表示形式"
-      className="flex w-full gap-1 overflow-x-auto border-b border-line"
+      className="flex w-full gap-1 overflow-x-auto overflow-y-hidden border-b border-line"
     >
       {LAYOUTS.map(({ value: layout, label, icon: Icon }) => (
         <button

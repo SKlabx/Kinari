@@ -4,6 +4,7 @@ import { BackupSettings } from '../../features/settings/BackupSettings';
 import { ProjectSettings } from '../../features/settings/ProjectSettings';
 import { StatusSettings } from '../../features/settings/StatusSettings';
 import { TagSettings } from '../../features/settings/TagSettings';
+import { ThemeSettings } from '../../features/settings/ThemeSettings';
 import { TrashSettings } from '../../features/settings/TrashSettings';
 import { PageContainer } from './PageContainer';
 
@@ -22,6 +23,9 @@ export function SettingsPage() {
   return (
     <PageContainer>
       <PageHeader title="設定" />
+      <Section title="表示テーマ">
+        <ThemeSettings />
+      </Section>
       <Section title="ステータス">
         <StatusSettings />
       </Section>

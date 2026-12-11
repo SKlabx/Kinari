@@ -27,7 +27,7 @@ export function ColorField({ task, onSave }: { task: Task; onSave: (patch: TaskP
           onChange={() => {
             onSave({ color: value });
           }}
-          className="sr-only"
+          className="absolute inset-0 z-10 cursor-pointer appearance-none rounded-full"
         />
         <span className="sr-only">{label}</span>
         <span

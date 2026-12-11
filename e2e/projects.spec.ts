@@ -97,7 +97,9 @@ test('サイドバーのプロジェクトを右クリックして削除でき�
   await createProject(page, '片付け', '🧹');
   await addTask(page, '棚を拭く');
 
-  await nav(page).getByRole('link', { name: /^片付け/ }).click({ button: 'right' });
+  await nav(page)
+    .getByRole('link', { name: /^片付け/ })
+    .click({ button: 'right' });
   await page
     .getByRole('menu', { name: 'プロジェクト「片付け」の操作' })
     .getByRole('menuitem', { name: '削除' })

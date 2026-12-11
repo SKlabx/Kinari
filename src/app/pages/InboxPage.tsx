@@ -60,10 +60,7 @@ function TriageCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs text-ink-muted">{`未仕分け ${String(remaining)} 件`}</p>
-          <h2
-            id="triage-task-title"
-            className="mt-1 text-lg font-medium break-words text-ink"
-          >
+          <h2 id="triage-task-title" className="mt-1 text-lg font-medium break-words text-ink">
             {title}
           </h2>
         </div>

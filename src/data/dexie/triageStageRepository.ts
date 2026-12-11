@@ -21,10 +21,7 @@ export function createTriageStageRepository(
       return db.transaction('rw', db.triageStages, async () => {
         const stages = await db.triageStages.toArray();
         if (stages.length >= MAX_TRIAGE_STAGES) {
-          throw new DomainError(
-            'validation',
-            `段階は${String(MAX_TRIAGE_STAGES)}つまでです`,
-          );
+          throw new DomainError('validation', `段階は${String(MAX_TRIAGE_STAGES)}つまでです`);
         }
         const stage: TriageStage = {
           id: deps.createId(),
@@ -42,7 +39,8 @@ export function createTriageStageRepository(
         if (!current) throw new DomainError('not-found', '段階が見つかりません');
         const next: TriageStage = {
           ...current,
-          question: patch.question === undefined ? current.question : requireQuestion(patch.question),
+          question:
+            patch.question === undefined ? current.question : requireQuestion(patch.question),
           order: patch.order ?? current.order,
         };
         await db.triageStages.put(next);

@@ -17,7 +17,9 @@ const nav = (page: Page) => page.getByRole('navigation', { name: 'メインメ�
 const question = (page: Page) => page.getByRole('group', { name: /段階 \d／\d/ });
 
 async function openInbox(page: Page) {
-  await nav(page).getByRole('link', { name: /^Inbox/ }).click();
+  await nav(page)
+    .getByRole('link', { name: /^Inbox/ })
+    .click();
   await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
 }
 
@@ -36,7 +38,9 @@ test('優先度を決めずに追加すると Inbox に入り、すべて「は�
 }) => {
   await addTask(page, '思いついたこと');
   await addTask(page, '決めてあること', '中');
-  await expect(nav(page).getByRole('link', { name: /^Inbox\s*（未仕分け\s*1\s*件）$/ })).toBeVisible();
+  await expect(
+    nav(page).getByRole('link', { name: /^Inbox\s*（未仕分け\s*1\s*件）$/ }),
+  ).toBeVisible();
 
   await openInbox(page);
   await expect(page.getByRole('heading', { level: 2, name: '思いついたこと' })).toBeVisible();

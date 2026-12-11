@@ -1,9 +1,5 @@
 import { z } from 'zod';
-import {
-  COLOR_TOKENS,
-  PRIORITIES,
-  STATUS_CATEGORIES,
-} from '../../domain/types';
+import { COLOR_TOKENS, PRIORITIES, STATUS_CATEGORIES } from '../../domain/types';
 
 /**
  * バックアップ JSON の各データの形。domain/types.ts の型と同じ形にする。

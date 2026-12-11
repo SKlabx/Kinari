@@ -125,7 +125,8 @@ test('帯の色は最初は自動で、詳細パネルで選び直せる', async
   await openPanel(page, '色のタスク');
   const colors = panel(page).getByRole('radiogroup', { name: '色' });
   await expect(colors.getByRole('radio', { name: '自動' })).toBeChecked();
-  await colors.getByRole('radio', { name: 'ブルー' }).check();
+  // 保存してから選択が変わるので、check() ではなく click() で押して、選ばれるのを待つ
+  await colors.getByRole('radio', { name: 'ブルー' }).click();
   await expect(colors.getByRole('radio', { name: 'ブルー' })).toBeChecked();
 
   await page.reload();

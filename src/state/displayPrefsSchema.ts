@@ -6,12 +6,12 @@ import {
 import { EMPTY_QUERY, parseTaskQuery, type TaskQuery } from '../domain/query';
 
 /** タスクの表示形式 */
-export type TaskLayout = 'table' | 'board' | 'list' | 'calendar';
+export type TaskLayout = 'table' | 'board' | 'calendar';
 
-export const TASK_LAYOUTS: readonly TaskLayout[] = ['table', 'board', 'list', 'calendar'];
+export const TASK_LAYOUTS: readonly TaskLayout[] = ['table', 'board', 'calendar'];
 
 export interface DisplayPrefs {
-  /** null は画面の幅に合わせて自動で決める */
+  /** null は既定（リスト） */
   layout: TaskLayout | null;
   visibleColumns: TableColumn[];
   /** 「すべてのタスク」画面のフィルター・並び替え・グループ */
@@ -30,7 +30,8 @@ export function parseDisplayPrefs(value: unknown): DisplayPrefs {
   const layout = 'layout' in value ? value.layout : null;
   const columns = 'visibleColumns' in value ? value.visibleColumns : null;
   return {
-    layout: TASK_LAYOUTS.find((l) => l === layout) ?? null,
+    // 以前の「リスト」表示は、今の「リスト」（表）にまとめた
+    layout: layout === 'list' ? 'table' : (TASK_LAYOUTS.find((l) => l === layout) ?? null),
     visibleColumns: Array.isArray(columns)
       ? normalizeVisibleColumns(columns)
       : DEFAULT_DISPLAY_PREFS.visibleColumns,

@@ -110,7 +110,7 @@ export function SortMenu({
   );
 }
 
-/** グループ化（テーブル・リストで見出しごとにまとめる） */
+/** グループ化（リストで見出しごとにまとめる） */
 export function GroupSelect({
   value,
   onChange,

@@ -6,6 +6,7 @@ import { applyQuery, type QueryContext, type QueryResult } from '../../domain/qu
 import type { CalendarMode } from '../../domain/calendar';
 import type { Task } from '../../domain/types';
 import { useNow } from '../../state/clock';
+import { DESKTOP_QUERY, useMediaQuery } from '../../state/media';
 import { useProjects, useStatuses, useTags, useTasks } from '../../state/liveData';
 import { AddTaskButton } from '../tasks/AddTaskButton';
 import { TaskBoardView } from './board/TaskBoardView';
@@ -44,6 +45,7 @@ export function TaskCollection({
   const tags = useTags();
   const projects = useProjects();
   const now = useNow();
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
 
   const ready =
     tasks.status === 'ready' &&
@@ -114,6 +116,18 @@ export function TaskCollection({
 
   switch (settings.layout) {
     case 'table':
+      // スマホの幅では表が収まらないので、同じ「リスト」を 1 行ずつの形で表示する
+      if (!isDesktop) {
+        return (
+          <TaskListView
+            tasks={result.tasks}
+            allTasks={tasks.data}
+            groups={result.groups}
+            statuses={statuses.data}
+            label={label}
+          />
+        );
+      }
       return (
         <TaskTableView
           tasks={result.tasks}
@@ -133,16 +147,6 @@ export function TaskCollection({
           tags={tags.data}
           label={label}
           sorted={select !== undefined || settings.query.sorts.length > 0}
-        />
-      );
-    case 'list':
-      return (
-        <TaskListView
-          tasks={result.tasks}
-          allTasks={tasks.data}
-          groups={result.groups}
-          statuses={statuses.data}
-          label={label}
         />
       );
   }

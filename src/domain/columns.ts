@@ -1,6 +1,6 @@
 import { TASK_FIELDS, type TaskField } from './types';
 
-/** テーブルビューで使える列（並びは表示順） */
+/** リスト（表）で使える列（並びは表示順） */
 export const TABLE_COLUMNS = [
   'title',
   'status',
@@ -15,7 +15,7 @@ export const TABLE_COLUMNS = [
 ] as const satisfies readonly TaskField[];
 export type TableColumn = (typeof TABLE_COLUMNS)[number];
 
-/** 新しいテーブルで最初に表示する列 */
+/** 新しいリストで最初に表示する列 */
 export const DEFAULT_VISIBLE_COLUMNS: TableColumn[] = [
   'title',
   'status',

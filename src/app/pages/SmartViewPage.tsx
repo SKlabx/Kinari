@@ -10,7 +10,6 @@ import { TaskCollection } from '../../features/views/TaskCollection';
 import { ColumnsMenu, LayoutSwitcher } from '../../features/views/ViewControls';
 import type { ViewSettings } from '../../features/views/viewSettings';
 import { useDisplayPrefs } from '../../state/displayPrefs';
-import { DESKTOP_QUERY, useMediaQuery } from '../../state/media';
 import { PageContainer } from './PageContainer';
 
 const DESCRIPTIONS: Record<SmartViewId, string> = {
@@ -46,12 +45,11 @@ const CALENDAR_MODES: Partial<Record<SmartViewId, readonly CalendarMode[]>> = {
 /** 「今日」「今週」「期限切れ」のスマートビュー。表示形式と列は「すべてのタスク」と共通 */
 export function SmartViewPage({ view }: { view: SmartViewId }) {
   const prefs = useDisplayPrefs();
-  const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const label = SMART_VIEW_LABELS[view];
   const empty = EMPTY[view];
 
   const settings: ViewSettings = {
-    layout: prefs.layout ?? (isDesktop ? 'table' : 'list'),
+    layout: prefs.layout ?? 'table',
     visibleColumns: prefs.visibleColumns,
     query: EMPTY_QUERY,
   };

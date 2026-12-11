@@ -6,7 +6,6 @@ import {
   FileText,
   FolderOpen,
   Keyboard,
-  Layers,
   ListTodo,
   Plus,
   Search,
@@ -30,7 +29,7 @@ import type { Task } from '../../domain/types';
 import { cx } from '../../lib/cx';
 import { toDateOnly } from '../../lib/date';
 import { useNow } from '../../state/clock';
-import { useProjects, useStatuses, useTasks, useViews } from '../../state/liveData';
+import { useProjects, useStatuses, useTasks } from '../../state/liveData';
 import { setPaletteOpen, usePaletteOpen } from '../../state/paletteStore';
 import { setShortcutsOpen } from '../../state/shortcutsStore';
 import { openQuickAdd } from '../../state/quickAddStore';
@@ -64,7 +63,6 @@ function PaletteBody({ onRun }: { onRun: (run: () => void) => void }) {
   const tasks = useTasks();
   const statuses = useStatuses();
   const projects = useProjects();
-  const views = useViews();
   const now = useNow();
   const listId = useId();
   const [query, setQuery] = useState('');
@@ -152,19 +150,6 @@ function PaletteBody({ onRun }: { onRun: (run: () => void) => void }) {
         });
       }
     }
-    if (views.status === 'ready') {
-      for (const view of views.data) {
-        items.push({
-          id: `view-${view.id}`,
-          section: '移動',
-          label: view.name,
-          detail: 'ビュー',
-          keywords: 'view びゅー',
-          icon: <Layers />,
-          run: go(`/views/${view.id}`),
-        });
-      }
-    }
     items.push({
       id: 'go-settings',
       section: '移動',
@@ -174,7 +159,7 @@ function PaletteBody({ onRun }: { onRun: (run: () => void) => void }) {
       run: go('/settings'),
     });
     return items;
-  }, [navigate, now, projects, views]);
+  }, [navigate, now, projects]);
 
   const items = useMemo<PaletteItem[]>(() => {
     const terms = searchTerms(query);

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ErrorListener, Listener, Unsubscribe } from '../data/repositories';
-import type { Project, StatusDef, Tag, Task, View } from '../domain/types';
+import type { Project, StatusDef, Tag, Task } from '../domain/types';
 import { useRepositories } from './repositoriesContext';
 
 export type LiveState<T> =
@@ -49,10 +49,6 @@ export function useTags(): LiveState<Tag[]> {
   return useLiveData(useCallback<Subscribe<Tag[]>>((l, e) => tags.subscribe(l, e), [tags]));
 }
 
-export function useViews(): LiveState<View[]> {
-  const { views } = useRepositories();
-  return useLiveData(useCallback<Subscribe<View[]>>((l, e) => views.subscribe(l, e), [views]));
-}
 
 export function useProjects(): LiveState<Project[]> {
   const { projects } = useRepositories();

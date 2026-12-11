@@ -2,7 +2,6 @@ import {
   AlertCircle,
   CalendarRange,
   Keyboard,
-  Layers,
   ListTodo,
   Plus,
   Settings,
@@ -21,7 +20,7 @@ import {
   type SmartViewId,
 } from '../../domain/smartViews';
 import { useNow } from '../../state/clock';
-import { useProjects, useStatuses, useTasks, useViews } from '../../state/liveData';
+import { useProjects, useStatuses, useTasks } from '../../state/liveData';
 import { useRepositories } from '../../state/repositoriesContext';
 import { showToast } from '../../state/toastStore';
 import { ProjectDialog } from '../projects/ProjectDialog';
@@ -211,34 +210,6 @@ function ProjectLinks({ onNavigate }: SidebarProps) {
   );
 }
 
-function SavedViews({ onNavigate }: SidebarProps) {
-  const views = useViews();
-  if (views.status === 'loading') {
-    return <p className="px-2.5 py-1.5 text-xs text-ink-muted">読み込み中…</p>;
-  }
-  if (views.status === 'error') {
-    return <p className="px-2.5 py-1.5 text-xs text-red-800">ビューを読み込めませんでした</p>;
-  }
-  if (views.data.length === 0) {
-    return (
-      <p className="px-2.5 py-1.5 text-xs leading-relaxed text-ink-muted">
-        保存したビューはまだありません
-      </p>
-    );
-  }
-  return (
-    <ul className="space-y-0.5">
-      {views.data.map((view) => (
-        <li key={view.id}>
-          <SidebarLink to={`/views/${view.id}`} icon={<Layers />} onNavigate={onNavigate}>
-            {view.name}
-          </SidebarLink>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /** サイドバーの中身（パソコンでは常に表示、スマホではドロワーの中に表示） */
 export function Sidebar({ onNavigate }: SidebarProps) {
   return (
@@ -276,16 +247,6 @@ export function Sidebar({ onNavigate }: SidebarProps) {
         </ul>
 
         <ProjectLinks onNavigate={onNavigate} />
-
-        <section aria-labelledby="sidebar-views-heading">
-          <h2
-            id="sidebar-views-heading"
-            className="mb-1.5 px-2.5 text-xs font-medium tracking-wider text-ink-muted"
-          >
-            ビュー
-          </h2>
-          <SavedViews onNavigate={onNavigate} />
-        </section>
       </nav>
 
       <ul className="space-y-0.5 border-t border-line pt-4">

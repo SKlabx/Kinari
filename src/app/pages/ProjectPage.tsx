@@ -1,4 +1,4 @@
-import { Archive, ArchiveRestore, BookmarkPlus, Pencil, SearchX, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, Pencil, SearchX, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { PageHeader } from '../../components/PageHeader';
@@ -10,26 +10,23 @@ import type { Project } from '../../domain/types';
 import { ProjectDialog } from '../../features/projects/ProjectDialog';
 import { AddTaskButton } from '../../features/tasks/AddTaskButton';
 import { reportActionError } from '../../features/tasks/taskActions';
-import { NameDialog } from '../../features/views/NameDialog';
 import { TaskCollection } from '../../features/views/TaskCollection';
 import { ViewToolbar } from '../../features/views/ViewToolbar';
-import { viewInputFromSettings, type ViewSettings } from '../../features/views/viewSettings';
+import type { ViewSettings } from '../../features/views/viewSettings';
 import { useDisplayPrefs } from '../../state/displayPrefs';
 import { useProjects, useTasks } from '../../state/liveData';
-import { DESKTOP_QUERY, useMediaQuery } from '../../state/media';
 import { useQuickAddProject } from '../../state/quickAddStore';
 import { useRepositories } from '../../state/repositoriesContext';
 import { showToast, showUndoToast } from '../../state/toastStore';
 import { PageContainer } from './PageContainer';
 
-type DialogKind = 'edit' | 'delete' | 'saveView' | null;
+type DialogKind = 'edit' | 'delete' | null;
 
 /** プロジェクトのページ。表示形式と列は「すべてのタスク」と共通、絞り込みはこのページだけ */
 function ProjectEditor({ project }: { project: Project }) {
   const repositories = useRepositories();
   const navigate = useNavigate();
   const prefs = useDisplayPrefs();
-  const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const tasks = useTasks();
   const [query, setQuery] = useState<TaskQuery>(EMPTY_QUERY);
   const [dialog, setDialog] = useState<DialogKind>(null);
@@ -37,7 +34,7 @@ function ProjectEditor({ project }: { project: Project }) {
 
   const title = project.icon === '' ? project.name : `${project.icon} ${project.name}`;
   const settings: ViewSettings = {
-    layout: prefs.layout ?? (isDesktop ? 'table' : 'list'),
+    layout: prefs.layout ?? 'table',
     visibleColumns: prefs.visibleColumns,
     query,
   };
@@ -127,17 +124,7 @@ function ProjectEditor({ project }: { project: Project }) {
           </>
         }
       />
-      <ViewToolbar settings={settings} onChange={update}>
-        <Button
-          variant="ghost"
-          onClick={() => {
-            setDialog('saveView');
-          }}
-        >
-          <BookmarkPlus aria-hidden="true" className="size-4" />
-          ビューとして保存
-        </Button>
-      </ViewToolbar>
+      <ViewToolbar settings={settings} onChange={update} />
       <TaskCollection settings={settings} label={project.name} projectId={project.id} />
 
       <ProjectDialog
@@ -149,21 +136,6 @@ function ProjectEditor({ project }: { project: Project }) {
         onSubmit={async (input) => {
           await repositories.projects.update(project.id, input);
           setDialog(null);
-        }}
-      />
-      <NameDialog
-        open={dialog === 'saveView'}
-        onOpenChange={close}
-        title="ビューとして保存"
-        initialName={project.name}
-        submitLabel="保存する"
-        onSubmit={async (name) => {
-          const view = await repositories.views.create(
-            viewInputFromSettings(name, settings, project.id),
-          );
-          setDialog(null);
-          showToast({ message: `ビュー「${view.name}」を保存しました` });
-          void navigate(`/views/${view.id}`);
         }}
       />
       <ConfirmDialog

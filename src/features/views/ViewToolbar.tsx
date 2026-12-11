@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { useProjects, useStatuses, useTags } from '../../state/liveData';
+import { DESKTOP_QUERY, useMediaQuery } from '../../state/media';
 import { FilterMenu } from './query/FilterMenu';
 import { GroupSelect, SortMenu } from './query/SortMenu';
 import { ColumnsMenu, LayoutSwitcher } from './ViewControls';
@@ -13,12 +14,13 @@ export function ViewToolbar({
 }: {
   settings: ViewSettings;
   onChange: (settings: ViewSettings) => void;
-  /** 右側に置く操作（ビューの保存など） */
+  /** 右側に置く操作 */
   children?: ReactNode;
 }) {
   const statuses = useStatuses();
   const tags = useTags();
   const projects = useProjects();
+  const isDesktop = useMediaQuery(DESKTOP_QUERY);
   const { query, layout } = settings;
 
   return (
@@ -52,7 +54,7 @@ export function ViewToolbar({
           }}
         />
       )}
-      {layout === 'table' && (
+      {layout === 'table' && isDesktop && (
         <ColumnsMenu
           value={settings.visibleColumns}
           onChange={(visibleColumns) => {

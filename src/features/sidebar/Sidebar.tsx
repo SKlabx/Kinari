@@ -1,6 +1,7 @@
 import {
   AlertCircle,
   CalendarRange,
+  Keyboard,
   Layers,
   ListTodo,
   Plus,
@@ -26,6 +27,7 @@ import { useRepositories } from '../../state/repositoriesContext';
 import { showToast } from '../../state/toastStore';
 import { ProjectDialog } from '../projects/ProjectDialog';
 import { setPaletteOpen } from '../../state/paletteStore';
+import { setShortcutsOpen } from '../../state/shortcutsStore';
 import { openQuickAdd } from '../../state/quickAddStore';
 
 interface SidebarProps {
@@ -310,6 +312,25 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           <SidebarLink to="/settings" icon={<Settings />} onNavigate={onNavigate}>
             設定
           </SidebarLink>
+        </li>
+        <li>
+          <button
+            type="button"
+            onClick={() => {
+              onNavigate?.();
+              setShortcutsOpen(true);
+            }}
+            className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-sm text-ink-muted transition-colors hover:bg-paper hover:text-ink"
+          >
+            <Keyboard aria-hidden="true" className="size-4 shrink-0" />
+            <span className="flex-1 text-left">ショートカット一覧</span>
+            <kbd
+              aria-hidden="true"
+              className="rounded border border-line bg-paper-raised px-1.5 font-sans text-[11px] text-ink-muted"
+            >
+              ?
+            </kbd>
+          </button>
         </li>
       </ul>
     </div>

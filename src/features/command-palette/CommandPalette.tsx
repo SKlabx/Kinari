@@ -5,6 +5,7 @@ import {
   CalendarRange,
   FileText,
   FolderOpen,
+  Keyboard,
   Layers,
   ListTodo,
   Plus,
@@ -31,6 +32,7 @@ import { toDateOnly } from '../../lib/date';
 import { useNow } from '../../state/clock';
 import { useProjects, useStatuses, useTasks, useViews } from '../../state/liveData';
 import { setPaletteOpen, usePaletteOpen } from '../../state/paletteStore';
+import { setShortcutsOpen } from '../../state/shortcutsStore';
 import { openQuickAdd } from '../../state/quickAddStore';
 import { useTaskPanel } from '../../state/taskPanel';
 
@@ -92,6 +94,16 @@ function PaletteBody({ onRun }: { onRun: (run: () => void) => void }) {
         icon: <CalendarPlus />,
         run: () => {
           openQuickAdd({ dueDate: toDateOnly(now) });
+        },
+      },
+      {
+        id: 'shortcuts',
+        section: '操作',
+        label: 'キーボードショートカットの一覧',
+        keywords: 'keyboard shortcuts help きー しょーとかっと ヘルプ',
+        icon: <Keyboard />,
+        run: () => {
+          setShortcutsOpen(true);
         },
       },
       {

@@ -32,11 +32,6 @@ test.describe('パソコンの画面幅', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'すべてのタスク' })).toBeVisible();
   });
 
-  test('存在しないビューでは「ビューが見つかりません」と表示される', async ({ page }) => {
-    await page.goto('./#/views/missing');
-    await expect(page.getByText('ビューが見つかりません')).toBeVisible();
-  });
-
   test('キーボードの最初の Tab で「メインコンテンツへ移動」が使える', async ({ page }) => {
     await page.goto('./');
     await expect(page.getByRole('heading', { level: 1, name: 'すべてのタスク' })).toBeVisible();

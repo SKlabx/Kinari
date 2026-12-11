@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openTaskFromTable, selectedOption, titleField } from './taskTable';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -16,18 +17,13 @@ function panel(page: Page) {
 }
 
 async function openPanel(page: Page, title: string) {
-  await page
-    .getByRole('list', { name: 'すべてのタスク' })
-    .getByRole('button', { name: title, exact: true })
-    .click();
+  await openTaskFromTable(page, title);
   await expect(panel(page).getByRole('textbox', { name: 'タイトル' })).toHaveValue(title);
 }
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
   await expect(page.getByText('タスクはまだありません')).toBeVisible();
-  // ここではリスト表示を確かめる（PC の既定はテーブル）
-  await page.getByRole('button', { name: 'リスト', exact: true }).click();
 });
 
 test('タスク名を押すと詳細パネルが開き、URL に残ってリロードしても開いたまま', async ({ page }) => {
@@ -58,11 +54,11 @@ test('パネルでタイトル・ステータス・優先度・期日を変え�
   await p.getByRole('button', { name: 'パネルを閉じる' }).click();
   await expect(p).toBeHidden();
 
-  const list = page.getByRole('list', { name: 'すべてのタスク' });
-  await expect(list.getByText('旅行の荷造り')).toBeVisible();
-  await expect(list.getByText('進行中', { exact: true })).toBeVisible();
-  await expect(list.getByText('優先度：中')).toBeVisible();
-  await expect(list.getByText('2030年3月1日(金) 09:00')).toBeVisible();
+  await expect(titleField(page, '旅行の荷造り')).toBeVisible();
+  await expect(selectedOption(page, '「旅行の荷造り」のステータス')).toHaveText('進行中');
+  await expect(selectedOption(page, '「旅行の荷造り」の優先度')).toHaveText('中');
+  await expect(page.getByLabel('「旅行の荷造り」の期日', { exact: true })).toHaveValue('2030-03-01');
+  await expect(page.getByLabel('「旅行の荷造り」の期日の時刻')).toHaveValue('09:00');
 });
 
 test('タグを作って付け外しでき、別のタスクでは候補として選べる', async ({ page }) => {
@@ -112,10 +108,9 @@ test('パネルから削除すると閉じて、「元に戻す」で戻せる',
   await panel(page).getByRole('button', { name: '削除' }).click();
   await expect(panel(page)).toBeHidden();
 
-  const list = page.getByRole('list', { name: 'すべてのタスク' });
   await expect(page.getByText('タスクはまだありません')).toBeVisible();
   await page.getByRole('button', { name: '元に戻す' }).click();
-  await expect(list.getByText('不要なタスク')).toBeVisible();
+  await expect(titleField(page, '不要なタスク')).toBeVisible();
 });
 
 test('存在しないタスクの URL ではその旨を表示する', async ({ page }) => {

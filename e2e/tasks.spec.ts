@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
-test.use({ viewport: { width: 1280, height: 800 } });
+// PC より狭い幅では、「リスト」を 1 行ずつの形で表示する。ここではその形を確かめる
+test.use({ viewport: { width: 700, height: 800 } });
 
 function taskList(page: Page) {
   return page.getByRole('list', { name: 'すべてのタスク' });
@@ -20,8 +21,6 @@ async function addTaskWithShortcut(page: Page, title: string) {
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
   await expect(page.getByText('タスクはまだありません')).toBeVisible();
-  // ここではリスト表示を確かめる（PC の既定はテーブル）
-  await page.getByRole('button', { name: 'リスト', exact: true }).click();
 });
 
 test('Q キーで追加でき、リロードしても残っている', async ({ page }) => {

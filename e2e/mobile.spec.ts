@@ -38,7 +38,7 @@ test('＋ボタンで追加し、全画面の詳細パネルで編集できる',
   await expect(panel.getByLabel('ステータス').locator('option:checked')).toHaveText('進行中');
 });
 
-test('ボードとテーブルは横にスクロールでき、ページ全体ははみ出さない', async ({ page }) => {
+test('ボードは横にスクロールでき、リストは 1 行ずつの形で、ページ全体ははみ出さない', async ({ page }) => {
   await page.getByRole('button', { name: '新しいタスク' }).first().click();
   await page.keyboard.type('横幅の確認');
   await page.keyboard.press('Enter');
@@ -47,8 +47,9 @@ test('ボードとテーブルは横にスクロールでき、ページ全体�
   await expect(page.getByRole('region', { name: 'すべてのタスク' })).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
-  await page.getByRole('button', { name: 'テーブル', exact: true }).click();
-  await expect(page.getByRole('table')).toBeVisible();
+  await page.getByRole('button', { name: 'リスト', exact: true }).click();
+  await expect(page.getByRole('list', { name: 'すべてのタスク' })).toBeVisible();
+  await expect(page.getByRole('table')).toHaveCount(0);
   await expectNoHorizontalOverflow(page);
 });
 

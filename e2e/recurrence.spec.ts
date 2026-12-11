@@ -23,16 +23,15 @@ async function addTask(page: Page, title: string) {
 }
 
 const panel = (page: Page) => page.getByRole('dialog');
-const list = (page: Page) => page.getByRole('list', { name: 'すべてのタスク' });
+const list = (page: Page) => page.getByRole('table', { name: 'すべてのタスク' });
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: 'リスト', exact: true }).click();
 });
 
 test('期日がないと繰り返しは選べない', async ({ page }) => {
   await addTask(page, '期日なし');
-  await list(page).getByRole('button', { name: '期日なし', exact: true }).click();
+  await list(page).getByRole('button', { name: '「期日なし」を開く' }).click();
   await expect(panel(page).getByLabel('繰り返し')).toBeDisabled();
   await expect(panel(page).getByText('期日を入れると設定できます')).toBeVisible();
 });
@@ -42,7 +41,7 @@ test('毎週の繰り返しを完了にすると、次回分ができ、取り�
   const nextWeek = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7);
 
   await addTask(page, '週次の振り返り');
-  await list(page).getByRole('button', { name: '週次の振り返り', exact: true }).click();
+  await list(page).getByRole('button', { name: '「週次の振り返り」を開く' }).click();
   await panel(page).getByLabel('期日', { exact: true }).fill(dateOnly(today));
   await panel(page)
     .getByLabel('繰り返し')
@@ -59,14 +58,14 @@ test('毎週の繰り返しを完了にすると、次回分ができ、取り�
 
   await list(page).getByRole('checkbox', { name: '「週次の振り返り」を完了にする' }).click();
   await expect(page.getByText(`次回分を作りました（${shortLabel(nextWeek)}）`)).toBeVisible();
-  await expect(list(page).getByRole('button', { name: '週次の振り返り', exact: true })).toHaveCount(
+  await expect(list(page).getByRole('textbox', { name: '「週次の振り返り」のタイトル' })).toHaveCount(
     2,
   );
   // 完了した方には繰り返しの印がなく、次回分にある
   await expect(list(page).getByText(/繰り返し：毎週/)).toHaveCount(1);
 
   await list(page).getByRole('checkbox', { name: '「週次の振り返り」を未完了に戻す' }).click();
-  await expect(list(page).getByRole('button', { name: '週次の振り返り', exact: true })).toHaveCount(
+  await expect(list(page).getByRole('textbox', { name: '「週次の振り返り」のタイトル' })).toHaveCount(
     1,
   );
   await expect(list(page).getByText(/繰り返し：毎週/)).toHaveCount(1);

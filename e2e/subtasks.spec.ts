@@ -12,7 +12,7 @@ async function addTask(page: Page, title: string) {
 }
 
 function list(page: Page) {
-  return page.getByRole('list', { name: 'すべてのタスク' });
+  return page.getByRole('table', { name: 'すべてのタスク' });
 }
 
 function panel(page: Page) {
@@ -28,9 +28,8 @@ async function addSubtask(page: Page, title: string) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: 'リスト', exact: true }).click();
   await addTask(page, '旅行の準備');
-  await list(page).getByRole('button', { name: '旅行の準備', exact: true }).click();
+  await list(page).getByRole('button', { name: '「旅行の準備」を開く' }).click();
   await addSubtask(page, '宿を取る');
   await addSubtask(page, '切符を買う');
 });
@@ -62,24 +61,25 @@ test('一覧では親の下に並び、折りたたみはリロード後も残�
 
   // 子は親の下に並ぶ
   const titles = await list(page)
-    .locator('[data-task-opener]')
-    .evaluateAll((elements) => elements.map((element) => element.textContent));
+    .getByRole('textbox', { name: /のタイトル$/ })
+    .evaluateAll((elements) =>
+      elements.map((element) => (element instanceof HTMLInputElement ? element.value : '')),
+    );
   expect(titles).toEqual(['旅行の準備', '宿を取る', '切符を買う']);
 
   await toggle.click();
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  await expect(list(page).getByRole('button', { name: '宿を取る', exact: true })).toHaveCount(0);
+  await expect(list(page).getByRole('textbox', { name: '「宿を取る」のタイトル' })).toHaveCount(0);
 
   await page.reload();
   await expect(
     list(page).getByRole('button', { name: '「旅行の準備」のサブタスク' }),
   ).toHaveAttribute('aria-expanded', 'false');
-  await expect(list(page).getByRole('button', { name: '宿を取る', exact: true })).toHaveCount(0);
+  await expect(list(page).getByRole('textbox', { name: '「宿を取る」のタイトル' })).toHaveCount(0);
 });
 
-test('テーブルでも字下げして並び、親を削除するとサブタスクも一緒に消える', async ({ page }) => {
+test('親を削除するとサブタスクも一緒に消える', async ({ page }) => {
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'テーブル', exact: true }).click();
   const table = page.getByRole('table');
   await expect(table.getByRole('button', { name: '「旅行の準備」のサブタスク' })).toBeVisible();
   await expect(table.getByRole('textbox', { name: '「宿を取る」のタイトル' })).toBeVisible();

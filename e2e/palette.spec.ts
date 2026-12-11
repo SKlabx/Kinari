@@ -23,7 +23,6 @@ async function openPalette(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: 'リスト', exact: true }).click();
 });
 
 test('Ctrl + K で開き、画面の名前を入れて Enter で移動する', async ({ page }) => {
@@ -55,10 +54,7 @@ test('タイトルはカタカナ・ひらがなを区別せずに探せ、選�
 
 test('メモの中身でも探せ、抜粋を表示する', async ({ page }) => {
   await addTask(page, '旅行の準備');
-  await page
-    .getByRole('list', { name: 'すべてのタスク' })
-    .getByRole('button', { name: '旅行の準備', exact: true })
-    .click();
+  await page.getByRole('button', { name: '「旅行の準備」を開く' }).click();
   await page
     .getByRole('dialog')
     .getByRole('textbox', { name: 'メモ（Markdown）' })

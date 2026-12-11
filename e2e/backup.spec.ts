@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { taskRows, titleField } from './taskTable';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -10,10 +11,6 @@ async function addTask(page: Page, title: string) {
   await page.keyboard.type(title);
   await page.keyboard.press('Enter');
   await expect(dialog).toBeHidden();
-}
-
-function taskList(page: Page) {
-  return page.getByRole('list', { name: 'すべてのタスク' });
 }
 
 async function openSettings(page: Page) {
@@ -42,7 +39,6 @@ async function exportBackup(page: Page): Promise<string> {
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
   await expect(page.getByText('タスクはまだありません')).toBeVisible();
-  await page.getByRole('button', { name: 'リスト', exact: true }).click();
 });
 
 test('書き出したファイルに全データが入っている', async ({ page }) => {
@@ -71,7 +67,7 @@ test('読み込むと確認のうえで置き換わり、「元に戻す」で�
 
   await openAllTasks(page);
   await addTask(page, 'あとで足した');
-  await expect(taskList(page).getByRole('listitem')).toHaveCount(2);
+  await expect(taskRows(page)).toHaveCount(2);
 
   await openSettings(page);
   await page.getByLabel('バックアップファイルを選ぶ').setInputFiles(path);
@@ -83,12 +79,12 @@ test('読み込むと確認のうえで置き換わり、「元に戻す」で�
   await expect(page.getByText('バックアップを読み込みました')).toBeVisible();
 
   await openAllTasks(page);
-  await expect(taskList(page).getByRole('listitem')).toHaveCount(1);
-  await expect(taskList(page)).toContainText('バックアップ前');
+  await expect(taskRows(page)).toHaveCount(1);
+  await expect(titleField(page, 'バックアップ前')).toBeVisible();
 
   await page.getByRole('button', { name: '元に戻す' }).click();
-  await expect(taskList(page).getByRole('listitem')).toHaveCount(2);
-  await expect(taskList(page)).toContainText('あとで足した');
+  await expect(taskRows(page)).toHaveCount(2);
+  await expect(titleField(page, 'あとで足した')).toBeVisible();
 });
 
 test('キャンセルすると何も変わらない', async ({ page }) => {
@@ -105,7 +101,7 @@ test('キャンセルすると何も変わらない', async ({ page }) => {
   await expect(dialog).toBeHidden();
 
   await openAllTasks(page);
-  await expect(taskList(page).getByRole('listitem')).toHaveCount(2);
+  await expect(taskRows(page)).toHaveCount(2);
 });
 
 test('バックアップでないファイルは読み込まず、理由を表示する', async ({ page }) => {

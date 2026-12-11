@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { titleField } from './taskTable';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
@@ -27,7 +28,6 @@ async function createProject(page: Page, name: string, icon: string) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: 'リスト', exact: true }).click();
 });
 
 test('プロジェクトを作り、そのページで追加したタスクはプロジェクトに入る', async ({ page }) => {
@@ -36,26 +36,25 @@ test('プロジェクトを作り、そのページで追加したタスクは�
 
   await expect(page.getByText('このプロジェクトのタスクはまだありません')).toBeVisible();
   await addTask(page, '段ボールを買う');
-  const list = page.getByRole('list', { name: '引っ越し' });
-  await expect(list.getByRole('button', { name: '段ボールを買う', exact: true })).toBeVisible();
-  await expect(list.getByRole('button', { name: '関係ないタスク', exact: true })).toHaveCount(0);
+  const list = page.getByRole('table', { name: '引っ越し' });
+  await expect(list.getByRole('textbox', { name: '「段ボールを買う」のタイトル' })).toBeVisible();
+  await expect(list.getByRole('textbox', { name: '「関係ないタスク」のタイトル' })).toHaveCount(0);
   await expect(
     nav(page).getByRole('link', { name: /^引っ越し\s*（未完了\s*1\s*件）$/ }),
   ).toBeVisible();
 
   // 詳細パネルでほかのタスクも割り当てる
   await nav(page).getByRole('link', { name: 'すべてのタスク' }).click();
-  await page
-    .getByRole('list', { name: 'すべてのタスク' })
-    .getByRole('button', { name: '関係ないタスク', exact: true })
-    .click();
+  await page.getByRole('button', { name: '「関係ないタスク」を開く' }).click();
   await page.getByRole('dialog').getByLabel('プロジェクト').selectOption({ label: '📦 引っ越し' });
   await page.keyboard.press('Escape');
   await expect(nav(page).getByRole('link', { name: /未完了\s*2\s*件/ })).toBeVisible();
 
   // プロジェクトでグループ化できる
   await page.getByLabel('グループ', { exact: true }).selectOption({ label: 'プロジェクト' });
-  await expect(page.getByRole('region', { name: '📦 引っ越し' })).toBeVisible();
+  await expect(
+    page.getByRole('table', { name: 'すべてのタスク' }).getByText('📦 引っ越し', { exact: true }),
+  ).toBeVisible();
 });
 
 test('アーカイブするとサイドバーから消え、設定から戻せる。削除してもタスクは残る', async ({
@@ -80,17 +79,12 @@ test('アーカイブするとサイドバーから消え、設定から戻せ�
   await expect(confirm).toContainText('1 件のタスクは残り');
   await confirm.getByRole('button', { name: '削除する' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'すべてのタスク' })).toBeVisible();
-  await expect(
-    page
-      .getByRole('list', { name: 'すべてのタスク' })
-      .getByRole('button', { name: '宿を取る', exact: true }),
-  ).toBeVisible();
+  await expect(titleField(page, '宿を取る')).toBeVisible();
 });
 
-test('テーブルにプロジェクトの列を出し、セルで変えられる', async ({ page }) => {
+test('リストにプロジェクトの列を出し、セルで変えられる', async ({ page }) => {
   await createProject(page, '仕事', '💼');
   await nav(page).getByRole('link', { name: 'すべてのタスク' }).click();
-  await page.getByRole('button', { name: 'テーブル', exact: true }).click();
   await addTask(page, '請求書');
   await page.getByRole('button', { name: /^表示する列/ }).click();
   await page.getByRole('checkbox', { name: 'プロジェクト' }).check();

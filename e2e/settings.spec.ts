@@ -118,7 +118,6 @@ test('タグを追加・名前と色の変更・削除できる', async ({ page 
 });
 
 test('ゴミ箱から元に戻せ、完全に削除もできる', async ({ page }) => {
-  await page.getByRole('button', { name: 'リスト', exact: true }).click();
   await addTask(page, '消すタスク');
   await page.getByRole('button', { name: '「消すタスク」を削除' }).click();
   await expect(page.getByText('タスクはまだありません')).toBeVisible();

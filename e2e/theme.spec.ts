@@ -39,7 +39,6 @@ test.describe('OS がダークのとき', () => {
     await page.goto('./');
     await expect(html(page)).toHaveClass(/dark/);
 
-    await page.getByRole('button', { name: 'テーブル', exact: true }).click();
     await page.getByRole('heading', { level: 1 }).click();
     await page.keyboard.press('q');
     await page.keyboard.type('暗い画面のタスク');

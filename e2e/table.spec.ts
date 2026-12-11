@@ -21,9 +21,15 @@ test.describe('PC', () => {
     await expect(page.getByText('タスクはまだありません')).toBeVisible();
   });
 
-  test('PC では最初からテーブルで表示される', async ({ page }) => {
+  test('PC では最初から「リスト」（表）で表示され、旧テーブル・旧リストのボタンはない', async ({ page }) => {
     await addTask(page, '表のタスク');
-    await expect(page.getByRole('button', { name: 'テーブル', exact: true })).toHaveAttribute(
+    await expect(page.getByRole('button', { name: 'テーブル', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('group', { name: '表示形式' }).getByRole('button')).toHaveText([
+      'リスト',
+      'ボード',
+      'カレンダー',
+    ]);
+    await expect(page.getByRole('button', { name: 'リスト', exact: true })).toHaveAttribute(
       'aria-pressed',
       'true',
     );
@@ -125,15 +131,29 @@ test.describe('PC', () => {
     );
   });
 
-  test('表示形式をリストに変えられ、リロードしても残る', async ({ page }) => {
+  test('表示形式を切り替えても、リロードすると選んだ形のまま', async ({ page }) => {
     await addTask(page, '切り替え');
-    await page.getByRole('button', { name: 'リスト', exact: true }).click();
-    await expect(page.getByRole('list', { name: 'すべてのタスク' })).toBeVisible();
+    await page.getByRole('button', { name: 'ボード', exact: true }).click();
     await expect(page.getByRole('button', { name: '表示する列' })).toBeHidden();
-
     await page.reload();
-    await expect(page.getByRole('list', { name: 'すべてのタスク' })).toBeVisible();
     await expect(table(page)).toBeHidden();
+
+    await page.getByRole('button', { name: 'リスト', exact: true }).click();
+    await expect(table(page)).toBeVisible();
+    await page.reload();
+    await expect(table(page)).toBeVisible();
+  });
+
+  test('以前「リスト」表示を選んでいた人も、表で表示される', async ({ page }) => {
+    await page.evaluate(() => {
+      localStorage.setItem(
+        'kinari:display',
+        JSON.stringify({ state: { layout: 'list' }, version: 1 }),
+      );
+    });
+    await page.reload();
+    await addTask(page, '前の設定');
+    await expect(table(page)).toBeVisible();
   });
 });
 
@@ -142,7 +162,6 @@ test.describe('画面の幅に収まる', () => {
 
   test('既定の列では、テーブルが横にスクロールしない', async ({ page }) => {
     await page.goto('./');
-    await page.getByRole('button', { name: 'テーブル', exact: true }).click();
     await page.getByRole('heading', { level: 1 }).click();
     await page.keyboard.press('q');
     await page.keyboard.type('とても長いタイトルのタスク'.repeat(6));
@@ -156,7 +175,7 @@ test.describe('画面の幅に収まる', () => {
 test.describe('スマホ', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 
-  test('スマホでは最初からリストで表示される', async ({ page }) => {
+  test('スマホでは表が収まらないので、「リスト」を 1 行ずつの形で表示する', async ({ page }) => {
     await page.goto('./');
     await page.getByRole('button', { name: '新しいタスク' }).first().click();
     await page.keyboard.type('スマホのタスク');

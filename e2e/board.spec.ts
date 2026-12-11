@@ -97,13 +97,17 @@ test('マウスで同じ列の中の順番を入れ替えられる', async ({ pa
   );
   await expect(todo.getByRole('listitem')).toContainText(['カードC', 'カードA', 'カードB']);
 
-  // 保存されたデータで確かめる（リスト表示は保存済みの内容を表示する）
+  // 保存されたデータで確かめる（リストは保存済みの順に表示する）
   await page.getByRole('button', { name: 'リスト', exact: true }).click();
-  const list = page.getByRole('list', { name: 'すべてのタスク' }).getByRole('listitem');
-  await expect(list).toContainText(['カードC', 'カードA', 'カードB']);
+  const titles = () =>
+    page
+      .getByRole('table', { name: 'すべてのタスク' })
+      .getByRole('textbox', { name: /のタイトル$/ })
+      .evaluateAll((inputs) => inputs.map((input) => (input as HTMLInputElement).value));
+  await expect.poll(titles).toEqual(['カードC', 'カードA', 'カードB']);
 
   await page.reload();
-  await expect(list).toContainText(['カードC', 'カードA', 'カードB']);
+  await expect.poll(titles).toEqual(['カードC', 'カードA', 'カードB']);
 });
 
 test('キーボードでも別の列へ動かせる', async ({ page }) => {

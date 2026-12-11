@@ -36,7 +36,6 @@ async function addTask(page: Page, title: string) {
 async function seed(page: Page) {
   await page.goto('./');
   await expect(page.getByText('タスクはまだありません')).toBeVisible();
-  await page.getByRole('button', { name: 'テーブル', exact: true }).click();
   await addTask(page, '資料を作る');
   await addTask(page, '請求書を送る');
   await addTask(page, '古いタスク');
@@ -56,9 +55,9 @@ async function seed(page: Page) {
 test.describe('PC', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test('すべてのタスク（テーブル・ボード・リスト・グループ）', async ({ page }) => {
+  test('すべてのタスク（リスト・ボード・グループ）', async ({ page }) => {
     await seed(page);
-    await expectAccessible(page, 'テーブル');
+    await expectAccessible(page, 'リスト');
 
     await page.getByRole('button', { name: 'ボード', exact: true }).click();
     await expect(page.getByRole('region', { name: 'すべてのタスク' })).toBeVisible();
@@ -66,7 +65,7 @@ test.describe('PC', () => {
 
     await page.getByRole('button', { name: 'リスト', exact: true }).click();
     await page.getByLabel('グループ').selectOption({ label: 'ステータス' });
-    await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible();
+    await expect(page.locator('th[scope="rowgroup"]').first()).toBeVisible();
     await expectAccessible(page, 'グループ化したリスト');
   });
 
@@ -94,17 +93,8 @@ test.describe('PC', () => {
     await expectAccessible(page, 'タスク詳細パネル');
   });
 
-  test('設定とビュー', async ({ page }) => {
+  test('設定', async ({ page }) => {
     await seed(page);
-    await page.getByRole('button', { name: 'ビューとして保存' }).click();
-    await expectAccessible(page, 'ビュー名の入力');
-    await page.getByRole('textbox', { name: 'ビューの名前', exact: true }).fill('仕事のタスク');
-    await page.getByRole('button', { name: '保存する' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: '仕事のタスク' })).toBeVisible();
-    await page.getByRole('button', { name: 'リスト', exact: true }).click();
-    await expect(page.getByText('未保存の変更があります')).toBeVisible();
-    await expectAccessible(page, '保存したビュー');
-
     await page.getByRole('link', { name: '設定' }).click();
     await expect(page.getByRole('list', { name: 'ゴミ箱' })).toBeVisible();
     await expectAccessible(page, '設定');

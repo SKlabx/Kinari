@@ -100,7 +100,7 @@ test('優先度で並び替えられる（未設定は最後）', async ({ page 
   await expect.poll(() => titleValues(page)).toEqual(['低いもの', '高いもの', '未設定のもの']);
 });
 
-test('グループ化すると見出しごとにまとまる（リストでも）', async ({ page }) => {
+test('グループ化すると見出しごとにまとまる', async ({ page }) => {
   await addTask(page, '急ぐ');
   await addTask(page, 'ふつう');
   await setPriority(page, '急ぐ', '高');
@@ -108,75 +108,9 @@ test('グループ化すると見出しごとにまとまる（リストでも�
   await page.getByLabel('グループ').selectOption({ label: '優先度' });
   await expect(page.getByRole('table').getByText('優先度：高', { exact: true })).toBeVisible();
   await expect(page.getByRole('table').getByText('優先度なし', { exact: true })).toBeVisible();
-
-  await page.getByRole('button', { name: 'リスト', exact: true }).click();
-  await expect(page.getByRole('list', { name: '優先度：高' })).toContainText('急ぐ');
-  await expect(page.getByRole('list', { name: '優先度なし' })).toContainText('ふつう');
 });
 
-test('ビューとして保存すると、サイドバーから開け、変更を保存・取り消しできる', async ({ page }) => {
-  await addTask(page, '進めている作業');
-  await addTask(page, 'まだの作業');
-  await setStatus(page, '進めている作業', '進行中');
-  await filterByStatus(page, '進行中');
-
-  await page.getByRole('button', { name: 'ビューとして保存' }).click();
-  await page.getByRole('textbox', { name: 'ビューの名前', exact: true }).fill('進行中だけ');
-  await page.getByRole('button', { name: '保存する' }).click();
-
-  await expect(page.getByRole('heading', { level: 1, name: '進行中だけ' })).toBeVisible();
-  await expect(page).toHaveURL(/#\/views\//);
-  await expect(titleInputs(page)).toHaveValue('進めている作業');
-  const navLink = page
-    .getByRole('navigation', { name: 'メインメニュー' })
-    .getByRole('link', { name: '進行中だけ' });
-  await expect(navLink).toBeVisible();
-
-  // 表示形式を変えると「未保存の変更」になり、元に戻せる
-  await page.getByRole('button', { name: 'リスト', exact: true }).click();
-  await expect(page.getByText('未保存の変更があります')).toBeVisible();
-  await page.getByRole('button', { name: '元に戻す' }).click();
-  await expect(page.getByText('未保存の変更があります')).toBeHidden();
-  await expect(page.getByRole('table')).toBeVisible();
-
-  // 保存すると、リロードしても残る
-  await page.getByRole('button', { name: 'リスト', exact: true }).click();
-  await page.getByRole('button', { name: 'ビューを保存' }).click();
-  await expect(page.getByText('未保存の変更があります')).toBeHidden();
-  await page.reload();
-  await expect(page.getByRole('list', { name: '進行中だけ' })).toContainText('進めている作業');
-
-  // 「すべてのタスク」は、ビューの影響を受けない
-  await page
-    .getByRole('navigation', { name: 'メインメニュー' })
-    .getByRole('link', { name: 'すべてのタスク' })
-    .click();
-  await page.getByRole('button', { name: /^フィルター/ }).click();
-  await page.getByRole('button', { name: 'すべて削除' }).click();
-  await page.keyboard.press('Escape');
-  await expect(titleInputs(page)).toHaveCount(2);
-  await navLink.click();
-  await expect(page.getByRole('list', { name: '進行中だけ' }).getByRole('listitem')).toHaveCount(1);
-});
-
-test('ビューの名前を変更でき、削除しても元に戻せる', async ({ page }) => {
-  await addTask(page, 'タスク');
-  await page.getByRole('button', { name: 'ビューとして保存' }).click();
-  await page.getByRole('textbox', { name: 'ビューの名前', exact: true }).fill('最初の名前');
-  await page.getByRole('button', { name: '保存する' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: '最初の名前' })).toBeVisible();
-
-  await page.getByRole('button', { name: '名前を変更' }).click();
-  await page.getByRole('textbox', { name: 'ビューの名前', exact: true }).fill('新しい名前');
-  await page.getByRole('button', { name: '変更する' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: '新しい名前' })).toBeVisible();
-
-  const nav = page.getByRole('navigation', { name: 'メインメニュー' });
-  await page.getByRole('button', { name: 'ビューを削除' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'すべてのタスク' })).toBeVisible();
-  await expect(nav.getByRole('link', { name: '新しい名前' })).toBeHidden();
-
-  await page.getByRole('button', { name: '元に戻す' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: '新しい名前' })).toBeVisible();
-  await expect(nav.getByRole('link', { name: '新しい名前' })).toBeVisible();
+test('ビューを保存する機能はない', async ({ page }) => {
+  await expect(page.getByRole('button', { name: 'ビューとして保存' })).toHaveCount(0);
+  await expect(page.getByRole('complementary').getByText('ビュー', { exact: true })).toHaveCount(0);
 });

@@ -28,7 +28,6 @@ function nav(page: Page) {
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
-  await page.getByRole('button', { name: 'テーブル', exact: true }).click();
   await addTask(page, '去年の宿題', dateFromToday(-400));
   await addTask(page, '今日の買い物', dateFromToday(0));
   await addTask(page, 'いつかやる', null);

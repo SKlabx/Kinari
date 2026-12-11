@@ -1,12 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { titleField } from './taskTable';
 
 /** マウスを使わずに、キーボードだけで主な操作ができるかを確かめる */
 
 test.use({ viewport: { width: 1280, height: 800 } });
-
-function taskList(page: Page) {
-  return page.getByRole('list', { name: 'すべてのタスク' });
-}
 
 /** Tab を押し続けて、目的の要素にフォーカスが来るまで進める */
 async function tabTo(page: Page, name: string, maxTabs = 40) {
@@ -25,7 +22,6 @@ async function tabTo(page: Page, name: string, maxTabs = 40) {
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
   await expect(page.getByText('タスクはまだありません')).toBeVisible();
-  await page.getByRole('button', { name: 'リスト', exact: true }).click();
 });
 
 test('キーボードだけで追加・詳細の編集・完了ができる', async ({ page }) => {
@@ -34,10 +30,10 @@ test('キーボードだけで追加・詳細の編集・完了ができる', as
   await page.keyboard.press('q');
   await page.keyboard.type('キーボードのタスク');
   await page.keyboard.press('Enter');
-  await expect(taskList(page)).toContainText('キーボードのタスク');
+  await expect(titleField(page, 'キーボードのタスク')).toBeVisible();
 
-  // 詳細パネル：Tab でタスク名へ進み Enter で開く。Esc で閉じるとフォーカスが元に戻る
-  await tabTo(page, 'キーボードのタスク');
+  // 詳細パネル：Tab で「開く」ボタンへ進み Enter で開く。Esc で閉じるとフォーカスが元に戻る
+  await tabTo(page, '「キーボードのタスク」を開く');
   await page.keyboard.press('Enter');
   const panel = page.getByRole('dialog');
   const title = panel.getByRole('textbox', { name: 'タイトル' });
@@ -47,11 +43,11 @@ test('キーボードだけで追加・詳細の編集・完了ができる', as
   await expect(panel.getByLabel('優先度').locator('option:checked')).not.toHaveText('—');
   await page.keyboard.press('Escape');
   await expect(panel).toBeHidden();
-  await expect(
-    taskList(page).getByRole('button', { name: 'キーボードのタスク', exact: true }),
-  ).toBeFocused();
+  await expect(page.getByRole('button', { name: '「キーボードのタスク」を開く' })).toBeFocused();
 
-  // 完了：Shift+Tab でチェックボックスへ戻り、Space で切り替える
+  // 完了：Shift+Tab でタイトル欄を越えてチェックボックスへ戻り、Space で切り替える
+  await page.keyboard.press('Shift+Tab');
+  await expect(titleField(page, 'キーボードのタスク')).toBeFocused();
   await page.keyboard.press('Shift+Tab');
   await expect(
     page.getByRole('checkbox', { name: '「キーボードのタスク」を完了にする' }),

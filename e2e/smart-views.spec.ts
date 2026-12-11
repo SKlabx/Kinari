@@ -33,21 +33,18 @@ test.beforeEach(async ({ page }) => {
   await addTask(page, 'いつかやる', null);
 });
 
-test('「今日」には期限切れと今日のタスクが見出し付きで並び、サイドバーに件数が出る', async ({
+test('サイドバーには「期限切れ」だけが件数付きで出て、「今日」「今週」はない', async ({
   page,
 }) => {
-  await expect(nav(page).getByRole('link', { name: /^今日\s*（未完了\s*2\s*件）$/ })).toBeVisible();
   await expect(
     nav(page).getByRole('link', { name: /^期限切れ\s*（未完了\s*1\s*件）$/ }),
   ).toBeVisible();
+  await expect(nav(page).getByRole('link', { name: /^今日/ })).toHaveCount(0);
+  await expect(nav(page).getByRole('link', { name: /^今週/ })).toHaveCount(0);
 
-  await nav(page).getByRole('link', { name: /^今日/ }).click();
-  await expect(page.getByRole('heading', { level: 1, name: '今日' })).toBeVisible();
-  const main = page.getByRole('main');
-  await expect(main.getByText('期限切れ', { exact: true }).first()).toBeVisible();
-  await expect(main.getByRole('textbox', { name: '「去年の宿題」のタイトル' })).toBeVisible();
-  await expect(main.getByRole('textbox', { name: '「今日の買い物」のタイトル' })).toBeVisible();
-  await expect(main.getByRole('textbox', { name: '「いつかやる」のタイトル' })).toHaveCount(0);
+  // 前のアドレスは「すべてのタスク」へ移る
+  await page.goto('./#/today');
+  await expect(page.getByRole('heading', { level: 1, name: 'すべてのタスク' })).toBeVisible();
 });
 
 test('「期限切れ」で完了にすると一覧と件数から消える', async ({ page }) => {
@@ -59,12 +56,4 @@ test('「期限切れ」で完了にすると一覧と件数から消える', as
   await page.getByRole('checkbox', { name: '「去年の宿題」を完了にする' }).click();
   await expect(page.getByText('期限切れのタスクはありません')).toBeVisible();
   await expect(nav(page).getByRole('link', { name: '期限切れ', exact: true })).toBeVisible();
-});
-
-test('「今週」は今日のタスクを含み、期日のないタスクは出さない', async ({ page }) => {
-  await nav(page).getByRole('link', { name: /^今週/ }).click();
-  const main = page.getByRole('main');
-  await expect(main.getByRole('textbox', { name: '「今日の買い物」のタイトル' })).toBeVisible();
-  await expect(main.getByRole('textbox', { name: '「いつかやる」のタイトル' })).toHaveCount(0);
-  await expect(main.getByRole('textbox', { name: '「去年の宿題」のタイトル' })).toHaveCount(0);
 });

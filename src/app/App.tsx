@@ -1,5 +1,5 @@
 import { Suspense, use, type ReactNode } from 'react';
-import { HashRouter, Route, Routes } from 'react-router';
+import { HashRouter, Navigate, Route, Routes } from 'react-router';
 import { Button } from '../components/ui/Button';
 import { ErrorState, LoadingState } from '../components/ui/States';
 import { AppErrorBoundary } from './AppErrorBoundary';
@@ -26,8 +26,9 @@ function AppRoutes() {
           <Route element={<AppLayout />}>
             <Route index element={<AllTasksPage />} />
             <Route path="inbox" element={<InboxPage />} />
-            <Route path="today" element={<SmartViewPage key="today" view="today" />} />
-            <Route path="week" element={<SmartViewPage key="week" view="week" />} />
+            {/* 「今日」「今週」はカレンダーの 1 日・週に移したので、前のアドレスは「すべてのタスク」へ */}
+            <Route path="today" element={<Navigate to="/" replace />} />
+            <Route path="week" element={<Navigate to="/" replace />} />
             <Route path="overdue" element={<SmartViewPage key="overdue" view="overdue" />} />
             <Route path="projects/:projectId" element={<ProjectPage />} />
             <Route path="settings" element={<SettingsPage />} />

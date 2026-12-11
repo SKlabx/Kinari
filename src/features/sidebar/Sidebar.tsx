@@ -1,12 +1,10 @@
 import {
   AlertCircle,
-  CalendarRange,
   Inbox,
   Keyboard,
   ListTodo,
   Plus,
   Settings,
-  Sun,
 } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router';
@@ -16,7 +14,6 @@ import type { Project } from '../../domain/types';
 import { COLOR_STYLES } from '../../lib/colors';
 import { cx } from '../../lib/cx';
 import {
-  SMART_VIEW_IDS,
   SMART_VIEW_LABELS,
   countSmartView,
   type SmartViewId,
@@ -88,9 +85,10 @@ function SidebarLink({
   );
 }
 
-const SMART_VIEW_ICONS: Record<SmartViewId, ReactNode> = {
-  today: <Sun />,
-  week: <CalendarRange />,
+/** サイドバーに出すスマートビュー（「今日」「今週」はカレンダーの 1 日・週で見る） */
+const SIDEBAR_SMART_VIEWS: readonly SmartViewId[] = ['overdue'];
+
+const SMART_VIEW_ICONS: Partial<Record<SmartViewId, ReactNode>> = {
   overdue: <AlertCircle />,
 };
 
@@ -117,7 +115,7 @@ function InboxLink({ onNavigate }: SidebarProps) {
   );
 }
 
-/** 「今日」「今週」「期限切れ」。未完了の件数を添える */
+/** 「期限切れ」。未完了の件数を添える */
 function SmartViewLinks({ onNavigate }: SidebarProps) {
   const tasks = useTasks();
   const statuses = useStatuses();
@@ -125,20 +123,18 @@ function SmartViewLinks({ onNavigate }: SidebarProps) {
   const counts = useMemo(() => {
     if (tasks.status !== 'ready' || statuses.status !== 'ready') return null;
     const ctx = { statuses: statuses.data, tags: [], projects: [], now };
-    return Object.fromEntries(
-      SMART_VIEW_IDS.map((id) => [id, countSmartView(id, tasks.data, ctx)]),
-    ) as Record<SmartViewId, number>;
+    return new Map(SIDEBAR_SMART_VIEWS.map((id) => [id, countSmartView(id, tasks.data, ctx)]));
   }, [tasks, statuses, now]);
 
   return (
     <>
-      {SMART_VIEW_IDS.map((id) => (
+      {SIDEBAR_SMART_VIEWS.map((id) => (
         <li key={id}>
           <SidebarLink
             to={`/${id}`}
             icon={SMART_VIEW_ICONS[id]}
             onNavigate={onNavigate}
-            count={counts?.[id]}
+            count={counts?.get(id)}
             alert={id === 'overdue'}
           >
             {SMART_VIEW_LABELS[id]}

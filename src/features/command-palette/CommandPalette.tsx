@@ -2,7 +2,6 @@ import * as Dialog from '@radix-ui/react-dialog';
 import {
   AlertCircle,
   CalendarPlus,
-  CalendarRange,
   FileText,
   FolderOpen,
   Inbox,
@@ -11,7 +10,6 @@ import {
   Plus,
   Search,
   Settings,
-  Sun,
 } from 'lucide-react';
 import {
   useEffect,
@@ -120,22 +118,6 @@ function PaletteBody({ onRun }: { onRun: (run: () => void) => void }) {
         keywords: 'all',
         icon: <ListTodo />,
         run: go('/'),
-      },
-      {
-        id: 'go-today',
-        section: '移動',
-        label: '今日',
-        keywords: 'today きょう',
-        icon: <Sun />,
-        run: go('/today'),
-      },
-      {
-        id: 'go-week',
-        section: '移動',
-        label: '今週',
-        keywords: 'week こんしゅう',
-        icon: <CalendarRange />,
-        run: go('/week'),
       },
       {
         id: 'go-overdue',

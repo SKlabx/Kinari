@@ -28,7 +28,7 @@ interface TaskCollectionProps {
   emptyState?: ReactNode;
   /** このプロジェクトのタスクだけを表示する（null・省略ならすべて） */
   projectId?: string | null;
-  /** カレンダーで切り替えられる範囲（省略すると月・週） */
+  /** カレンダーで切り替えられる範囲（省略すると月・週・1日） */
   calendarModes?: readonly CalendarMode[];
 }
 

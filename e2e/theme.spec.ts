@@ -3,9 +3,6 @@ import { expect, test, type Page } from '@playwright/test';
 
 test.use({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });
 
-// axe の点検は重く、CI のマシンが遅いと 30 秒を超えることがあるので、時間に余裕を持たせる
-test.describe.configure({ timeout: 90_000 });
-
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 async function expectAccessible(page: Page, screen: string) {

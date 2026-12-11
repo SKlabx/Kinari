@@ -30,7 +30,7 @@ import { toDateOnly } from '../../lib/date';
 import { useNow } from '../../state/clock';
 import { useProjects, useStatuses, useTasks } from '../../state/liveData';
 import { initialPaletteQuery, setPaletteOpen, usePaletteOpen } from '../../state/paletteStore';
-import { setShortcutsOpen } from '../../state/shortcutsStore';
+import { openShortcuts } from '../shortcuts/openShortcuts';
 import { openQuickAdd } from '../../state/quickAddStore';
 import { useTaskPanel } from '../../state/taskPanel';
 
@@ -101,7 +101,7 @@ function PaletteBody({ onRun }: { onRun: (run: () => void) => void }) {
         keywords: 'keyboard shortcuts help きー しょーとかっと ヘルプ',
         icon: <Keyboard />,
         run: () => {
-          setShortcutsOpen(true);
+          openShortcuts(navigate);
         },
       },
       {

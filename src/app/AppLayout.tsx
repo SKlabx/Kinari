@@ -8,7 +8,6 @@ import { Toaster } from '../components/ui/Toaster';
 import { CommandPalette } from '../features/command-palette/CommandPalette';
 import { SearchField } from '../features/command-palette/SearchField';
 import { usePaletteShortcut } from '../features/command-palette/usePaletteShortcut';
-import { ShortcutsDialog } from '../features/shortcuts/ShortcutsDialog';
 import { useShortcutsShortcut } from '../features/shortcuts/useShortcutsShortcut';
 import { LogoMark, Sidebar } from '../features/sidebar/Sidebar';
 import { QuickCalendar } from '../features/quick-calendar/QuickCalendar';
@@ -161,7 +160,6 @@ export function AppLayout() {
       <TaskDetailPanel />
       <QuickAddDialog />
       <CommandPalette />
-      <ShortcutsDialog />
       <Toaster />
     </div>
   );

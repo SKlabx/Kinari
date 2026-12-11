@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
+import { useNavigate } from 'react-router';
 import { isPlainShortcut } from '../../lib/keyboard';
-import { setShortcutsOpen } from '../../state/shortcutsStore';
+import { openShortcuts } from './openShortcuts';
 
-/** 入力欄の外で ? キーを押すと、ショートカット一覧を開く（ほかのダイアログが開いているときは除く） */
+/** 入力欄の外で ? キーを押すと、設定画面のショートカット一覧へ移る（ほかのダイアログが開いているときは除く） */
 export function useShortcutsShortcut(): void {
+  const navigate = useNavigate();
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
       const target = event.target instanceof HTMLElement ? event.target : null;
@@ -16,11 +18,11 @@ export function useShortcutsShortcut(): void {
       if (!isPlainShortcut(event, '?', keyTarget)) return;
       if (document.querySelector('[role="dialog"]')) return;
       event.preventDefault();
-      setShortcutsOpen(true);
+      openShortcuts(navigate);
     }
     window.addEventListener('keydown', handleKeyDown);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [navigate]);
 }

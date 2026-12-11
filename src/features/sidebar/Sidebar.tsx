@@ -2,7 +2,6 @@ import * as ContextMenu from '@radix-ui/react-context-menu';
 import {
   WarningCircleIcon as AlertCircle,
   TrayIcon as Inbox,
-  KeyboardIcon as Keyboard,
   ListChecksIcon as ListTodo,
   PlusIcon as Plus,
   GearSixIcon as Settings,
@@ -22,7 +21,6 @@ import { useProjects, useStatuses, useTasks } from '../../state/liveData';
 import { useRepositories } from '../../state/repositoriesContext';
 import { showToast } from '../../state/toastStore';
 import { ProjectDialog } from '../projects/ProjectDialog';
-import { setShortcutsOpen } from '../../state/shortcutsStore';
 import { openQuickAdd } from '../../state/quickAddStore';
 
 interface SidebarProps {
@@ -341,19 +339,6 @@ export function Sidebar({ onNavigate }: SidebarProps) {
           <SidebarLink to="/settings" icon={<Settings />} onNavigate={onNavigate}>
             設定
           </SidebarLink>
-        </li>
-        <li>
-          <button
-            type="button"
-            onClick={() => {
-              onNavigate?.();
-              setShortcutsOpen(true);
-            }}
-            className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-sm text-ink-muted transition-colors hover:bg-paper hover:text-ink"
-          >
-            <Keyboard aria-hidden="true" className="size-4 shrink-0" />
-            <span>ショートカット一覧</span>
-          </button>
         </li>
       </ul>
     </div>

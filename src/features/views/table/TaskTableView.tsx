@@ -10,7 +10,6 @@ import { GroupHeading } from '../GroupHeading';
 import { RecurrenceBadge } from '../../tasks/RecurrenceBadge';
 import { ProgressBadge, TreeToggle } from '../tree/TreeControls';
 import { indentStyle, useTaskTree } from '../tree/useTaskTree';
-import { cx } from '../../../lib/cx';
 import { useNow } from '../../../state/clock';
 import { useRepositories } from '../../../state/repositoriesContext';
 import { useTaskPanel } from '../../../state/taskPanel';
@@ -37,19 +36,44 @@ interface TaskTableViewProps {
   groups?: readonly TaskGroup[] | null;
 }
 
-/** 列ごとの幅の目安（表が横に長くなりすぎないように） */
-const COLUMN_WIDTHS: Record<TableColumn, string> = {
-  title: 'min-w-64',
-  status: 'min-w-36',
-  priority: 'min-w-24',
-  dueDate: 'min-w-44',
-  startDate: 'min-w-44',
-  tags: 'min-w-40',
-  project: 'min-w-40',
-  createdAt: 'min-w-36',
-  updatedAt: 'min-w-36',
-  completedAt: 'min-w-36',
+/**
+ * 列の幅（rem）。表は画面の横幅に収め、タイトルの列が残りの幅を使う。
+ * 日付の列は狭い画面では時刻を隠して細くする（--date-w）。null はタイトル（残り全部）
+ */
+const COLUMN_REM: Record<TableColumn, number | 'date' | null> = {
+  title: null,
+  status: 8,
+  priority: 5,
+  dueDate: 'date',
+  startDate: 'date',
+  tags: 9,
+  project: 9,
+  createdAt: 9,
+  updatedAt: 9,
+  completedAt: 9,
 };
+
+/** タイトル列に最低限残す幅と、チェックボックス・削除ボタンの列の幅（rem） */
+const TITLE_MIN_REM = 14;
+const EDGE_COLUMNS_REM = 5;
+
+function columnWidth(column: TableColumn): string | undefined {
+  const width = COLUMN_REM[column];
+  if (width === null) return undefined;
+  return width === 'date' ? 'var(--date-w)' : `${String(width)}rem`;
+}
+
+/** 表全体の最小の幅。これより狭いときだけ横にスクロールする */
+function tableMinWidth(columns: readonly TableColumn[]): string {
+  let rem = TITLE_MIN_REM + EDGE_COLUMNS_REM;
+  let dates = 0;
+  for (const column of columns) {
+    const width = COLUMN_REM[column];
+    if (width === 'date') dates += 1;
+    else if (width !== null) rem += width;
+  }
+  return `calc(${String(rem)}rem + ${String(dates)} * var(--date-w))`;
+}
 
 interface RowProps {
   row: TaskTreeRow;
@@ -109,7 +133,7 @@ function TaskTableRow({ row, statuses, tags, columns, now, onOpen }: RowProps) {
   }
 
   return (
-    <tr className="group border-b border-line/70 hover:bg-paper-raised/60">
+    <tr className="group border-b border-line/70 hover:bg-paper-sunken/60">
       <td className="w-10 py-1 pl-2">
         <input
           type="checkbox"
@@ -120,7 +144,7 @@ function TaskTableRow({ row, statuses, tags, columns, now, onOpen }: RowProps) {
         />
       </td>
       {columns.map((column) => (
-        <td key={column} className="px-1 py-1 align-middle">
+        <td key={column} className="min-w-0 px-1 py-1 align-middle">
           {renderCell(column)}
         </td>
       ))}
@@ -166,8 +190,14 @@ export function TaskTableView({
       />
     ));
   return (
-    <div className="relative -mx-5 overflow-x-auto sm:-mx-8">
-      <table aria-label={label} className="w-full min-w-[40rem] border-collapse text-sm">
+    // 外側の枠の幅（コンテナクエリ）で、日付の列の幅と時刻の表示を切り替える
+    <div className="@container -mx-5 sm:-mx-8">
+      <div className="relative overflow-x-auto [--date-w:9.5rem] @4xl:[--date-w:13.5rem]">
+      <table
+        aria-label={label}
+        style={{ minWidth: tableMinWidth(visibleColumns) }}
+        className="w-full table-fixed border-collapse text-sm"
+      >
         <thead>
           <tr className="border-y border-line text-left text-xs text-ink-muted">
             <th scope="col" className="w-10 py-2 pl-2 font-normal">
@@ -177,7 +207,8 @@ export function TaskTableView({
               <th
                 key={column}
                 scope="col"
-                className={cx('px-2.5 py-2 font-normal whitespace-nowrap', COLUMN_WIDTHS[column])}
+                style={{ width: columnWidth(column) }}
+                className="truncate px-2.5 py-2 font-normal whitespace-nowrap"
               >
                 {COLUMN_LABELS[column]}
               </th>
@@ -206,6 +237,7 @@ export function TaskTableView({
           ))
         )}
       </table>
+      </div>
     </div>
   );
 }

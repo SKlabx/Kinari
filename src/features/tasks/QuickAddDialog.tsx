@@ -5,7 +5,12 @@ import { Button } from '../../components/ui/Button';
 import { isDomainError } from '../../domain/errors';
 import { PRIORITIES, type Priority } from '../../domain/types';
 import { useRepositories } from '../../state/repositoriesContext';
-import { setQuickAddOpen, useQuickAddOpen, useQuickAddProjectId } from '../../state/quickAddStore';
+import {
+  setQuickAddOpen,
+  useQuickAddDueDate,
+  useQuickAddOpen,
+  useQuickAddProjectId,
+} from '../../state/quickAddStore';
 import { ProjectSelect } from '../projects/ProjectSelect';
 import { showToast } from '../../state/toastStore';
 import { PRIORITY_LABELS } from './labels';
@@ -18,7 +23,7 @@ function QuickAddForm() {
   const titleId = useId();
   const errorId = useId();
   const [title, setTitle] = useState('');
-  const [dueDate, setDueDate] = useState('');
+  const [dueDate, setDueDate] = useState(useQuickAddDueDate() ?? '');
   const [dueTime, setDueTime] = useState('');
   const [priority, setPriority] = useState<Priority | ''>('');
   const [projectId, setProjectId] = useState(useQuickAddProjectId());

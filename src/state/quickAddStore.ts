@@ -6,6 +6,8 @@ interface QuickAddState {
   open: boolean;
   /** 開いているプロジェクトのページ（そこで追加したタスクはこのプロジェクトに入る） */
   projectId: string | null;
+  /** カレンダーの日付から開いたときの期日 */
+  dueDate: string | null;
   setOpen: (open: boolean) => void;
 }
 
@@ -13,8 +15,9 @@ interface QuickAddState {
 export const quickAddStore = createStore<QuickAddState>()((set) => ({
   open: false,
   projectId: null,
+  dueDate: null,
   setOpen: (open) => {
-    set({ open });
+    set(open ? { open } : { open, dueDate: null });
   },
 }));
 
@@ -41,7 +44,13 @@ export function useQuickAddProject(projectId: string | null): void {
   }, [projectId]);
 }
 
-export function openQuickAdd(): void {
+export function useQuickAddDueDate(): string | null {
+  return useStore(quickAddStore, (state) => state.dueDate);
+}
+
+/** 追加ダイアログを開く。dueDate を渡すと、その日を期日にした状態で開く */
+export function openQuickAdd(options: { dueDate?: string } = {}): void {
+  quickAddStore.setState({ dueDate: options.dueDate ?? null });
   quickAddStore.getState().setOpen(true);
 }
 

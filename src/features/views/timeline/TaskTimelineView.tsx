@@ -153,7 +153,7 @@ function DayCell({
         <span
           aria-hidden="true"
           style={{ left: `${String(nowRatio * 100)}%` }}
-          className="pointer-events-none absolute inset-y-0 z-[15] w-0.5 -translate-x-1/2 bg-red-600"
+          className="pointer-events-none absolute inset-y-0 z-[5] w-0.5 -translate-x-1/2 bg-red-600"
         />
       )}
     </div>

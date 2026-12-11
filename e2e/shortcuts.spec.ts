@@ -2,8 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 test.use({ viewport: { width: 1280, height: 800 } });
 
-const dialog = (page: Page) =>
-  page.getByRole('dialog', { name: 'キーボードショートカット' });
+const dialog = (page: Page) => page.getByRole('dialog', { name: 'キーボードショートカット' });
 
 test.beforeEach(async ({ page }) => {
   await page.goto('./');
@@ -23,7 +22,9 @@ test('入力欄の中で ? を打っても開かない', async ({ page }) => {
   await page.getByRole('heading', { level: 1 }).click();
   await page.keyboard.press('q');
   await page.keyboard.type('なぜ?');
-  await expect(page.getByRole('dialog', { name: 'タスクを追加' }).getByRole('textbox').first()).toHaveValue('なぜ?');
+  await expect(
+    page.getByRole('dialog', { name: 'タスクを追加' }).getByRole('textbox').first(),
+  ).toHaveValue('なぜ?');
   await expect(dialog(page)).toHaveCount(0);
 });
 

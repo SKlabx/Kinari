@@ -1,7 +1,6 @@
 import {
   DndContext,
   DragOverlay,
-  KeyboardSensor,
   MouseSensor,
   TouchSensor,
   closestCenter,
@@ -15,14 +14,13 @@ import {
   type DragEndEvent,
   type DragOverEvent,
   type DragStartEvent,
-  type KeyboardCoordinateGetter,
   type UniqueIdentifier,
 } from '@dnd-kit/core';
 import * as Popover from '@radix-ui/react-popover';
-import { format } from 'date-fns';
+import { addDays, format } from 'date-fns';
 import { ja } from 'date-fns/locale/ja';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { layoutWeek, moveTaskDates, taskSpan, type WeekSegment } from '../../../domain/calendar';
 import { activeProjects } from '../../../domain/projects';
@@ -57,6 +55,12 @@ const DAY_MIN_WIDTH: Record<TimelineRange, number> = { twoWeeks: 2, month: 1, qu
 const LABEL_WIDTH = 10;
 
 type DragKind = 'move' | 'start' | 'end';
+
+/** Alt＋矢印キーで動かす向き */
+const KEY_STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -1, ArrowDown: 1 };
+
+const HINT =
+  'Enter キーで詳細を開きます。Alt キーを押しながら、左右の矢印キーで日付を、上下の矢印キーでプロジェクトを動かします。帯の端のつまみは、左右の矢印キーで開始日・期日を 1 日ずつ動かします。';
 
 interface Row {
   key: string;
@@ -102,25 +106,6 @@ const collisionDetection: CollisionDetection = (args) => {
   return hits.length > 0 ? hits : closestCenter(args);
 };
 
-/** 矢印キー：左右で 1 日、上下で隣の行（プロジェクト） */
-const coordinateGetter: KeyboardCoordinateGetter = (event, { currentCoordinates, context }) => {
-  const rect = context.over ? context.droppableRects.get(context.over.id) : undefined;
-  const dx = rect?.width ?? 32;
-  const dy = rect?.height ?? 48;
-  switch (event.code) {
-    case 'ArrowRight':
-      return { ...currentCoordinates, x: currentCoordinates.x + dx };
-    case 'ArrowLeft':
-      return { ...currentCoordinates, x: currentCoordinates.x - dx };
-    case 'ArrowDown':
-      return { ...currentCoordinates, y: currentCoordinates.y + dy };
-    case 'ArrowUp':
-      return { ...currentCoordinates, y: currentCoordinates.y - dy };
-    default:
-      return undefined;
-  }
-};
-
 function barClass(task: Task, statuses: readonly StatusDef[]) {
   const status = statuses.find((s) => s.id === task.statusId);
   return cx(
@@ -158,7 +143,15 @@ function DayCell({
 }
 
 /** 帯の端（開始日・期日）を動かすつまみ */
-function ResizeHandle({ task, edge }: { task: Task; edge: 'start' | 'end' }) {
+function ResizeHandle({
+  task,
+  edge,
+  onNudge,
+}: {
+  task: Task;
+  edge: 'start' | 'end';
+  onNudge: (task: Task, kind: DragKind, days: number) => void;
+}) {
   const { setNodeRef, attributes, listeners } = useDraggable({
     id: `${edge}:${task.id}`,
     attributes: { roleDescription: edge === 'start' ? '開始日のつまみ' : '期日のつまみ' },
@@ -169,6 +162,14 @@ function ResizeHandle({ task, edge }: { task: Task; edge: 'start' | 'end' }) {
       {...attributes}
       {...listeners}
       aria-label={`「${displayTitle(task)}」の${edge === 'start' ? '開始日' : '期日'}を変える`}
+      aria-describedby={undefined}
+      title="ドラッグするか、左右の矢印キーで 1 日ずつ動かします"
+      onKeyDown={(event) => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        event.stopPropagation();
+        onNudge(task, edge, event.key === 'ArrowRight' ? 1 : -1);
+      }}
       className={cx(
         'absolute top-0 z-20 h-6 w-2 cursor-ew-resize rounded-sm hover:bg-ai/40 focus-visible:bg-ai/40',
         edge === 'start' ? 'left-0' : 'right-0',
@@ -180,11 +181,18 @@ function ResizeHandle({ task, edge }: { task: Task; edge: 'start' | 'end' }) {
 function TaskBar({
   segment,
   statuses,
+  hintId,
   onOpen,
+  onNudge,
+  onStepRow,
 }: {
   segment: WeekSegment;
   statuses: readonly StatusDef[];
+  /** 操作の説明の id */
+  hintId: string;
   onOpen: (id: string) => void;
+  onNudge: (task: Task, kind: DragKind, days: number) => void;
+  onStepRow: (task: Task, step: number) => void;
 }) {
   const { task } = segment;
   const { setNodeRef, attributes, listeners, isDragging } = useDraggable({
@@ -198,10 +206,18 @@ function TaskBar({
         gridRow: segment.lane + 1,
       }}
       onKeyDown={(event) => {
-        if (event.key === 'Enter' && !isDragging && !event.nativeEvent.isComposing) {
+        if (event.nativeEvent.isComposing || isDragging) return;
+        if (event.key === 'Enter') {
           event.preventDefault();
           onOpen(task.id);
+          return;
         }
+        if (!event.altKey) return;
+        const step = KEY_STEPS[event.key];
+        if (step === undefined) return;
+        event.preventDefault();
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') onNudge(task, 'move', step);
+        else onStepRow(task, step);
       }}
       className={cx(
         'relative z-10 mx-0.5 my-0.5 min-w-0',
@@ -214,6 +230,7 @@ function TaskBar({
         data-task-opener={task.id}
         {...attributes}
         {...listeners}
+        aria-describedby={hintId}
         onClick={() => {
           onOpen(task.id);
         }}
@@ -228,8 +245,8 @@ function TaskBar({
         <span className="truncate">{displayTitle(task)}</span>
         <span className="sr-only">（{spanLabel(task)}）</span>
       </div>
-      {!segment.continuesBefore && <ResizeHandle task={task} edge="start" />}
-      {!segment.continuesAfter && <ResizeHandle task={task} edge="end" />}
+      {!segment.continuesBefore && <ResizeHandle task={task} edge="start" onNudge={onNudge} />}
+      {!segment.continuesAfter && <ResizeHandle task={task} edge="end" onNudge={onNudge} />}
     </div>
   );
 }
@@ -303,6 +320,7 @@ export function TaskTimelineView({
   const { openTask } = useTaskPanel();
   const now = useNow();
   const today = toDateOnly(now);
+  const hintId = useId();
   const [range, setRange] = useState<TimelineRange>('month');
   const [anchor, setAnchor] = useState<DateOnly>(today);
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
@@ -359,10 +377,6 @@ export function TaskTimelineView({
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
-    useSensor(KeyboardSensor, {
-      coordinateGetter,
-      keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space'] },
-    }),
   );
 
   const taskOf = (id: UniqueIdentifier) => {
@@ -395,6 +409,57 @@ export function TaskTimelineView({
     onDragCancel: ({ active }) => `移動を取り消し、「${nameOf(active.id)}」を元に戻しました。`,
   };
 
+  // キーボードで動かしたときの読み上げと、行が変わったあとに戻すフォーカス
+  const [message, setMessage] = useState('');
+  const focusAfterRef = useRef<string | null>(null);
+  const regionRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const id = focusAfterRef.current;
+    if (id === null) return;
+    const bar = regionRef.current?.querySelector<HTMLElement>(`[data-task-opener="${id}"]`);
+    if (bar) {
+      focusAfterRef.current = null;
+      bar.focus();
+    }
+  }, [tasks]);
+
+  function rowKeyOf(task: Task): string {
+    if (projectId !== null) return projectId;
+    return task.projectId !== null && rows.some((row) => row.key === task.projectId)
+      ? task.projectId
+      : NO_PROJECT;
+  }
+
+  /** キーボード：帯（move）か端を days 日動かす */
+  function nudge(task: Task, kind: DragKind, days: number) {
+    const span = taskSpan(task);
+    if (span === null) return;
+    const shift = (date: DateOnly) => toDateOnly(addDays(parseDateOnly(date), days));
+    const patch =
+      kind === 'move'
+        ? moveTaskDates(task, span.start, shift(span.start))
+        : resizeTaskDates(task, kind, shift(kind === 'start' ? span.start : span.end));
+    if (patch === null) return;
+    saveTaskPatch(repositories, task.id, patch, '予定を変えられませんでした。もう一度お試しください');
+    setMessage(`「${displayTitle(task)}」を${spanLabel({ ...task, ...patch })}にしました。`);
+  }
+
+  /** キーボード：帯を上下の行（プロジェクト）へ動かす */
+  function stepRow(task: Task, step: number) {
+    if (projectId !== null) return;
+    const index = rows.findIndex((row) => row.key === rowKeyOf(task));
+    const next = rows[index + step];
+    if (index === -1 || next === undefined) return;
+    focusAfterRef.current = task.id;
+    saveTaskPatch(
+      repositories,
+      task.id,
+      { projectId: next.key === NO_PROJECT ? null : next.key },
+      '予定を変えられませんでした。もう一度お試しください',
+    );
+    setMessage(`「${displayTitle(task)}」を${next.name}へ動かしました。`);
+  }
+
   function handleDragStart({ active }: DragStartEvent) {
     fromRef.current = null;
     const { kind } = parseDragId(active.id);
@@ -418,10 +483,8 @@ export function TaskTimelineView({
       if (from !== null && to !== from) patch = moveTaskDates(task, from, to);
       if (projectId === null) {
         const nextProject = rowKey === NO_PROJECT ? null : rowKey;
-        const currentRow =
-          task.projectId !== null && rows.some((row) => row.key === task.projectId)
-            ? task.projectId
-            : null;
+        const currentKey = rowKeyOf(task);
+        const currentRow = currentKey === NO_PROJECT ? null : currentKey;
         if (nextProject !== currentRow) patch = { ...patch, projectId: nextProject };
       }
     } else {
@@ -520,12 +583,18 @@ export function TaskTimelineView({
         accessibility={{
           announcements,
           screenReaderInstructions: {
-            draggable:
-              'Enter キーで詳細を開きます。Space キーで持ち上げ、左右の矢印キーで日付を、上下の矢印キーでプロジェクトを動かし、もう一度 Space キーで置きます。Esc キーで取り消します。',
+            draggable: HINT,
           },
         }}
       >
+        <p id={hintId} className="sr-only">
+          {HINT}
+        </p>
+        <p role="status" className="sr-only">
+          {message}
+        </p>
         <div
+          ref={regionRef}
           role="region"
           aria-label={`${label}のタイムライン`}
           tabIndex={0}
@@ -619,7 +688,10 @@ export function TaskTimelineView({
                       key={segment.task.id}
                       segment={segment}
                       statuses={statuses}
+                      hintId={hintId}
                       onOpen={openTask}
+                      onNudge={nudge}
+                      onStepRow={stepRow}
                     />
                   ))}
                 </div>

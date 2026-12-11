@@ -16,6 +16,13 @@ const forward =
   2;
 const delta = forward ? 2 : -2;
 
+/** 画面の日付の読み上げ名（例：12月12日(土)）。括弧は正規表現用にエスケープ */
+function dayLabel(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return `${String(date.getMonth() + 1)}月${String(date.getDate())}日\\(${'日月火水木金土'.charAt(date.getDay())}\\)`;
+}
+
 const nav = (page: Page) => page.getByRole('navigation', { name: 'メインメニュー' });
 const timeline = (page: Page) => page.getByRole('region', { name: 'すべてのタスクのタイムライン' });
 const row = (page: Page, name: string) => timeline(page).getByRole('group', { name });
@@ -92,7 +99,7 @@ test('タブはボード・カレンダー・タイムライン・リストの�
 
 test('日付のないタスクは行に件数が出て、押すと一覧から開ける', async ({ page }) => {
   await row(page, 'プロジェクトなし')
-    .getByRole('button', { name: 'プロジェクトなしの日付なし 1 件' })
+    .getByRole('button', { name: /日付なし\s*1\s*件/ })
     .click();
   await page.getByRole('button', { name: '日付なしの用事' }).click();
   await expect(page.getByRole('dialog').getByRole('textbox', { name: 'タイトル' })).toHaveValue(
@@ -100,29 +107,35 @@ test('日付のないタスクは行に件数が出て、押すと一覧から�
   );
 });
 
-test('キーボードで帯を動かすと、日付とプロジェクトが変わる', async ({ page }) => {
+test('Alt＋矢印キーで帯を動かすと、日付とプロジェクトが変わる', async ({ page }) => {
   const bar = row(page, '引っ越し').getByRole('button', { name: /^見積もり/ });
   await bar.focus();
-  await page.keyboard.press('Space');
-  await page.keyboard.press(forward ? 'ArrowRight' : 'ArrowLeft');
-  await page.keyboard.press('ArrowDown');
-  await page.keyboard.press('Space');
+  await page.keyboard.press(forward ? 'Alt+ArrowRight' : 'Alt+ArrowLeft');
+  await expect(bar).toHaveAccessibleName(new RegExp(dayLabel(forward ? 1 : -1)));
+  await page.keyboard.press('Alt+ArrowDown');
 
-  await expect(
-    row(page, 'プロジェクトなし').getByRole('button', { name: /^見積もり/ }),
-  ).toBeVisible();
+  const moved = row(page, 'プロジェクトなし').getByRole('button', { name: /^見積もり/ });
+  await expect(moved).toBeVisible();
+  await expect(moved).toBeFocused();
   const dates = await datesOf(page, '見積もり');
   expect(dates.due).toBe(iso(forward ? 1 : -1));
 });
 
-test('端のつまみで期日を動かすと、期間が伸びる', async ({ page }) => {
+test('端のつまみを矢印キーで動かすと、期間が伸びる', async ({ page }) => {
+  const bar = row(page, '引っ越し').getByRole('button', { name: /^見積もり/ });
   const handle = page.getByRole('button', {
     name: forward ? '「見積もり」の期日を変える' : '「見積もり」の開始日を変える',
   });
   await handle.focus();
-  await page.keyboard.press('Space');
-  for (let i = 0; i < 2; i += 1) await page.keyboard.press(forward ? 'ArrowRight' : 'ArrowLeft');
-  await page.keyboard.press('Space');
+  const key = forward ? 'ArrowRight' : 'ArrowLeft';
+  await page.keyboard.press(key);
+  await expect(bar).toHaveAccessibleName(
+    new RegExp(forward ? `${dayLabel(1)}まで` : `${dayLabel(-1)}から`),
+  );
+  await page.keyboard.press(key);
+  await expect(bar).toHaveAccessibleName(
+    new RegExp(forward ? `${dayLabel(2)}まで` : `${dayLabel(-2)}から`),
+  );
 
   const dates = await datesOf(page, '見積もり');
   expect(dates).toEqual(

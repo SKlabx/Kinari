@@ -273,7 +273,7 @@ function TaskBar({
         {labelOutside && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-full z-10 ml-1 flex h-6 items-center text-xs whitespace-nowrap text-ink"
+            className="pointer-events-none absolute top-0 left-full z-10 ml-1 flex h-6 items-center rounded bg-paper-raised/90 px-1 text-xs whitespace-nowrap text-ink"
           >
             {displayTitle(task)}
           </span>

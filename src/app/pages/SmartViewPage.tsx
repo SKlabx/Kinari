@@ -7,7 +7,7 @@ import { EMPTY_QUERY } from '../../domain/query';
 import { SMART_VIEW_LABELS, SMART_VIEW_SELECTORS, type SmartViewId } from '../../domain/smartViews';
 import { AddTaskButton } from '../../features/tasks/AddTaskButton';
 import { TaskCollection } from '../../features/views/TaskCollection';
-import { ColumnsMenu, LayoutSwitcher } from '../../features/views/ViewControls';
+import { ColumnsMenu } from '../../features/views/ViewControls';
 import type { ViewSettings } from '../../features/views/viewSettings';
 import { useDisplayPrefs } from '../../state/displayPrefs';
 import { PageContainer } from './PageContainer';
@@ -57,12 +57,11 @@ export function SmartViewPage({ view }: { view: SmartViewId }) {
   return (
     <PageContainer>
       <PageHeader title={label} description={DESCRIPTIONS[view]} actions={<AddTaskButton />} />
-      <div role="group" aria-label="表示の設定" className="mb-3 flex flex-wrap items-center gap-2">
-        <LayoutSwitcher value={settings.layout} onChange={prefs.setLayout} />
-        {settings.layout === 'table' && (
+      {settings.layout === 'table' && (
+        <div role="group" aria-label="表示の設定" className="mb-3 flex flex-wrap items-center gap-2">
           <ColumnsMenu value={settings.visibleColumns} onChange={prefs.setVisibleColumns} />
-        )}
-      </div>
+        </div>
+      )}
       <TaskCollection
         settings={settings}
         label={label}

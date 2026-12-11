@@ -3,10 +3,10 @@ import { useProjects, useStatuses, useTags } from '../../state/liveData';
 import { DESKTOP_QUERY, useMediaQuery } from '../../state/media';
 import { FilterMenu } from './query/FilterMenu';
 import { GroupSelect, SortMenu } from './query/SortMenu';
-import { ColumnsMenu, LayoutSwitcher } from './ViewControls';
+import { ColumnsMenu } from './ViewControls';
 import type { ViewSettings } from './viewSettings';
 
-/** 表示形式・フィルター・並び替え・グループ・列の操作欄 */
+/** フィルター・並び替え・グループ・列の操作欄（表示形式のタブは画面上部） */
 export function ViewToolbar({
   settings,
   onChange,
@@ -25,12 +25,6 @@ export function ViewToolbar({
 
   return (
     <div role="group" aria-label="表示の設定" className="mb-3 flex flex-wrap items-center gap-2">
-      <LayoutSwitcher
-        value={layout}
-        onChange={(next) => {
-          onChange({ ...settings, layout: next });
-        }}
-      />
       <FilterMenu
         filters={query.filters}
         statuses={statuses.status === 'ready' ? statuses.data : []}

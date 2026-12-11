@@ -147,6 +147,24 @@ test.describe('PC', () => {
     await expect(table(page)).toBeVisible();
   });
 
+  test('表示形式のタブは画面上部にあり、Inbox や設定からでも選べる', async ({ page }) => {
+    await addTask(page, 'どこからでも');
+    const nav = page.getByRole('navigation', { name: 'メインメニュー' });
+    await page.getByRole('link', { name: '設定' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: '設定' })).toBeVisible();
+    await page.getByRole('button', { name: 'ボード', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'すべてのタスク' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'ボード', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(table(page)).toBeHidden();
+
+    await nav.getByRole('link', { name: /^Inbox/ }).click();
+    await page.getByRole('button', { name: 'リスト', exact: true }).click();
+    await expect(table(page)).toBeVisible();
+  });
+
   test('以前「リスト」表示を選んでいた人も、表で表示される', async ({ page }) => {
     await page.evaluate(() => {
       localStorage.setItem(

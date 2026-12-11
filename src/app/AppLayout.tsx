@@ -1,7 +1,7 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { Menu, Plus, Search, X } from 'lucide-react';
 import { useState } from 'react';
-import { Outlet, useLocation } from 'react-router';
+import { Outlet, useLocation, useNavigate } from 'react-router';
 import { Button } from '../components/ui/Button';
 import { ErrorState } from '../components/ui/States';
 import { Toaster } from '../components/ui/Toaster';
@@ -12,7 +12,9 @@ import { useShortcutsShortcut } from '../features/shortcuts/useShortcutsShortcut
 import { Sidebar } from '../features/sidebar/Sidebar';
 import { TaskDetailPanel } from '../features/tasks/detail/TaskDetailPanel';
 import { QuickAddDialog } from '../features/tasks/QuickAddDialog';
+import { LayoutSwitcher } from '../features/views/ViewControls';
 import { useQuickAddShortcut } from '../features/tasks/useQuickAddShortcut';
+import { useDisplayPrefs } from '../state/displayPrefs';
 import { setPaletteOpen } from '../state/paletteStore';
 import { useApplyTheme } from '../state/themeStore';
 import { openQuickAdd } from '../state/quickAddStore';
@@ -77,6 +79,35 @@ function MobileHeader() {
   );
 }
 
+/** タスクの一覧を表示する画面か（すべてのタスク・期限切れ・プロジェクト） */
+function showsTaskCollection(pathname: string): boolean {
+  return pathname === '/' || pathname === '/overdue' || pathname.startsWith('/projects/');
+}
+
+/**
+ * 表示形式（ボード・カレンダー・タイムライン・リスト）のタブ。画面上部に固定し、どの画面でも選べる。
+ * 一覧のない画面（Inbox・設定など）で選ぶと、その形式で「すべてのタスク」を開く
+ */
+function LayoutBar() {
+  const prefs = useDisplayPrefs();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const onCollection = showsTaskCollection(location.pathname);
+  return (
+    <div className="z-20 border-b border-line bg-paper/95 backdrop-blur md:sticky md:top-0">
+      <div className="mx-auto w-full max-w-7xl px-5 pt-2 sm:px-8">
+        <LayoutSwitcher
+          value={prefs.layout ?? 'table'}
+          onChange={(layout) => {
+            prefs.setLayout(layout);
+            if (!onCollection) void navigate('/');
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 /** 左サイドバー＋メイン領域。スマホではサイドバーをドロワーにする */
 export function AppLayout() {
   const location = useLocation();
@@ -105,6 +136,7 @@ export function AppLayout() {
       <MobileHeader />
 
       <main id="main" tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
+        <LayoutBar />
         {/* 画面を移動したらエラー表示をリセットする */}
         <AppErrorBoundary
           key={location.pathname}

@@ -10,7 +10,8 @@ import { SearchField } from '../features/command-palette/SearchField';
 import { usePaletteShortcut } from '../features/command-palette/usePaletteShortcut';
 import { ShortcutsDialog } from '../features/shortcuts/ShortcutsDialog';
 import { useShortcutsShortcut } from '../features/shortcuts/useShortcutsShortcut';
-import { Sidebar } from '../features/sidebar/Sidebar';
+import { LogoMark, Sidebar } from '../features/sidebar/Sidebar';
+import { QuickCalendar } from '../features/quick-calendar/QuickCalendar';
 import { TaskDetailPanel } from '../features/tasks/detail/TaskDetailPanel';
 import { QuickAddDialog } from '../features/tasks/QuickAddDialog';
 import { LayoutSwitcher } from '../features/views/ViewControls';
@@ -54,7 +55,10 @@ function MobileHeader() {
           </Dialog.Content>
         </Dialog.Portal>
       </Dialog.Root>
-      <span className="flex-1 font-semibold tracking-wide text-ink">Kinari</span>
+      <span className="flex flex-1 items-center gap-2 font-semibold text-ink">
+        <LogoMark />
+        TaskFlow
+      </span>
       <Button
         variant="ghost"
         aria-label="新しいタスク"
@@ -148,6 +152,11 @@ export function AppLayout() {
           <Outlet />
         </AppErrorBoundary>
       </main>
+
+      {/* 右のクイックカレンダー。一覧の幅を確保するため、横幅 1440px 以上のときだけ出す */}
+      <div className="sticky top-0 hidden h-dvh w-80 shrink-0 overflow-y-auto border-l border-line bg-paper px-5 py-6 min-[1440px]:block">
+        <QuickCalendar />
+      </div>
 
       <TaskDetailPanel />
       <QuickAddDialog />

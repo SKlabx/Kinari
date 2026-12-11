@@ -61,11 +61,7 @@ function snippetOf(body: string, terms: readonly string[]): string | null {
  * タイトルとメモから探す。語はすべて含むもの（タイトルとメモにまたがってもよい）。
  * タイトルだけで見つかるものを先に、その中では更新の新しい順に並べる
  */
-export function searchTasks(
-  tasks: readonly Task[],
-  query: string,
-  limit = 20,
-): TaskSearchHit[] {
+export function searchTasks(tasks: readonly Task[], query: string, limit = 20): TaskSearchHit[] {
   const terms = searchTerms(query);
   if (terms.length === 0) return [];
   const hits: { hit: TaskSearchHit; titleOnly: boolean }[] = [];

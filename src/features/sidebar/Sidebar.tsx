@@ -246,40 +246,40 @@ export function Sidebar({ onNavigate }: SidebarProps) {
       <p className="px-2.5 text-lg font-semibold tracking-wide text-ink">Kinari</p>
 
       <div className="space-y-0.5">
-      <button
-        type="button"
-        onClick={() => {
-          onNavigate?.();
-          openQuickAdd();
-        }}
-        className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-sm text-ink-muted transition-colors hover:bg-paper hover:text-ink"
-      >
-        <Plus aria-hidden="true" className="size-4 shrink-0" />
-        <span className="flex-1 text-left">新しいタスク</span>
-        <kbd
-          aria-hidden="true"
-          className="rounded border border-line bg-paper-raised px-1.5 font-sans text-[11px] text-ink-muted"
+        <button
+          type="button"
+          onClick={() => {
+            onNavigate?.();
+            openQuickAdd();
+          }}
+          className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-sm text-ink-muted transition-colors hover:bg-paper hover:text-ink"
         >
-          Q
-        </kbd>
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          onNavigate?.();
-          setPaletteOpen(true);
-        }}
-        className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-sm text-ink-muted transition-colors hover:bg-paper hover:text-ink"
-      >
-        <Search aria-hidden="true" className="size-4 shrink-0" />
-        <span className="flex-1 text-left">検索・移動</span>
-        <kbd
-          aria-hidden="true"
-          className="rounded border border-line bg-paper-raised px-1.5 font-sans text-[11px] text-ink-muted"
+          <Plus aria-hidden="true" className="size-4 shrink-0" />
+          <span className="flex-1 text-left">新しいタスク</span>
+          <kbd
+            aria-hidden="true"
+            className="rounded border border-line bg-paper-raised px-1.5 font-sans text-[11px] text-ink-muted"
+          >
+            Q
+          </kbd>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            onNavigate?.();
+            setPaletteOpen(true);
+          }}
+          className="flex min-h-9 w-full items-center gap-2.5 rounded-md px-2.5 text-sm text-ink-muted transition-colors hover:bg-paper hover:text-ink"
         >
-          Ctrl K
-        </kbd>
-      </button>
+          <Search aria-hidden="true" className="size-4 shrink-0" />
+          <span className="flex-1 text-left">検索・移動</span>
+          <kbd
+            aria-hidden="true"
+            className="rounded border border-line bg-paper-raised px-1.5 font-sans text-[11px] text-ink-muted"
+          >
+            Ctrl K
+          </kbd>
+        </button>
       </div>
 
       <nav aria-label="メインメニュー" className="flex flex-1 flex-col gap-6 overflow-y-auto">

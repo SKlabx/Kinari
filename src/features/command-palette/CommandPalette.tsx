@@ -12,7 +12,15 @@ import {
   Settings,
   Sun,
 } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { useNavigate } from 'react-router';
 import { activeProjects } from '../../domain/projects';
 import { matchesTerms, searchTasks, searchTerms } from '../../domain/search';
@@ -86,9 +94,30 @@ function PaletteBody({ onRun }: { onRun: (run: () => void) => void }) {
           openQuickAdd({ dueDate: toDateOnly(now) });
         },
       },
-      { id: 'go-all', section: '移動', label: 'すべてのタスク', keywords: 'all', icon: <ListTodo />, run: go('/') },
-      { id: 'go-today', section: '移動', label: '今日', keywords: 'today きょう', icon: <Sun />, run: go('/today') },
-      { id: 'go-week', section: '移動', label: '今週', keywords: 'week こんしゅう', icon: <CalendarRange />, run: go('/week') },
+      {
+        id: 'go-all',
+        section: '移動',
+        label: 'すべてのタスク',
+        keywords: 'all',
+        icon: <ListTodo />,
+        run: go('/'),
+      },
+      {
+        id: 'go-today',
+        section: '移動',
+        label: '今日',
+        keywords: 'today きょう',
+        icon: <Sun />,
+        run: go('/today'),
+      },
+      {
+        id: 'go-week',
+        section: '移動',
+        label: '今週',
+        keywords: 'week こんしゅう',
+        icon: <CalendarRange />,
+        run: go('/week'),
+      },
       {
         id: 'go-overdue',
         section: '移動',
@@ -172,9 +201,7 @@ function PaletteBody({ onRun }: { onRun: (run: () => void) => void }) {
 
   // 選んでいる項目が見えるようにスクロールする
   useEffect(() => {
-    listRef.current
-      ?.querySelector('[aria-selected="true"]')
-      ?.scrollIntoView({ block: 'nearest' });
+    listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [activeIndex, items]);
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {

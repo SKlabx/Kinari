@@ -59,7 +59,10 @@ test('メモの中身でも探せ、抜粋を表示する', async ({ page }) => 
     .getByRole('list', { name: 'すべてのタスク' })
     .getByRole('button', { name: '旅行の準備', exact: true })
     .click();
-  await page.getByRole('dialog').getByRole('textbox', { name: 'メモ（Markdown）' }).fill('- [ ] パスポートを探す');
+  await page
+    .getByRole('dialog')
+    .getByRole('textbox', { name: 'メモ（Markdown）' })
+    .fill('- [ ] パスポートを探す');
   await page.waitForTimeout(800);
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toBeHidden();

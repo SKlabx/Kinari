@@ -45,5 +45,13 @@ export default defineConfig([
       globals: globals.node,
     },
   },
+  {
+    // Service Worker はブラウザの別の環境で動く
+    files: ['public/sw.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: globals.serviceworker,
+    },
+  },
   prettier,
 ]);

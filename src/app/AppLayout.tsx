@@ -1,14 +1,17 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { Menu, Plus, X } from 'lucide-react';
+import { Menu, Plus, Search, X } from 'lucide-react';
 import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { Button } from '../components/ui/Button';
 import { ErrorState } from '../components/ui/States';
 import { Toaster } from '../components/ui/Toaster';
+import { CommandPalette } from '../features/command-palette/CommandPalette';
+import { usePaletteShortcut } from '../features/command-palette/usePaletteShortcut';
 import { Sidebar } from '../features/sidebar/Sidebar';
 import { TaskDetailPanel } from '../features/tasks/detail/TaskDetailPanel';
 import { QuickAddDialog } from '../features/tasks/QuickAddDialog';
 import { useQuickAddShortcut } from '../features/tasks/useQuickAddShortcut';
+import { setPaletteOpen } from '../state/paletteStore';
 import { openQuickAdd } from '../state/quickAddStore';
 import { AppErrorBoundary } from './AppErrorBoundary';
 
@@ -49,6 +52,16 @@ function MobileHeader() {
       <span className="flex-1 font-semibold tracking-wide text-ink">Kinari</span>
       <Button
         variant="ghost"
+        aria-label="検索・移動"
+        className="px-2"
+        onClick={() => {
+          setPaletteOpen(true);
+        }}
+      >
+        <Search aria-hidden="true" className="size-5" />
+      </Button>
+      <Button
+        variant="ghost"
         aria-label="新しいタスク"
         className="px-2"
         onClick={() => {
@@ -65,6 +78,7 @@ function MobileHeader() {
 export function AppLayout() {
   const location = useLocation();
   useQuickAddShortcut();
+  usePaletteShortcut();
   return (
     <div className="min-h-dvh md:flex">
       <a
@@ -103,6 +117,7 @@ export function AppLayout() {
 
       <TaskDetailPanel />
       <QuickAddDialog />
+      <CommandPalette />
       <Toaster />
     </div>
   );

@@ -54,8 +54,8 @@ const RANGE_LABELS: Record<TimelineRange, string> = {
  */
 const DAY_MIN_WIDTH: Record<TimelineRange, number> = { twoWeeks: 2, month: 1, quarter: 0.4 };
 const LABEL_WIDTH = 10;
-/** この日数より短い帯は、タイトルを帯の右に出す */
-const SHORT_DAYS: Record<TimelineRange, number> = { twoWeeks: 1, month: 3, quarter: 7 };
+/** 帯の幅がこれ（px）より狭いと、タイトルを帯の右に出す */
+const NARROW_BAR_WIDTH = 56;
 
 type DragKind = 'move' | 'start' | 'end';
 
@@ -200,7 +200,6 @@ function TaskBar({
   segment,
   statuses,
   color,
-  labelOutside,
   hintId,
   onOpen,
   onNudge,
@@ -210,8 +209,6 @@ function TaskBar({
   statuses: readonly StatusDef[];
   /** 帯の色（プロジェクトの色。null ならステータスの色） */
   color: ColorToken | null;
-  /** 帯が短くタイトルが読めないので、帯の右にタイトルを出す */
-  labelOutside: boolean;
   /** 操作の説明の id */
   hintId: string;
   onOpen: (id: string) => void;
@@ -223,6 +220,22 @@ function TaskBar({
     id: `move:${task.id}`,
     attributes: { roleDescription: '移動できる予定' },
   });
+  // 帯の実際の幅を見て、タイトルが入らないほど狭いときだけ帯の右に出す
+  const barRef = useRef<HTMLDivElement | null>(null);
+  const [labelOutside, setLabelOutside] = useState(false);
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const update = () => {
+      setLabelOutside(bar.offsetWidth < NARROW_BAR_WIDTH);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
   return (
     <TaskContextMenu task={task}>
       <div
@@ -251,7 +264,10 @@ function TaskBar({
         )}
       >
         <div
-          ref={setNodeRef}
+          ref={(node) => {
+            setNodeRef(node);
+            barRef.current = node;
+          }}
           data-task-opener={task.id}
           {...attributes}
           {...listeners}
@@ -740,7 +756,6 @@ export function TaskTimelineView({
                       segment={segment}
                       statuses={statuses}
                       color={row.project?.color ?? null}
-                      labelOutside={segment.endColumn - segment.startColumn < SHORT_DAYS[range]}
                       hintId={hintId}
                       onOpen={openTask}
                       onNudge={nudge}

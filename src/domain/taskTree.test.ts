@@ -26,6 +26,8 @@ function task(id: string, parentId: string | null = null, statusId = 'todo'): Ta
     updatedAt: '2026-12-01T00:00:00.000Z',
     completedAt: null,
     deletedAt: null,
+    recurrence: null,
+    recurrenceSourceId: null,
   };
 }
 

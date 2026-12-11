@@ -43,6 +43,8 @@ function task(id: string, overrides: Partial<Task> = {}): Task {
     updatedAt: T,
     completedAt: null,
     deletedAt: null,
+    recurrence: null,
+    recurrenceSourceId: null,
     ...overrides,
   };
 }
@@ -100,6 +102,18 @@ describe('parseBackup', () => {
       ok: true,
       backup: { format: 'kinari-backup', schemaVersion: SCHEMA_VERSION, exportedAt: T, data },
     });
+  });
+
+  it('バージョン 1 のファイルは、繰り返しの項目を足して読み込む', () => {
+    const data = sample();
+    const v1Tasks = data.tasks.map((t) => {
+      const old: Partial<typeof t> = { ...t };
+      delete old.recurrence;
+      delete old.recurrenceSourceId;
+      return old;
+    });
+    const result = parseBackup(fileText({ ...data, tasks: v1Tasks }, { schemaVersion: 1 }));
+    expect(result.ok && result.backup.data.tasks).toEqual(data.tasks);
   });
 
   it('知らない項目は捨てる', () => {

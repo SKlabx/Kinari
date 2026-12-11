@@ -29,6 +29,32 @@ export const COLOR_TOKENS = [
 ] as const;
 export type ColorToken = (typeof COLOR_TOKENS)[number];
 
+export const RECURRENCE_FREQUENCIES = ['daily', 'weekly', 'monthly', 'yearly'] as const;
+export type RecurrenceFrequency = (typeof RECURRENCE_FREQUENCIES)[number];
+
+/** 曜日（0 = 日曜日 … 6 = 土曜日） */
+export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+
+/** 毎月の繰り返しで「第 n ◯曜日」を使うときの n（-1 = 最終） */
+export type WeekOfMonth = 1 | 2 | 3 | 4 | -1;
+
+/**
+ * 繰り返しのルール。次回の期日は、元の期日を基準に計算する。
+ * interval は「n 日ごと」「n 週ごと」の n（1 以上）
+ */
+export type Recurrence =
+  | { frequency: 'daily'; interval: number }
+  | { frequency: 'weekly'; interval: number; weekdays: Weekday[] }
+  | { frequency: 'monthly'; interval: number; by: 'day'; day: number }
+  | {
+      frequency: 'monthly';
+      interval: number;
+      by: 'weekday';
+      week: WeekOfMonth;
+      weekday: Weekday;
+    }
+  | { frequency: 'yearly'; interval: number; month: number; day: number };
+
 export interface Task {
   id: ID;
   title: string;
@@ -55,6 +81,10 @@ export interface Task {
   completedAt: Timestamp | null;
   /** ゴミ箱に入れた時刻（null = ゴミ箱に入っていない） */
   deletedAt: Timestamp | null;
+  /** 繰り返しのルール（期日があるときだけ設定できる）。完了すると次回分へ引き継ぐ */
+  recurrence: Recurrence | null;
+  /** 繰り返しで作られたときの、元（前回）のタスク */
+  recurrenceSourceId: ID | null;
 }
 
 export interface StatusDef {

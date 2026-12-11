@@ -1,11 +1,13 @@
 import { mergeDefined } from '../lib/object';
 import { DomainError } from './errors';
+import { validateRecurrence } from './recurrence';
 import { sortByOrder } from './order';
 import {
   PRIORITIES,
   type DateOnly,
   type ID,
   type Priority,
+  type Recurrence,
   type StatusCategory,
   type StatusDef,
   type Task,
@@ -29,6 +31,7 @@ export type TaskEditableFields = Pick<
   | 'parentId'
   | 'body'
   | 'order'
+  | 'recurrence'
 >;
 
 /** 部分更新。undefined の項目は変更しない。null は「値を消す」 */
@@ -47,6 +50,9 @@ export interface NewTaskInput {
   projectId?: ID | null;
   parentId?: ID | null;
   body?: string;
+  recurrence?: Recurrence | null;
+  /** 繰り返しで作るときの、元（前回）のタスク */
+  recurrenceSourceId?: ID | null;
 }
 
 export interface BuildTaskContext {
@@ -120,6 +126,11 @@ export function normalizeTaskFields(fields: TaskEditableFields): TaskEditableFie
     dueTime: fields.dueDate === null ? null : fields.dueTime,
     startTime: fields.startDate === null ? null : fields.startTime,
     tagIds: [...new Set(fields.tagIds)],
+    // 繰り返しは期日から次回を計算するので、期日がなければ外す
+    recurrence:
+      fields.dueDate === null || fields.recurrence === null
+        ? null
+        : validateRecurrence(fields.recurrence),
   };
 }
 
@@ -140,6 +151,7 @@ export function buildTask(input: NewTaskInput, context: BuildTaskContext): Task 
     parentId: input.parentId ?? null,
     body: input.body ?? '',
     order: context.order,
+    recurrence: input.recurrence ?? null,
   });
   return {
     id: context.id,
@@ -148,6 +160,7 @@ export function buildTask(input: NewTaskInput, context: BuildTaskContext): Task 
     updatedAt: context.now,
     completedAt: status.category === 'done' ? context.now : null,
     deletedAt: null,
+    recurrenceSourceId: input.recurrenceSourceId ?? null,
   };
 }
 
@@ -165,6 +178,7 @@ function editableFieldsOf(task: Task): TaskEditableFields {
     parentId: task.parentId,
     body: task.body,
     order: task.order,
+    recurrence: task.recurrence,
   };
 }
 

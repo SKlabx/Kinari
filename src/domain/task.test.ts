@@ -67,6 +67,8 @@ describe('buildTask', () => {
       updatedAt: T1,
       completedAt: null,
       deletedAt: null,
+      recurrence: null,
+      recurrenceSourceId: null,
     });
   });
 

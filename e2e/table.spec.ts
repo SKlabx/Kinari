@@ -137,6 +137,22 @@ test.describe('PC', () => {
   });
 });
 
+test.describe('画面の幅に収まる', () => {
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('既定の列では、テーブルが横にスクロールしない', async ({ page }) => {
+    await page.goto('./');
+    await page.getByRole('button', { name: 'テーブル', exact: true }).click();
+    await page.getByRole('heading', { level: 1 }).click();
+    await page.keyboard.press('q');
+    await page.keyboard.type('とても長いタイトルのタスク'.repeat(6));
+    await page.keyboard.press('Enter');
+    const scroller = table(page).locator('..');
+    const overflow = await scroller.evaluate((el) => el.scrollWidth - el.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(1);
+  });
+});
+
 test.describe('スマホ', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 

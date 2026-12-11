@@ -63,7 +63,7 @@ test.beforeEach(async ({ page }) => {
   await expect(calendar(page)).toBeVisible();
 });
 
-test('日付の ＋ で、その日が期日のタスクを追加でき、押すと詳細が開く', async ({ page }) => {
+test('日付の場所を押すと、その日が期日のタスクを追加でき、帯を押すと詳細が開く', async ({ page }) => {
   await addOnDay(page, new Date(), '歯医者');
   await expect(bar(page, '歯医者')).toBeVisible();
   expect(await dueDateOf(page, '歯医者')).toBe(iso(new Date()));
@@ -73,7 +73,7 @@ test('ドラッグで期日を動かせる', async ({ page }) => {
   await page.getByRole('button', { name: '週', exact: true }).click();
   await addOnDay(page, new Date(), '動かす予定');
 
-  // 日付の ＋ ボタン（ふだんは透明）を目印に、その日の枠の中へ落とす
+  // 日付の場所（その日の枠いっぱいのボタン）を目印に、その日の枠の中へ落とす
   const target = calendar(page).getByRole('button', {
     name: `${dayLabel(shifted(step))}にタスクを追加`,
   });
@@ -118,4 +118,30 @@ test('前後の月へ移り、「今日」で戻る。日付のないタスク�
   await page.keyboard.type('いつか');
   await page.keyboard.press('Enter');
   await expect(page.getByText('期日も開始日もないタスク 1 件は')).toBeVisible();
+});
+
+test('「今日」「今週」のカレンダーは 1 日と週だけで、月の表示はない', async ({ page }) => {
+  await page.goto('./#/today');
+  const range = page.getByRole('group', { name: 'カレンダーの範囲' });
+  await expect(range.getByRole('button')).toHaveText(['1日', '週']);
+  await expect(range.getByRole('button', { name: '1日' })).toHaveAttribute('aria-pressed', 'true');
+  const todayCalendar = page.getByRole('region', { name: '今日のカレンダー' });
+  // 1 日表示では、その日だけを押して追加できる
+  await expect(todayCalendar.getByRole('button', { name: /にタスクを追加$/ })).toHaveCount(1);
+  await expect(
+    todayCalendar.getByRole('button', { name: `${dayLabel(new Date())}にタスクを追加` }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: '次の日' }).click();
+  await expect(
+    todayCalendar.getByRole('button', { name: `${dayLabel(shifted(1))}にタスクを追加` }),
+  ).toBeVisible();
+
+  await page.goto('./#/week');
+  await expect(range.getByRole('button')).toHaveText(['週', '1日']);
+  await expect(range.getByRole('button', { name: '週' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(
+    page.getByRole('region', { name: '今週のカレンダー' }).getByRole('button', {
+      name: /にタスクを追加$/,
+    }),
+  ).toHaveCount(7);
 });

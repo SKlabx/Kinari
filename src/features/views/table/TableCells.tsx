@@ -14,8 +14,9 @@ import { PRIORITY_LABELS } from '../../tasks/labels';
 import { saveTaskPatch } from '../../tasks/taskActions';
 
 /** セル内の入力欄：ふだんは枠なしで、触れたときだけ枠を出す（表として読みやすくするため） */
-const cellControlClass =
-  'min-h-8 w-full rounded border border-transparent bg-transparent px-1.5 text-sm text-ink hover:border-line focus:border-line focus:bg-paper-raised disabled:opacity-40';
+const cellControlBase =
+  'min-h-8 rounded border border-transparent bg-transparent px-1.5 text-sm text-ink hover:border-line focus:border-line focus:bg-paper-raised disabled:opacity-40';
+const cellControlClass = `${cellControlBase} w-full`;
 
 function displayTitle(task: Task): string {
   return task.title === '' ? '無題' : task.title;
@@ -214,7 +215,7 @@ export function DateCell({
         onChange={(event) => {
           saveDate(event.target.value === '' ? null : event.target.value);
         }}
-        className={cx(cellControlClass, 'min-w-28 flex-1', overdue && 'font-medium text-red-700')}
+        className={cx(cellControlBase, 'w-0 min-w-28 flex-1', overdue && 'font-medium text-red-700')}
       />
       {date !== null && (
         <input
@@ -226,7 +227,7 @@ export function DateCell({
           }}
           // 狭い画面では時刻を隠す（詳細パネルで編集できる）
           className={cx(
-            cellControlClass,
+            cellControlBase,
             'hidden w-24 shrink-0 @4xl:block',
             overdue && 'text-red-700',
           )}

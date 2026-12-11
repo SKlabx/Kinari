@@ -164,4 +164,3 @@ export interface FilterCondition {
   operator: FilterOperator;
   value: FilterValue;
 }
-

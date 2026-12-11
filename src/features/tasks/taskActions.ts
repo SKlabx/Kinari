@@ -5,11 +5,7 @@ import { shortDateLabel } from '../../domain/recurrence';
 import type { TaskPatch } from '../../domain/task';
 import { sortByOrder } from '../../domain/order';
 import { nextTagColor } from '../../domain/tags';
-import {
-  TRIAGE_OUTCOME_LABELS,
-  TRIAGE_TAG_NAMES,
-  type TriageOutcome,
-} from '../../domain/triage';
+import { TRIAGE_OUTCOME_LABELS, TRIAGE_TAG_NAMES, type TriageOutcome } from '../../domain/triage';
 import type { DateOnly, StatusCategory, StatusDef, Tag, Task } from '../../domain/types';
 import { nameKey } from '../../domain/validation';
 import { toDateOnly } from '../../lib/date';

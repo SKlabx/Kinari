@@ -88,7 +88,11 @@ function TriageCard({
   const autoU1 = history.answers.U1 === undefined && answers.U1 !== undefined;
   // 答えた質問（自動の U1 は、聞く順番の位置に差し込む）
   const answered: TriageQuestionId[] = autoU1
-    ? [...history.order.filter((id) => id === 'G1' || id === 'G2'), 'U1', ...history.order.filter((id) => id !== 'G1' && id !== 'G2')]
+    ? [
+        ...history.order.filter((id) => id === 'G1' || id === 'G2'),
+        'U1',
+        ...history.order.filter((id) => id !== 'G1' && id !== 'G2'),
+      ]
     : history.order;
 
   // そのまま確定できる結果（「実行しない」と「計画」は追加の入力がいる）

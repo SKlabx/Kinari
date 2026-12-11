@@ -80,8 +80,7 @@ export const URGENT_WITHIN_DAYS = 3;
 export type TriageAnswers = Partial<Record<TriageQuestionId, boolean>>;
 
 export type TriageStep =
-  | { kind: 'question'; question: TriageQuestion }
-  | { kind: 'outcome'; outcome: TriageOutcome };
+  { kind: 'question'; question: TriageQuestion } | { kind: 'outcome'; outcome: TriageOutcome };
 
 /**
  * 期日から U1（期限は 3 日以内、または既に過ぎているか）を自動で答える。

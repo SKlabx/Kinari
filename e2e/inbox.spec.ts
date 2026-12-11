@@ -10,7 +10,11 @@ function dateFromToday(days: number): string {
   return `${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-async function addTask(page: Page, title: string, options: { priority?: string; due?: string } = {}) {
+async function addTask(
+  page: Page,
+  title: string,
+  options: { priority?: string; due?: string } = {},
+) {
   await page.getByRole('heading', { level: 1 }).click();
   await page.keyboard.press('q');
   const dialog = page.getByRole('dialog', { name: 'タスクを追加' });
@@ -26,7 +30,9 @@ async function addTask(page: Page, title: string, options: { priority?: string; 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'メインメニュー' });
 
 async function openInbox(page: Page) {
-  await nav(page).getByRole('link', { name: /^Inbox/ }).click();
+  await nav(page)
+    .getByRole('link', { name: /^Inbox/ })
+    .click();
   await expect(page.getByRole('heading', { level: 1, name: 'Inbox' })).toBeVisible();
 }
 
@@ -94,7 +100,9 @@ test('緊急ではなく重要なら「計画」。実施日を入れるまで�
   await expect(confirm).toBeDisabled();
   await page.getByLabel('実施日（開始日）').fill(dateFromToday(10));
   await confirm.click();
-  await expect(page.getByText('「資格の勉強」を「計画（実施日を設定）」に仕分けました')).toBeVisible();
+  await expect(
+    page.getByText('「資格の勉強」を「計画（実施日を設定）」に仕分けました'),
+  ).toBeVisible();
 
   await openAllTasks(page);
   await expect(selectedOption(page, '「資格の勉強」の優先度')).toHaveText('中');
@@ -123,9 +131,9 @@ test('期日があれば緊急度は自動で判定し、緊急だが重要で�
   await expect(page.getByText('「書類の回収」を「依頼する」に仕分けました')).toBeVisible();
 
   await openAllTasks(page);
-  await expect(
-    page.getByRole('button', { name: '「書類の回収」のタグを編集' }),
-  ).toContainText('依頼');
+  await expect(page.getByRole('button', { name: '「書類の回収」のタグを編集' })).toContainText(
+    '依頼',
+  );
 });
 
 test('実行しないものはメモとして残せ、「元に戻す」で Inbox に戻る', async ({ page }) => {
@@ -145,10 +153,12 @@ test('実行しないものはメモとして残せ、「元に戻す」で Inbo
   await reply(page, G1, false);
   await page.getByRole('button', { name: 'メモとして残す' }).click();
   await openAllTasks(page);
-  await expect(page.getByRole('checkbox', { name: '「参考のリンク」を未完了に戻す' })).toBeChecked();
   await expect(
-    page.getByRole('button', { name: '「参考のリンク」のタグを編集' }),
-  ).toContainText('メモ');
+    page.getByRole('checkbox', { name: '「参考のリンク」を未完了に戻す' }),
+  ).toBeChecked();
+  await expect(page.getByRole('button', { name: '「参考のリンク」のタグを編集' })).toContainText(
+    'メモ',
+  );
 });
 
 test('「1 つ戻る」で答えをやり直せ、「後回し」で次へ進める', async ({ page }) => {

@@ -16,7 +16,7 @@ import { saveTaskPatch } from '../../tasks/taskActions';
 
 /** セル内の入力欄：ふだんは枠なしで、触れたときだけ枠を出す（表として読みやすくするため） */
 const cellControlBase =
-  'min-h-8 rounded border border-transparent bg-transparent px-1.5 text-sm text-ink hover:border-line focus:border-line focus:bg-paper-raised disabled:opacity-40';
+  'min-h-8 rounded border border-ink/20 bg-paper-raised px-1.5 text-sm text-ink hover:border-ink/40 focus:border-ai disabled:opacity-40';
 const cellControlClass = `${cellControlBase} w-full`;
 
 function displayTitle(task: Task): string {
@@ -253,7 +253,7 @@ export function TagsCell({ task, tags }: { task: Task; tags: readonly Tag[] }) {
 
   return (
     <Popover.Root>
-      <Popover.Trigger className="flex min-h-8 w-full flex-wrap items-center gap-1 rounded border border-transparent px-1.5 py-1 text-left hover:border-line">
+      <Popover.Trigger className="flex min-h-8 w-full flex-wrap items-center gap-1 rounded border border-ink/20 bg-paper-raised px-1.5 py-1 text-left hover:border-ink/40">
         {/* 見えているタグ名も読み上げ名に含める（WCAG 2.5.3） */}
         <span className="sr-only">
           {`「${displayTitle(task)}」のタグを編集${assigned.length > 0 ? '：' : ''}`}

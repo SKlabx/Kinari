@@ -16,7 +16,7 @@ import { toDateOnly } from '../../../lib/date';
 import { useNow } from '../../../state/clock';
 
 const controlClass =
-  'min-h-8 rounded-md border border-transparent bg-transparent px-2 text-sm text-ink hover:border-line focus:border-line focus:bg-paper-raised disabled:opacity-40';
+  'min-h-8 rounded-md border border-ink/20 bg-paper-raised px-2 text-sm text-ink hover:border-ink/40 focus:border-ai disabled:opacity-40';
 
 const PRESETS: RecurrencePreset[] = [
   'daily',
@@ -75,7 +75,7 @@ function IntervalInput({
         onKeyDown={(event) => {
           if (event.key === 'Enter') commit();
         }}
-        className={cx(controlClass, 'w-16 border-line')}
+        className={cx(controlClass, 'w-16')}
       />
       <span>{UNITS[rule.frequency]}ごと</span>
     </div>

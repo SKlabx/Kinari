@@ -100,7 +100,7 @@ export function TagField({ task, tags, labelId }: TagFieldProps) {
         aria-label="タグを追加"
         aria-describedby={trimmed === '' ? undefined : suggestionsId}
         autoComplete="off"
-        className="min-h-8 w-full rounded-md border border-transparent bg-transparent px-2 text-sm text-ink placeholder:text-ink-muted/70 hover:border-line focus:border-line focus:bg-paper-raised"
+        className="min-h-8 w-full rounded-md border border-ink/20 bg-paper-raised px-2 text-sm text-ink placeholder:text-ink-muted/70 hover:border-ink/40 focus:border-ai"
       />
 
       {trimmed !== '' && (suggestions.length > 0 || canCreate) && (

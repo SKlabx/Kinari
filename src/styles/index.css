@@ -2,16 +2,16 @@
 
 /*
  * デザイントークン
- * 生成り色の紙、墨色の文字、藍色のアクセント 1 色。
+ * 白い紙（メイン）と生成り色のサイドバー、墨色の文字、藍色のアクセント 1 色。
  * ダークモードではこの値を差し替える（下の html.dark）。
  */
 @theme {
-  --color-paper: #f7f4ec;
-  --color-paper-raised: #fcfaf5;
-  --color-paper-sunken: #efebe0;
+  --color-paper: #ffffff;
+  --color-paper-raised: #ffffff;
+  --color-paper-sunken: #f5f3ed;
   --color-ink: #2b2a27;
   --color-ink-muted: #625f57;
-  --color-line: #e2ddd0;
+  --color-line: #e5e1d7;
   --color-ai: #2f4a7a;
   --color-ai-soft: #e2e7f0;
   /* 藍色の上に置く文字 */

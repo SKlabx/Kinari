@@ -14,7 +14,7 @@ export const THEME_STORAGE_KEY = 'kinari:theme';
 
 /** ブラウザのタブやアドレスバーの色（index.html の theme-color） */
 export const THEME_COLORS: Record<ResolvedTheme, string> = {
-  light: '#f7f4ec',
+  light: '#ffffff',
   dark: '#1c1b19',
 };
 

@@ -119,3 +119,17 @@ test('存在しないタスクの URL ではその旨を表示する', async ({ 
   await page.goto('./#/?task=missing');
   await expect(panel(page).getByRole('heading', { name: 'タスクが見つかりません' })).toBeVisible();
 });
+
+test('帯の色は最初は自動で、詳細パネルで選び直せる', async ({ page }) => {
+  await addTask(page, '色のタスク');
+  await openPanel(page, '色のタスク');
+  const colors = panel(page).getByRole('radiogroup', { name: '色' });
+  await expect(colors.getByRole('radio', { name: '自動' })).toBeChecked();
+  await colors.getByRole('radio', { name: 'ブルー' }).check();
+  await expect(colors.getByRole('radio', { name: 'ブルー' })).toBeChecked();
+
+  await page.reload();
+  await expect(
+    panel(page).getByRole('radiogroup', { name: '色' }).getByRole('radio', { name: 'ブルー' }),
+  ).toBeChecked();
+});

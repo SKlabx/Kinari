@@ -70,6 +70,7 @@ describe('buildTask', () => {
       recurrence: null,
       recurrenceSourceId: null,
       inbox: false,
+      color: null,
     });
   });
 

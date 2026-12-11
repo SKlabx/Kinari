@@ -8,6 +8,7 @@ import { ProjectSelect } from '../../projects/ProjectSelect';
 import { PRIORITY_LABELS } from '../labels';
 import { PostponeButton } from '../PostponeButton';
 import { saveTaskPatch } from '../taskActions';
+import { ColorField } from './ColorField';
 import { RecurrenceField } from './RecurrenceField';
 import { TagField } from './TagField';
 
@@ -166,6 +167,8 @@ export function TaskProperties({ task, statuses, tags }: TaskPropertiesProps) {
         />
 
         <RecurrenceField task={task} onSave={save} />
+
+        <ColorField task={task} onSave={save} />
 
         <PropertyRow label="プロジェクト" htmlFor={projectId}>
           <ProjectSelect

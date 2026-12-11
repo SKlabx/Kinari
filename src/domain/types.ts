@@ -87,6 +87,8 @@ export interface Task {
   recurrenceSourceId: ID | null;
   /** Inbox にあり、まだ仕分けていない */
   inbox: boolean;
+  /** カレンダー・タイムラインの帯の色。null は自動（タスクごとに決まった色） */
+  color: ColorToken | null;
 }
 
 export interface StatusDef {

@@ -49,6 +49,7 @@ function task(id: string, projectId: string | null, statusId = 'todo'): Task {
     recurrence: null,
     recurrenceSourceId: null,
     inbox: false,
+    color: null,
   };
 }
 

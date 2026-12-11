@@ -33,7 +33,8 @@ import {
   timelineDays,
   type TimelineRange,
 } from '../../../domain/timeline';
-import type { ColorToken, DateOnly, Project, StatusDef, Task } from '../../../domain/types';
+import { taskColor } from '../../../domain/taskColor';
+import type { DateOnly, Project, StatusDef, Task } from '../../../domain/types';
 import { COLOR_STYLES } from '../../../lib/colors';
 import { cx } from '../../../lib/cx';
 import { parseDateOnly, toDateOnly } from '../../../lib/date';
@@ -114,12 +115,11 @@ const collisionDetection: CollisionDetection = (args) => {
   return hits.length > 0 ? hits : closestCenter(args);
 };
 
-/** 帯の見た目。プロジェクトの行ではプロジェクトの色、「プロジェクトなし」ではステータスの色 */
-function barClass(task: Task, statuses: readonly StatusDef[], color: ColorToken | null) {
-  const status = statuses.find((s) => s.id === task.statusId);
+/** 帯の見た目。色はタスクごと（選んだ色か、自動の色） */
+function barClass(task: Task, statuses: readonly StatusDef[]) {
   return cx(
     'flex h-6 min-w-0 items-center truncate rounded px-1.5 text-left text-xs font-medium',
-    COLOR_STYLES[color ?? status?.color ?? 'gray'].bar,
+    COLOR_STYLES[taskColor(task)].bar,
     isTaskDone(task, statuses) && 'line-through opacity-60',
   );
 }
@@ -199,7 +199,6 @@ function ResizeHandle({
 function TaskBar({
   segment,
   statuses,
-  color,
   hintId,
   onOpen,
   onNudge,
@@ -207,8 +206,6 @@ function TaskBar({
 }: {
   segment: WeekSegment;
   statuses: readonly StatusDef[];
-  /** 帯の色（プロジェクトの色。null ならステータスの色） */
-  color: ColorToken | null;
   /** 操作の説明の id */
   hintId: string;
   onOpen: (id: string) => void;
@@ -276,7 +273,7 @@ function TaskBar({
             onOpen(task.id);
           }}
           className={cx(
-            barClass(task, statuses, color),
+            barClass(task, statuses),
             'cursor-grab hover:brightness-95 active:cursor-grabbing',
             segment.continuesBefore && 'rounded-l-none',
             segment.continuesAfter && 'rounded-r-none',
@@ -755,7 +752,6 @@ export function TaskTimelineView({
                       key={segment.task.id}
                       segment={segment}
                       statuses={statuses}
-                      color={row.project?.color ?? null}
                       hintId={hintId}
                       onOpen={openTask}
                       onNudge={nudge}
@@ -771,11 +767,7 @@ export function TaskTimelineView({
           {activeTask && (
             <div
               className={cx(
-                barClass(
-                  activeTask,
-                  statuses,
-                  projects.find((p) => p.id === activeTask.projectId)?.color ?? null,
-                ),
+                barClass(activeTask, statuses),
                 'shadow-lg ring-1 ring-ai/40',
               )}
             >

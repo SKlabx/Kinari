@@ -65,6 +65,7 @@ export const taskSchema = z.object({
   recurrence: recurrenceSchema.nullable(),
   recurrenceSourceId: id.nullable(),
   inbox: z.boolean(),
+  color: z.enum(COLOR_TOKENS).nullable(),
 });
 
 export const statusSchema = z.object({

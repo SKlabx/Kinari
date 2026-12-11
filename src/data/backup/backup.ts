@@ -79,6 +79,17 @@ const BACKUP_MIGRATIONS: Partial<Record<number, (data: unknown) => unknown>> = {
     delete rest.triageStages;
     return rest;
   },
+  // v4 → v5：タスクに帯の色を足す（既存のタスクは自動）
+  4: (data) => {
+    if (typeof data !== 'object' || data === null) return data;
+    const rest: Record<string, unknown> = { ...data };
+    const tasks = Array.isArray(rest.tasks)
+      ? rest.tasks.map((task: unknown) =>
+          typeof task === 'object' && task !== null ? { color: null, ...task } : task,
+        )
+      : rest.tasks;
+    return { ...rest, tasks };
+  },
 };
 
 function migrateBackupData(data: unknown, fromVersion: number): unknown {

@@ -24,6 +24,7 @@ function task(id: string, parentId: string | null = null): Task {
     recurrence: null,
     recurrenceSourceId: null,
     inbox: false,
+    color: null,
   };
 }
 

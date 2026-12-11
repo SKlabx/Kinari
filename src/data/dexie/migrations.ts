@@ -5,7 +5,7 @@ import type Dexie from 'dexie';
  * データ構造を変えるときは、既存の version() を書き換えずに新しい version() を追加し、
  * 必要なら .upgrade() で既存データを変換する。追加したらテストも書く。
  */
-export const SCHEMA_VERSION = 4;
+export const SCHEMA_VERSION = 5;
 
 export function applyMigrations(db: Dexie): void {
   // v1：初期スキーマ
@@ -47,4 +47,16 @@ export function applyMigrations(db: Dexie): void {
 
   // v4：仕分けを固定の判定フローにしたので、仕分けの段階（triageStages）をなくす
   db.version(4).stores({ triageStages: null });
+
+  // v5：タスクに帯の色（tasks.color）を足す。既存のタスクは自動（null）
+  db.version(5)
+    .stores({})
+    .upgrade((tx) =>
+      tx
+        .table('tasks')
+        .toCollection()
+        .modify((task: Record<string, unknown>) => {
+          task.color ??= null;
+        }),
+    );
 }

@@ -4,6 +4,7 @@ import { validateRecurrence } from './recurrence';
 import { sortByOrder } from './order';
 import {
   PRIORITIES,
+  type ColorToken,
   type DateOnly,
   type ID,
   type Priority,
@@ -33,6 +34,7 @@ export type TaskEditableFields = Pick<
   | 'order'
   | 'recurrence'
   | 'inbox'
+  | 'color'
 >;
 
 /** 部分更新。undefined の項目は変更しない。null は「値を消す」 */
@@ -56,6 +58,8 @@ export interface NewTaskInput {
   recurrenceSourceId?: ID | null;
   /** Inbox に入れる（まだ仕分けていない） */
   inbox?: boolean;
+  /** 帯の色（省略すると自動） */
+  color?: ColorToken | null;
 }
 
 export interface BuildTaskContext {
@@ -156,6 +160,7 @@ export function buildTask(input: NewTaskInput, context: BuildTaskContext): Task 
     order: context.order,
     recurrence: input.recurrence ?? null,
     inbox: input.inbox ?? false,
+    color: input.color ?? null,
   });
   return {
     id: context.id,
@@ -184,6 +189,7 @@ function editableFieldsOf(task: Task): TaskEditableFields {
     order: task.order,
     recurrence: task.recurrence,
     inbox: task.inbox,
+    color: task.color,
   };
 }
 

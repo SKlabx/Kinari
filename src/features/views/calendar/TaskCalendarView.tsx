@@ -33,6 +33,7 @@ import {
   type WeekSegment,
 } from '../../../domain/calendar';
 import { isTaskDone } from '../../../domain/task';
+import { taskColor } from '../../../domain/taskColor';
 import type { DateOnly, StatusDef, Task } from '../../../domain/types';
 import { COLOR_STYLES } from '../../../lib/colors';
 import { cx } from '../../../lib/cx';
@@ -156,10 +157,9 @@ function DayCell({
 }
 
 function barClass(task: Task, statuses: readonly StatusDef[]) {
-  const status = statuses.find((s) => s.id === task.statusId);
   return cx(
     'flex h-6 min-w-0 items-center truncate rounded px-1.5 text-left text-xs font-medium',
-    COLOR_STYLES[status?.color ?? 'gray'].bar,
+    COLOR_STYLES[taskColor(task)].bar,
     isTaskDone(task, statuses) && 'line-through opacity-60',
   );
 }

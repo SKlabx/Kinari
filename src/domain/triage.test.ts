@@ -35,6 +35,7 @@ function task(id: string, overrides: Partial<Task> = {}): Task {
     recurrence: null,
     recurrenceSourceId: null,
     inbox: true,
+    color: null,
     ...overrides,
   };
 }

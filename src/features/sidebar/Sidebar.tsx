@@ -291,7 +291,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
             onNavigate?.();
             openQuickAdd();
           }}
-          className="mb-2 flex min-h-9 w-full items-center gap-2.5 rounded-md bg-ai/20 px-3 text-sm font-medium text-ai shadow-md ring-1 ring-ai/30 transition-[background-color,box-shadow] hover:bg-ai/25 hover:shadow-lg"
+          className="mb-2 flex min-h-9 w-full items-center gap-2.5 rounded-md bg-[#9fc5e8] px-3 text-sm font-medium text-[#1e3a5f] transition-colors hover:bg-[#8dbae3]"
         >
           <Plus aria-hidden="true" className="size-4 shrink-0" />
           <span>新しいタスク</span>

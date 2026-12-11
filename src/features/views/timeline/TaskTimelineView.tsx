@@ -334,12 +334,8 @@ export function TaskTimelineView({
     const keys = new Set(rows.map((row) => row.key));
     const map = new Map<string, Task[]>(rows.map((row) => [row.key, []]));
     for (const task of tasks) {
-      const key =
-        projectId !== null
-          ? projectId
-          : task.projectId !== null && keys.has(task.projectId)
-            ? task.projectId
-            : NO_PROJECT;
+      const own = task.projectId !== null && keys.has(task.projectId) ? task.projectId : NO_PROJECT;
+      const key = projectId ?? own;
       map.get(key)?.push(task);
     }
     return map;

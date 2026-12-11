@@ -47,9 +47,14 @@ function MobileHeader() {
         </Dialog.Portal>
       </Dialog.Root>
       <span className="flex-1 font-semibold tracking-wide text-ink">Kinari</span>
-      <Button variant="ghost" aria-label="新しいタスク" className="px-2" onClick={() => {
+      <Button
+        variant="ghost"
+        aria-label="新しいタスク"
+        className="px-2"
+        onClick={() => {
           openQuickAdd();
-        }}>
+        }}
+      >
         <Plus aria-hidden="true" className="size-5" />
       </Button>
     </header>

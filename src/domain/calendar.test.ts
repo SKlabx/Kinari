@@ -44,7 +44,15 @@ describe('calendarWeeks', () => {
 
   it('週表示は、その日を含む 1 週', () => {
     expect(calendarWeeks('2026-12-10', 'week')).toEqual([
-      ['2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12'],
+      [
+        '2026-12-06',
+        '2026-12-07',
+        '2026-12-08',
+        '2026-12-09',
+        '2026-12-10',
+        '2026-12-11',
+        '2026-12-12',
+      ],
     ]);
   });
 });
@@ -79,7 +87,9 @@ describe('taskSpan', () => {
       end: '2026-12-12',
     });
     expect(taskSpan(task('e'))).toBeNull();
-    expect(undatedTasks([task('e'), task('f', { dueDate: '2026-12-01' })]).map((t) => t.id)).toEqual(['e']);
+    expect(
+      undatedTasks([task('e'), task('f', { dueDate: '2026-12-01' })]).map((t) => t.id),
+    ).toEqual(['e']);
   });
 });
 
@@ -118,9 +128,11 @@ describe('moveTaskDates', () => {
       startDate: '2026-12-11',
       dueDate: '2026-12-13',
     });
-    expect(moveTaskDates(task('b', { dueDate: '2026-12-31' }), '2026-12-31', '2027-01-02')).toEqual({
-      startDate: null,
-      dueDate: '2027-01-02',
-    });
+    expect(moveTaskDates(task('b', { dueDate: '2026-12-31' }), '2026-12-31', '2027-01-02')).toEqual(
+      {
+        startDate: null,
+        dueDate: '2027-01-02',
+      },
+    );
   });
 });

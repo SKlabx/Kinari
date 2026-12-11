@@ -273,7 +273,8 @@ export function TaskCalendarView({ tasks, statuses, label }: TaskCalendarViewPro
       over
         ? `「${nameOf(active.id)}」を${dayLabel(String(over.id))}に置きました。`
         : `「${nameOf(active.id)}」を元の日付に戻しました。`,
-    onDragCancel: ({ active }) => `移動を取り消し、「${nameOf(active.id)}」を元の日付に戻しました。`,
+    onDragCancel: ({ active }) =>
+      `移動を取り消し、「${nameOf(active.id)}」を元の日付に戻しました。`,
   };
 
   function handleDragStart({ active }: DragStartEvent) {
@@ -411,10 +412,7 @@ export function TaskCalendarView({ tasks, statuses, label }: TaskCalendarViewPro
               <div
                 key={week[0]}
                 style={style}
-                className={cx(
-                  'grid grid-cols-7',
-                  mode === 'month' ? 'min-h-24' : 'min-h-72',
-                )}
+                className={cx('grid grid-cols-7', mode === 'month' ? 'min-h-24' : 'min-h-72')}
               >
                 {week.map((date, column) => (
                   <DayCell

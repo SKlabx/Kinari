@@ -142,6 +142,17 @@ export function TaskProperties({ task, statuses, tags }: TaskPropertiesProps) {
         </PropertyRow>
 
         <DateTimeInputs
+          label="開始日"
+          date={task.startDate}
+          time={task.startTime}
+          onDateChange={(startDate) => {
+            save(startDate === null ? { startDate, startTime: null } : { startDate });
+          }}
+          onTimeChange={(startTime) => {
+            save({ startTime });
+          }}
+        />
+        <DateTimeInputs
           label="期日"
           date={task.dueDate}
           time={task.dueTime}
@@ -151,17 +162,6 @@ export function TaskProperties({ task, statuses, tags }: TaskPropertiesProps) {
           }}
           onTimeChange={(dueTime) => {
             save({ dueTime });
-          }}
-        />
-        <DateTimeInputs
-          label="開始日"
-          date={task.startDate}
-          time={task.startTime}
-          onDateChange={(startDate) => {
-            save(startDate === null ? { startDate, startTime: null } : { startDate });
-          }}
-          onTimeChange={(startTime) => {
-            save({ startTime });
           }}
         />
 

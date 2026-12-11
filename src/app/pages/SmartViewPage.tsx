@@ -2,6 +2,7 @@ import { CalendarCheck, CalendarRange, PartyPopper } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { PageHeader } from '../../components/PageHeader';
 import { EmptyState } from '../../components/ui/States';
+import type { CalendarMode } from '../../domain/calendar';
 import { EMPTY_QUERY } from '../../domain/query';
 import { SMART_VIEW_LABELS, SMART_VIEW_SELECTORS, type SmartViewId } from '../../domain/smartViews';
 import { AddTaskButton } from '../../features/tasks/AddTaskButton';
@@ -36,6 +37,12 @@ const EMPTY: Record<SmartViewId, { icon: ReactNode; title: string; description: 
   },
 };
 
+/** カレンダーで選べる範囲。「今日」「今週」は月表示をなくし、1 日と週だけにする */
+const CALENDAR_MODES: Partial<Record<SmartViewId, readonly CalendarMode[]>> = {
+  today: ['day', 'week'],
+  week: ['week', 'day'],
+};
+
 /** 「今日」「今週」「期限切れ」のスマートビュー。表示形式と列は「すべてのタスク」と共通 */
 export function SmartViewPage({ view }: { view: SmartViewId }) {
   const prefs = useDisplayPrefs();
@@ -52,7 +59,7 @@ export function SmartViewPage({ view }: { view: SmartViewId }) {
   return (
     <PageContainer>
       <PageHeader title={label} description={DESCRIPTIONS[view]} actions={<AddTaskButton />} />
-      <div role="group" aria-label="表示の設定" className="mb-5 flex flex-wrap items-center gap-2">
+      <div role="group" aria-label="表示の設定" className="mb-3 flex flex-wrap items-center gap-2">
         <LayoutSwitcher value={settings.layout} onChange={prefs.setLayout} />
         {settings.layout === 'table' && (
           <ColumnsMenu value={settings.visibleColumns} onChange={prefs.setVisibleColumns} />
@@ -62,6 +69,7 @@ export function SmartViewPage({ view }: { view: SmartViewId }) {
         settings={settings}
         label={label}
         select={SMART_VIEW_SELECTORS[view]}
+        calendarModes={CALENDAR_MODES[view]}
         emptyState={
           <EmptyState icon={empty.icon} title={empty.title} description={empty.description} />
         }

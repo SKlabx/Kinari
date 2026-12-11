@@ -20,7 +20,7 @@ import {
 } from '@dnd-kit/core';
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale/ja';
-import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Button } from '../../../components/ui/Button';
 import {
@@ -49,7 +49,13 @@ interface TaskCalendarViewProps {
   tasks: readonly Task[];
   statuses: readonly StatusDef[];
   label: string;
+  /** 切り替えられる範囲。先頭が最初の表示（「今日」「今週」は 1 日と週だけ） */
+  modes?: readonly CalendarMode[];
 }
+
+const MODE_LABELS: Record<CalendarMode, string> = { month: '月', week: '週', day: '1日' };
+const MODE_UNITS: Record<CalendarMode, string> = { month: '月', week: '週', day: '日' };
+const DEFAULT_MODES: readonly CalendarMode[] = ['month', 'week'];
 
 function displayTitle(task: Task): string {
   return task.title === '' ? '無題' : task.title;
@@ -101,11 +107,14 @@ const coordinateGetter: KeyboardCoordinateGetter = (event, { currentCoordinates,
 function DayCell({
   date,
   column,
+  last,
   outside,
   today,
 }: {
   date: DateOnly;
   column: number;
+  /** 右端の列（右の線を引かない） */
+  last: boolean;
   outside: boolean;
   today: boolean;
 }) {
@@ -116,31 +125,31 @@ function DayCell({
       ref={setNodeRef}
       style={{ gridColumn: column + 1, gridRow: '1 / -1' }}
       className={cx(
-        'group/day relative flex items-start justify-between border-b border-line/70 p-1',
-        column < 6 && 'border-r',
+        'relative border-b border-line/70',
+        !last && 'border-r',
         outside && 'bg-paper-sunken/50',
         isOver && 'bg-ai-soft',
       )}
     >
-      <span
-        className={cx(
-          'inline-flex size-6 items-center justify-center rounded-full text-xs tabular-nums',
-          today ? 'bg-ai font-medium text-on-ai' : outside ? 'text-ink-muted' : 'text-ink',
-        )}
-      >
-        <span className="sr-only">{dayLabel(date)}</span>
-        <span aria-hidden="true">{String(day)}</span>
-      </span>
+      {/* 日付の場所（予定の帯以外）を押すと、その日が期日のタスクを追加する */}
       <button
         type="button"
         aria-label={`${dayLabel(date)}にタスクを追加`}
+        title="クリックしてタスクを追加"
         onClick={() => {
           openQuickAdd({ dueDate: date });
         }}
-        className="inline-flex size-6 items-center justify-center rounded text-ink-muted opacity-0 group-hover/day:opacity-100 hover:bg-paper-sunken hover:text-ink focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+        className="absolute inset-0 block size-full cursor-pointer transition-colors hover:bg-paper-sunken/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ai"
+      />
+      <span
+        aria-hidden="true"
+        className={cx(
+          'pointer-events-none relative m-1 inline-flex size-6 items-center justify-center rounded-full text-xs tabular-nums',
+          today ? 'bg-ai font-medium text-on-ai' : outside ? 'text-ink-muted' : 'text-ink',
+        )}
       >
-        <Plus aria-hidden="true" className="size-3.5" />
-      </button>
+        {String(day)}
+      </span>
     </div>
   );
 }
@@ -221,12 +230,17 @@ function TaskBar({
 }
 
 /** 月・週のカレンダー。期日の日に置き、開始日があれば帯で表示する。ドラッグで日付を動かせる */
-export function TaskCalendarView({ tasks, statuses, label }: TaskCalendarViewProps) {
+export function TaskCalendarView({
+  tasks,
+  statuses,
+  label,
+  modes = DEFAULT_MODES,
+}: TaskCalendarViewProps) {
   const repositories = useRepositories();
   const { openTask } = useTaskPanel();
   const now = useNow();
   const today = toDateOnly(now);
-  const [mode, setMode] = useState<CalendarMode>('month');
+  const [mode, setMode] = useState<CalendarMode>(modes[0] ?? 'month');
   const [anchor, setAnchor] = useState<DateOnly>(today);
   const [activeTaskId, setActiveTaskId] = useState<string | null>(null);
   // 掴んだときにポインター（キーボードなら帯）の下にあった日
@@ -241,12 +255,15 @@ export function TaskCalendarView({ tasks, statuses, label }: TaskCalendarViewPro
   const title =
     mode === 'month'
       ? format(anchorDate, 'yyyy年M月', { locale: ja })
-      : `${format(parseDateOnly(firstWeek[0] ?? anchor), 'yyyy年M月d日', { locale: ja })}〜${format(
+      : mode === 'day'
+        ? format(anchorDate, 'yyyy年M月d日(E)', { locale: ja })
+        : `${format(parseDateOnly(firstWeek[0] ?? anchor), 'yyyy年M月d日', { locale: ja })}〜${format(
           parseDateOnly(firstWeek[6] ?? anchor),
           'M月d日',
           { locale: ja },
         )}`;
-  const unit = mode === 'month' ? '月' : '週';
+  const unit = MODE_UNITS[mode];
+  const columns = firstWeek.length;
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
@@ -345,7 +362,7 @@ export function TaskCalendarView({ tasks, statuses, label }: TaskCalendarViewPro
           aria-label="カレンダーの範囲"
           className="ml-auto flex gap-0.5 rounded-md bg-paper-sunken p-0.5"
         >
-          {(['month', 'week'] as const).map((value) => (
+          {modes.map((value) => (
             <button
               key={value}
               type="button"
@@ -360,7 +377,7 @@ export function TaskCalendarView({ tasks, statuses, label }: TaskCalendarViewPro
                   : 'text-ink-muted hover:text-ink',
               )}
             >
-              {value === 'month' ? '月' : '週'}
+              {MODE_LABELS[value]}
             </button>
           ))}
         </div>
@@ -391,34 +408,44 @@ export function TaskCalendarView({ tasks, statuses, label }: TaskCalendarViewPro
         >
           <div
             aria-hidden="true"
-            className="grid grid-cols-7 border-b border-line text-center text-xs text-ink-muted"
+            style={{ gridTemplateColumns: `repeat(${String(columns)}, minmax(0, 1fr))` }}
+            className="grid border-b border-line text-center text-xs text-ink-muted"
           >
-            {WEEKDAYS.map((day, i) => (
-              <div
-                key={day}
-                className={cx('py-1.5', i === 0 && 'text-red-700', i === 6 && 'text-sky-700')}
-              >
-                {day}
-              </div>
-            ))}
+            {firstWeek.map((date) => {
+              const weekday = parseDateOnly(date).getDay();
+              return (
+                <div
+                  key={date}
+                  className={cx(
+                    'py-1.5',
+                    weekday === 0 && 'text-red-700',
+                    weekday === 6 && 'text-sky-700',
+                  )}
+                >
+                  {WEEKDAYS[weekday]}
+                </div>
+              );
+            })}
           </div>
           {weeks.map((week, weekIndex) => {
             const segments = layouts[weekIndex] ?? [];
             const lanes = segments.reduce((max, s) => Math.max(max, s.lane + 1), 0);
             const style: CSSProperties = {
-              gridTemplateRows: `2rem repeat(${String(lanes)}, auto) minmax(${mode === 'week' ? '12rem' : '1.5rem'}, 1fr)`,
+              gridTemplateColumns: `repeat(${String(columns)}, minmax(0, 1fr))`,
+              gridTemplateRows: `2rem repeat(${String(lanes)}, auto) minmax(${mode === 'month' ? '1.5rem' : '12rem'}, 1fr)`,
             };
             return (
               <div
                 key={week[0]}
                 style={style}
-                className={cx('grid grid-cols-7', mode === 'month' ? 'min-h-24' : 'min-h-72')}
+                className={cx('grid', mode === 'month' ? 'min-h-24' : 'min-h-72')}
               >
                 {week.map((date, column) => (
                   <DayCell
                     key={date}
                     date={date}
                     column={column}
+                    last={column === columns - 1}
                     outside={mode === 'month' && parseDateOnly(date).getMonth() !== month}
                     today={date === today}
                   />
@@ -429,7 +456,7 @@ export function TaskCalendarView({ tasks, statuses, label }: TaskCalendarViewPro
                     segment={segment}
                     weekIndex={weekIndex}
                     statuses={statuses}
-                    showTime={mode === 'week'}
+                    showTime={mode !== 'month'}
                     onOpen={openTask}
                   />
                 ))}

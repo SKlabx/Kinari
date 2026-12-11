@@ -59,6 +59,14 @@ describe('calendarWeeks', () => {
   });
 });
 
+describe('1 日表示', () => {
+  it('その日だけを表示し、1 日ずつ動かす', () => {
+    expect(calendarWeeks('2026-12-10', 'day')).toEqual([['2026-12-10']]);
+    expect(shiftAnchor('2026-12-31', 'day', 1)).toBe('2027-01-01');
+    expect(shiftAnchor('2026-12-10', 'day', -1)).toBe('2026-12-09');
+  });
+});
+
 describe('shiftAnchor', () => {
   it('月は 1 日へ、週は 7 日ずつ動かす', () => {
     expect(shiftAnchor('2026-01-31', 'month', 1)).toBe('2026-02-01');

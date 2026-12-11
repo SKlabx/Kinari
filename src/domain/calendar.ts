@@ -9,10 +9,11 @@ import {
 import { parseDateOnly, toDateOnly, WEEK_STARTS_ON } from '../lib/date';
 import type { DateOnly, Task } from './types';
 
-export type CalendarMode = 'month' | 'week';
+export type CalendarMode = 'month' | 'week' | 'day';
 
-/** カレンダーに表示する週（日曜始まり）。1 週は 7 日の日付 */
+/** カレンダーに表示する週（日曜始まり）。1 週は 7 日の日付。1 日表示はその日だけ */
 export function calendarWeeks(anchor: DateOnly, mode: CalendarMode): DateOnly[][] {
+  if (mode === 'day') return [[anchor]];
   const date = parseDateOnly(anchor);
   const first =
     mode === 'month'
@@ -29,9 +30,10 @@ export function calendarWeeks(anchor: DateOnly, mode: CalendarMode): DateOnly[][
   return weeks;
 }
 
-/** 前・次の月（週）の基準日 */
+/** 前・次の月（週・日）の基準日 */
 export function shiftAnchor(anchor: DateOnly, mode: CalendarMode, step: number): DateOnly {
   const date = parseDateOnly(anchor);
+  if (mode === 'day') return toDateOnly(addDays(date, step));
   if (mode === 'week') return toDateOnly(addDays(date, step * 7));
   return toDateOnly(new Date(date.getFullYear(), date.getMonth() + step, 1));
 }

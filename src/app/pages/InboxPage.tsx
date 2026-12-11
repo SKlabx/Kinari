@@ -163,7 +163,7 @@ function TriageCard({
         <ol aria-label="これまでの回答" className="mt-4 space-y-1 text-xs text-ink-muted">
           {answered.map((id) => (
             <li key={id} className="flex items-start gap-1.5">
-              <Check aria-hidden="true" className="mt-0.5 size-3 shrink-0 text-ai" />
+              <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-ai" />
               <span>
                 {`${TRIAGE_QUESTIONS[id].text} → `}
                 <span className="font-medium text-ink">{answers[id] ? 'はい' : 'いいえ'}</span>

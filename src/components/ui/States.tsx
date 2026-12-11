@@ -15,7 +15,7 @@ export function LoadingState({ label = '読み込み中…' }: LoadingStateProps
       role="status"
       className="flex items-center justify-center gap-3 py-16 text-sm text-ink-muted"
     >
-      <LoaderCircle aria-hidden="true" className="size-5 animate-spin motion-reduce:animate-none" />
+      <LoaderCircle aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />
       <span>{label}</span>
     </div>
   );
@@ -51,7 +51,7 @@ export function EmptyState({ icon, title, description, action }: EmptyStateProps
   return (
     <div className="mx-auto flex max-w-md flex-col items-center py-20 text-center">
       {icon && (
-        <div aria-hidden="true" className="text-ink-muted/70 [&_svg]:size-10">
+        <div aria-hidden="true" className="text-ink-muted/70 [&_svg]:size-8">
           {icon}
         </div>
       )}

@@ -145,7 +145,7 @@ export function TaskRow({ row, statuses, now, onOpen }: TaskRowProps) {
                   overdue ? 'font-medium text-red-700' : 'text-ink-muted',
                 )}
               >
-                <CalendarDays aria-hidden="true" className="size-3.5" />
+                <CalendarDays aria-hidden="true" className="size-4.5" />
                 {formatDue(task.dueDate, task.dueTime, now)}
                 {overdue && <span className="sr-only">（期限切れ）</span>}
               </span>

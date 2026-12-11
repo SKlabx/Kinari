@@ -83,7 +83,7 @@ export function TagField({ task, tags, labelId }: TagFieldProps) {
                 }}
                 className="inline-flex size-5 items-center justify-center rounded hover:bg-ink/10"
               >
-                <X aria-hidden="true" className="size-3" />
+                <X aria-hidden="true" className="size-4" />
               </button>
             </li>
           ))}
@@ -128,7 +128,7 @@ export function TagField({ task, tags, labelId }: TagFieldProps) {
               }}
               className="inline-flex items-center gap-1 rounded border border-dashed border-line px-2 py-0.5 text-xs text-ink-muted hover:text-ink"
             >
-              <Plus aria-hidden="true" className="size-3" />
+              <Plus aria-hidden="true" className="size-4" />
               {`「${trimmed}」を新しく作る`}
             </button>
           )}

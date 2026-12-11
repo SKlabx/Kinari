@@ -28,7 +28,7 @@ function MobileHeader() {
       <Dialog.Root open={open} onOpenChange={setOpen}>
         <Dialog.Trigger asChild>
           <Button variant="ghost" aria-label="メニューを開く" className="px-2">
-            <Menu aria-hidden="true" className="size-5" />
+            <Menu aria-hidden="true" className="size-4" />
           </Button>
         </Dialog.Trigger>
         <Dialog.Portal>
@@ -44,7 +44,7 @@ function MobileHeader() {
                 aria-label="メニューを閉じる"
                 className="absolute top-3 right-3 px-2"
               >
-                <X aria-hidden="true" className="size-5" />
+                <X aria-hidden="true" className="size-4" />
               </Button>
             </Dialog.Close>
             <Sidebar
@@ -67,7 +67,7 @@ function MobileHeader() {
           openQuickAdd();
         }}
       >
-        <Plus aria-hidden="true" className="size-5" />
+        <Plus aria-hidden="true" className="size-4" />
       </Button>
     </header>
   );

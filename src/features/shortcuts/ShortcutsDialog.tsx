@@ -44,7 +44,7 @@ export function ShortcutsDialog() {
             </Dialog.Title>
             <Dialog.Close asChild>
               <Button variant="ghost" aria-label="閉じる" className="px-2">
-                <X aria-hidden="true" className="size-5" />
+                <X aria-hidden="true" className="size-4" />
               </Button>
             </Dialog.Close>
           </div>

@@ -32,14 +32,14 @@ export function ColorField({ task, onSave }: { task: Task; onSave: (patch: TaskP
         <span className="sr-only">{label}</span>
         <span
           aria-hidden="true"
-          className={cx('absolute inset-0.5 rounded-full', COLOR_STYLES[color].bar)}
+          className={cx(
+            'absolute inset-0.5 rounded-full',
+            COLOR_STYLES[color].bar,
+            // 自動は文字を出さず、点線の縁で見分ける（名前は読み上げとツールチップで伝える）
+            value === null && 'outline-1 outline-offset-1 outline-ink/50 outline-dashed',
+          )}
         />
-        {value === null && (
-          <span aria-hidden="true" className="relative text-[10px] font-medium text-[#27272a]">
-            自動
-          </span>
-        )}
-        {checked && value !== null && (
+        {checked && (
           <Check aria-hidden="true" className="relative size-3.5 text-[#27272a]" />
         )}
       </label>

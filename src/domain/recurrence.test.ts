@@ -42,9 +42,21 @@ describe('nextOccurrence', () => {
   });
 
   it('毎月 第2火曜・最終金曜', () => {
-    const secondTue: Recurrence = { frequency: 'monthly', interval: 1, by: 'weekday', week: 2, weekday: 2 };
+    const secondTue: Recurrence = {
+      frequency: 'monthly',
+      interval: 1,
+      by: 'weekday',
+      week: 2,
+      weekday: 2,
+    };
     expect(nextOccurrence(secondTue, '2026-12-08')).toBe('2027-01-12');
-    const lastFri: Recurrence = { frequency: 'monthly', interval: 1, by: 'weekday', week: -1, weekday: 5 };
+    const lastFri: Recurrence = {
+      frequency: 'monthly',
+      interval: 1,
+      by: 'weekday',
+      week: -1,
+      weekday: 5,
+    };
     expect(nextOccurrence(lastFri, '2026-12-25')).toBe('2027-01-29');
   });
 
@@ -111,7 +123,9 @@ describe('プリセットと説明', () => {
 
   it('説明の文', () => {
     expect(describeRecurrence({ frequency: 'daily', interval: 2 })).toBe('2 日ごと');
-    expect(describeRecurrence({ frequency: 'weekly', interval: 1, weekdays: [1, 4] })).toBe('毎週 月・木');
+    expect(describeRecurrence({ frequency: 'weekly', interval: 1, weekdays: [1, 4] })).toBe(
+      '毎週 月・木',
+    );
     expect(describeRecurrence(presetRecurrence('weekdays', '2026-12-08'))).toBe('平日（月〜金）');
     expect(
       describeRecurrence({ frequency: 'monthly', interval: 1, by: 'weekday', week: 2, weekday: 2 }),

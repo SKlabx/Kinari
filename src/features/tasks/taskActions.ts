@@ -51,7 +51,9 @@ export function saveTaskPatch(
 ): void {
   repositories.tasks
     .update(id, patch)
-    .then((updated) => (patch.statusId === undefined ? undefined : announceNextOccurrence(repositories, updated)))
+    .then((updated) =>
+      patch.statusId === undefined ? undefined : announceNextOccurrence(repositories, updated),
+    )
     .catch((error: unknown) => {
       reportActionError(error, fallback);
     });

@@ -71,7 +71,10 @@ export function createTaskRepository(db: KinariDB, deps: RepositoryDeps): TaskRe
    * 完了を取り消したとき：作った次回分がまだ手つかずなら消して、ルールを戻す
    * （次回分を編集・完了していたら、そちらを残す）
    */
-  async function withdrawNextOccurrence(undone: Task, statuses: readonly StatusDef[]): Promise<Task> {
+  async function withdrawNextOccurrence(
+    undone: Task,
+    statuses: readonly StatusDef[],
+  ): Promise<Task> {
     if (undone.recurrence !== null) return undone;
     const following = await db.tasks.filter((t) => t.recurrenceSourceId === undone.id).first();
     if (

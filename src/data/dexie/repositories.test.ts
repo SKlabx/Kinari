@@ -137,7 +137,11 @@ describe('繰り返しタスク', () => {
   it('完了を取り消すと、手つかずの次回分は消えてルールが戻る', async () => {
     const done = await statusByName('完了');
     const todo = await statusByName('未着手');
-    const task = await repos.tasks.create({ title: '水やり', dueDate: '2026-12-01', recurrence: weekly });
+    const task = await repos.tasks.create({
+      title: '水やり',
+      dueDate: '2026-12-01',
+      recurrence: weekly,
+    });
     await repos.tasks.update(task.id, { statusId: done.id });
     expect(await repos.tasks.list()).toHaveLength(2);
 
@@ -150,7 +154,11 @@ describe('繰り返しタスク', () => {
   it('次回分を編集したあとなら、完了を取り消しても残す', async () => {
     const done = await statusByName('完了');
     const todo = await statusByName('未着手');
-    const task = await repos.tasks.create({ title: '水やり', dueDate: '2026-12-01', recurrence: weekly });
+    const task = await repos.tasks.create({
+      title: '水やり',
+      dueDate: '2026-12-01',
+      recurrence: weekly,
+    });
     await repos.tasks.update(task.id, { statusId: done.id });
     const following = (await repos.tasks.list()).find((t) => t.recurrenceSourceId === task.id);
     if (!following) throw new Error('次回分がありません');

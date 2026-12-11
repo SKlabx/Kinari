@@ -11,7 +11,13 @@ import {
 
 export const MAX_RECURRENCE_INTERVAL = 99;
 export const WEEKDAY_LABELS = ['日', '月', '火', '水', '木', '金', '土'] as const;
-const WEEK_LABELS: Record<WeekOfMonth, string> = { 1: '第1', 2: '第2', 3: '第3', 4: '第4', [-1]: '最終' };
+const WEEK_LABELS: Record<WeekOfMonth, string> = {
+  1: '第1',
+  2: '第2',
+  3: '第3',
+  4: '第4',
+  [-1]: '最終',
+};
 
 function daysInMonth(year: number, monthIndex: number): number {
   return new Date(year, monthIndex + 1, 0).getDate();
@@ -28,7 +34,12 @@ function clampedDate(year: number, monthIndex: number, day: number): Date {
 }
 
 /** その月の「第 n ◯曜日」（-1 は最終） */
-function nthWeekdayOfMonth(year: number, monthIndex: number, week: WeekOfMonth, weekday: Weekday): Date {
+function nthWeekdayOfMonth(
+  year: number,
+  monthIndex: number,
+  week: WeekOfMonth,
+  weekday: Weekday,
+): Date {
   const first = new Date(year, monthIndex, 1);
   const y = first.getFullYear();
   const m = first.getMonth();
@@ -58,7 +69,11 @@ export function validateRecurrence(rule: Recurrence): Recurrence {
     throw new DomainError('validation', message);
   };
   if (!RECURRENCE_FREQUENCIES.includes(rule.frequency)) fail('繰り返しの種類が正しくありません');
-  if (!Number.isInteger(rule.interval) || rule.interval < 1 || rule.interval > MAX_RECURRENCE_INTERVAL) {
+  if (
+    !Number.isInteger(rule.interval) ||
+    rule.interval < 1 ||
+    rule.interval > MAX_RECURRENCE_INTERVAL
+  ) {
     fail(`間隔は 1〜${String(MAX_RECURRENCE_INTERVAL)} で指定してください`);
   }
   const isWeekday = (n: number) => Number.isInteger(n) && n >= 0 && n <= 6;
@@ -68,7 +83,8 @@ export function validateRecurrence(rule: Recurrence): Recurrence {
       return { frequency: 'daily', interval: rule.interval };
     case 'weekly': {
       const weekdays = [...new Set(rule.weekdays)].sort((a, b) => a - b);
-      if (weekdays.length === 0 || !weekdays.every(isWeekday)) fail('曜日を 1 つ以上選んでください');
+      if (weekdays.length === 0 || !weekdays.every(isWeekday))
+        fail('曜日を 1 つ以上選んでください');
       return { frequency: 'weekly', interval: rule.interval, weekdays };
     }
     case 'monthly':
@@ -160,7 +176,8 @@ export function describeRecurrence(rule: Recurrence): string {
     case 'daily':
       return every('日', '毎日');
     case 'weekly': {
-      if (rule.interval === 1 && rule.weekdays.join() === WEEKDAYS_ONLY.join()) return '平日（月〜金）';
+      if (rule.interval === 1 && rule.weekdays.join() === WEEKDAYS_ONLY.join())
+        return '平日（月〜金）';
       const days = rule.weekdays.map((d) => WEEKDAY_LABELS[d]).join('・');
       return `${every('週', '毎週')} ${days}`;
     }
@@ -175,12 +192,7 @@ export function describeRecurrence(rule: Recurrence): string {
 
 /** 期日をもとに、選んだ種類の既定のルールを作る（画面で種類を選んだときに使う） */
 export type RecurrencePreset =
-  | 'daily'
-  | 'weekdays'
-  | 'weekly'
-  | 'monthlyDay'
-  | 'monthlyWeekday'
-  | 'yearly';
+  'daily' | 'weekdays' | 'weekly' | 'monthlyDay' | 'monthlyWeekday' | 'yearly';
 
 export function presetRecurrence(preset: RecurrencePreset, dueDate: DateOnly): Recurrence {
   const date = parseDateOnly(dueDate);
@@ -213,7 +225,9 @@ export function presetOf(rule: Recurrence): RecurrencePreset {
     case 'daily':
       return 'daily';
     case 'weekly':
-      return rule.interval === 1 && rule.weekdays.join() === WEEKDAYS_ONLY.join() ? 'weekdays' : 'weekly';
+      return rule.interval === 1 && rule.weekdays.join() === WEEKDAYS_ONLY.join()
+        ? 'weekdays'
+        : 'weekly';
     case 'monthly':
       return rule.by === 'day' ? 'monthlyDay' : 'monthlyWeekday';
     case 'yearly':

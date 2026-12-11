@@ -11,10 +11,10 @@ export interface ViewSettings {
   query: TaskQuery;
 }
 
-/** 保存したビューから表示の設定を作る（カレンダーはフェーズ2までテーブルで表示） */
+/** 保存したビューから表示の設定を作る */
 export function settingsFromView(view: View): ViewSettings {
   return {
-    layout: view.type === 'calendar' ? 'table' : view.type,
+    layout: view.type,
     visibleColumns: normalizeVisibleColumns(view.visibleColumns),
     query: parseTaskQuery({ filters: view.filters, sorts: view.sorts, groupBy: view.groupBy }),
   };

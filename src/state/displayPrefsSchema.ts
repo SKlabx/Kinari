@@ -6,9 +6,9 @@ import {
 import { EMPTY_QUERY, parseTaskQuery, type TaskQuery } from '../domain/query';
 
 /** タスクの表示形式 */
-export type TaskLayout = 'table' | 'board' | 'list';
+export type TaskLayout = 'table' | 'board' | 'list' | 'calendar';
 
-export const TASK_LAYOUTS: readonly TaskLayout[] = ['table', 'board', 'list'];
+export const TASK_LAYOUTS: readonly TaskLayout[] = ['table', 'board', 'list', 'calendar'];
 
 export interface DisplayPrefs {
   /** null は画面の幅に合わせて自動で決める */

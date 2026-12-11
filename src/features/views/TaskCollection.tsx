@@ -8,6 +8,7 @@ import { useNow } from '../../state/clock';
 import { useProjects, useStatuses, useTags, useTasks } from '../../state/liveData';
 import { AddTaskButton } from '../tasks/AddTaskButton';
 import { TaskBoardView } from './board/TaskBoardView';
+import { TaskCalendarView } from './calendar/TaskCalendarView';
 import { TaskListView } from './list/TaskListView';
 import { TaskTableView } from './table/TaskTableView';
 import type { ViewSettings } from './viewSettings';
@@ -71,6 +72,11 @@ export function TaskCollection({
     );
   }
   if (!ready || result === null) return <LoadingState />;
+
+  // カレンダーは、タスクがなくても日付を押して追加できるよう、そのまま表示する
+  if (settings.layout === 'calendar') {
+    return <TaskCalendarView tasks={result.tasks} statuses={statuses.data} label={label} />;
+  }
 
   if (result.total === 0 && !emptyState) {
     return (

@@ -19,7 +19,10 @@ import {
 import * as Popover from '@radix-ui/react-popover';
 import { addDays, format } from 'date-fns';
 import { ja } from 'date-fns/locale/ja';
-import { CaretLeftIcon as ChevronLeft, CaretRightIcon as ChevronRight } from '@phosphor-icons/react';
+import {
+  CaretLeftIcon as ChevronLeft,
+  CaretRightIcon as ChevronRight,
+} from '@phosphor-icons/react';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { layoutWeek, moveTaskDates, taskSpan, type WeekSegment } from '../../../domain/calendar';

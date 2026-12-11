@@ -1,4 +1,8 @@
-import { CalendarDotsIcon as CalendarDays, PencilSimpleIcon as Pencil, TrashIcon as Trash2 } from '@phosphor-icons/react';
+import {
+  CalendarDotsIcon as CalendarDays,
+  PencilSimpleIcon as Pencil,
+  TrashIcon as Trash2,
+} from '@phosphor-icons/react';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { ColorBadge } from '../../../components/ColorBadge';
 import { isOverdue, statusIdForCompletion } from '../../../domain/completion';

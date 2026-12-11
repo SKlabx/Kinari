@@ -20,7 +20,10 @@ import {
 } from '@dnd-kit/core';
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale/ja';
-import { CaretLeftIcon as ChevronLeft, CaretRightIcon as ChevronRight } from '@phosphor-icons/react';
+import {
+  CaretLeftIcon as ChevronLeft,
+  CaretRightIcon as ChevronRight,
+} from '@phosphor-icons/react';
 import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Button } from '../../../components/ui/Button';
 import {

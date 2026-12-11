@@ -1,5 +1,9 @@
 import * as Popover from '@radix-ui/react-popover';
-import { ArrowsDownUpIcon as ArrowUpDown, PlusIcon as Plus, XIcon as X } from '@phosphor-icons/react';
+import {
+  ArrowsDownUpIcon as ArrowUpDown,
+  PlusIcon as Plus,
+  XIcon as X,
+} from '@phosphor-icons/react';
 import { useId } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { COLUMN_LABELS } from '../../../domain/columns';

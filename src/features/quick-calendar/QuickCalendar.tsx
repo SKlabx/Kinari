@@ -1,6 +1,9 @@
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';
-import { CaretLeftIcon as ChevronLeft, CaretRightIcon as ChevronRight } from '@phosphor-icons/react';
+import {
+  CaretLeftIcon as ChevronLeft,
+  CaretRightIcon as ChevronRight,
+} from '@phosphor-icons/react';
 import { useState } from 'react';
 import { calendarWeeks, shiftAnchor } from '../../domain/calendar';
 import { dayAgenda, daysWithTasks } from '../../domain/quickCalendar';

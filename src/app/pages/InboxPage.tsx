@@ -1,4 +1,11 @@
-import { ArchiveIcon as Archive, CheckIcon as Check, TrayIcon as Inbox, SidebarSimpleIcon as PanelRightOpen, TrashIcon as Trash2, ArrowUUpLeftIcon as Undo2 } from '@phosphor-icons/react';
+import {
+  ArchiveIcon as Archive,
+  CheckIcon as Check,
+  TrayIcon as Inbox,
+  SidebarSimpleIcon as PanelRightOpen,
+  TrashIcon as Trash2,
+  ArrowUUpLeftIcon as Undo2,
+} from '@phosphor-icons/react';
 import { useId, useMemo, useState } from 'react';
 import { PageHeader } from '../../components/PageHeader';
 import { Button } from '../../components/ui/Button';

@@ -1,5 +1,11 @@
 import * as Popover from '@radix-ui/react-popover';
-import { CalendarDotsIcon as CalendarDays, KanbanIcon as Columns3, SlidersHorizontalIcon as Columns3Cog, ChartBarHorizontalIcon as ChartGantt, ListBulletsIcon as List } from '@phosphor-icons/react';
+import {
+  CalendarDotsIcon as CalendarDays,
+  KanbanIcon as Columns3,
+  SlidersHorizontalIcon as Columns3Cog,
+  ChartBarHorizontalIcon as ChartGantt,
+  ListBulletsIcon as List,
+} from '@phosphor-icons/react';
 import { useId } from 'react';
 import { Button } from '../../components/ui/Button';
 import {

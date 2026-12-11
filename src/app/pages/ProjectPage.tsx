@@ -1,4 +1,10 @@
-import { ArchiveIcon as Archive, BoxArrowUpIcon as ArchiveRestore, PencilSimpleIcon as Pencil, MagnifyingGlassMinusIcon as SearchX, TrashIcon as Trash2 } from '@phosphor-icons/react';
+import {
+  ArchiveIcon as Archive,
+  BoxArrowUpIcon as ArchiveRestore,
+  PencilSimpleIcon as Pencil,
+  MagnifyingGlassMinusIcon as SearchX,
+  TrashIcon as Trash2,
+} from '@phosphor-icons/react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { PageHeader } from '../../components/PageHeader';

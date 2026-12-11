@@ -15,6 +15,7 @@ import { PostponeButton } from '../../tasks/PostponeButton';
 import { RecurrenceBadge } from '../../tasks/RecurrenceBadge';
 import { ProgressBadge, TreeToggle } from '../tree/TreeControls';
 import { indentStyle } from '../tree/useTaskTree';
+import { TaskContextMenu } from '../../tasks/TaskContextMenu';
 
 interface TaskRowProps {
   row: TaskTreeRow;
@@ -88,97 +89,99 @@ export function TaskRow({ row, statuses, now, onOpen }: TaskRowProps) {
   }
 
   return (
-    <li className="group flex items-center gap-2 py-2.5" style={indentStyle(row.depth)}>
-      <TreeToggle row={row} title={title} />
-      <input
-        type="checkbox"
-        checked={done}
-        onChange={toggleDone}
-        aria-label={done ? `「${title}」を未完了に戻す` : `「${title}」を完了にする`}
-        className="size-4 shrink-0 cursor-pointer accent-ai"
-      />
+    <TaskContextMenu task={task}>
+      <li className="group flex items-center gap-2 py-2.5" style={indentStyle(row.depth)}>
+        <TreeToggle row={row} title={title} />
+        <input
+          type="checkbox"
+          checked={done}
+          onChange={toggleDone}
+          aria-label={done ? `「${title}」を未完了に戻す` : `「${title}」を完了にする`}
+          className="size-4 shrink-0 cursor-pointer accent-ai"
+        />
 
-      <div className="min-w-0 flex-1">
-        {editing ? (
-          <input
-            value={draft}
-            autoFocus
-            aria-label="タスクの名前"
-            onChange={(event) => {
-              setDraft(event.target.value);
-            }}
-            onBlur={() => {
-              finishEditing(true);
-            }}
-            onKeyDown={handleTitleKeyDown}
-            className="w-full rounded border border-ai/40 bg-paper-raised px-2 py-1 text-sm text-ink"
-          />
-        ) : (
-          <button
-            type="button"
-            data-task-opener={task.id}
-            onClick={() => {
-              onOpen(task.id);
-            }}
-            className={cx(
-              'block max-w-full truncate rounded text-left text-sm hover:underline hover:decoration-line hover:underline-offset-4',
-              done ? 'text-ink-muted line-through' : 'text-ink',
-              task.title === '' && 'text-ink-muted italic',
-            )}
-          >
-            {title}
-          </button>
-        )}
-        <div className="mt-1 flex flex-wrap items-center gap-2 empty:hidden">
-          <ProgressBadge progress={row.progress} />
-          <RecurrenceBadge recurrence={task.recurrence} />
-          {task.dueDate !== null && (
-            <span
+        <div className="min-w-0 flex-1">
+          {editing ? (
+            <input
+              value={draft}
+              autoFocus
+              aria-label="タスクの名前"
+              onChange={(event) => {
+                setDraft(event.target.value);
+              }}
+              onBlur={() => {
+                finishEditing(true);
+              }}
+              onKeyDown={handleTitleKeyDown}
+              className="w-full rounded border border-ai/40 bg-paper-raised px-2 py-1 text-sm text-ink"
+            />
+          ) : (
+            <button
+              type="button"
+              data-task-opener={task.id}
+              onClick={() => {
+                onOpen(task.id);
+              }}
               className={cx(
-                'inline-flex items-center gap-1 text-xs',
-                overdue ? 'font-medium text-red-700' : 'text-ink-muted',
+                'block max-w-full truncate rounded text-left text-sm hover:underline hover:decoration-line hover:underline-offset-4',
+                done ? 'text-ink-muted line-through' : 'text-ink',
+                task.title === '' && 'text-ink-muted italic',
               )}
             >
-              <CalendarDays aria-hidden="true" className="size-3.5" />
-              {formatDue(task.dueDate, task.dueTime, now)}
-              {overdue && <span className="sr-only">（期限切れ）</span>}
-            </span>
+              {title}
+            </button>
           )}
-          {task.priority !== null && (
-            <ColorBadge color={PRIORITY_COLORS[task.priority]}>
-              {`優先度：${PRIORITY_LABELS[task.priority]}`}
-            </ColorBadge>
-          )}
+          <div className="mt-1 flex flex-wrap items-center gap-2 empty:hidden">
+            <ProgressBadge progress={row.progress} />
+            <RecurrenceBadge recurrence={task.recurrence} />
+            {task.dueDate !== null && (
+              <span
+                className={cx(
+                  'inline-flex items-center gap-1 text-xs',
+                  overdue ? 'font-medium text-red-700' : 'text-ink-muted',
+                )}
+              >
+                <CalendarDays aria-hidden="true" className="size-3.5" />
+                {formatDue(task.dueDate, task.dueTime, now)}
+                {overdue && <span className="sr-only">（期限切れ）</span>}
+              </span>
+            )}
+            {task.priority !== null && (
+              <ColorBadge color={PRIORITY_COLORS[task.priority]}>
+                {`優先度：${PRIORITY_LABELS[task.priority]}`}
+              </ColorBadge>
+            )}
+          </div>
         </div>
-      </div>
 
-      {status && (
-        <span className="hidden shrink-0 sm:inline-flex">
-          <ColorBadge color={status.color}>{status.name}</ColorBadge>
-        </span>
-      )}
+        {status && (
+          <span className="hidden shrink-0 sm:inline-flex">
+            <ColorBadge color={status.color}>{status.name}</ColorBadge>
+          </span>
+        )}
 
-      <div className="flex shrink-0 items-center gap-0.5">
-        <PostponeButton task={task} className="min-h-8 min-w-8" />
-        <button
-          type="button"
-          onClick={startEditing}
-          aria-label={`「${title}」の名前を変更`}
-          className={iconButtonClass}
-        >
-          <Pencil aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            void deleteTaskWithUndo(repositories, task);
-          }}
-          aria-label={`「${title}」を削除`}
-          className={cx(iconButtonClass, 'hover:text-red-700')}
-        >
-          <Trash2 aria-hidden="true" />
-        </button>
-      </div>
-    </li>
+        <div className="flex shrink-0 items-center gap-0.5">
+          <PostponeButton task={task} className="min-h-8 min-w-8" />
+          <button
+            type="button"
+            onClick={startEditing}
+            aria-label={`「${title}」の名前を変更`}
+            className={iconButtonClass}
+          >
+            <Pencil aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              void deleteTaskWithUndo(repositories, task);
+            }}
+            aria-label={`「${title}」を削除`}
+            className={cx(iconButtonClass, 'hover:text-red-700')}
+          >
+            <Trash2 aria-hidden="true" />
+          </button>
+        </div>
+      </li>
+    </TaskContextMenu>
   );
 }

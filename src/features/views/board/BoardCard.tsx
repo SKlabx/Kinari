@@ -9,6 +9,7 @@ import { COLOR_STYLES } from '../../../lib/colors';
 import { cx } from '../../../lib/cx';
 import { formatDue } from '../../../lib/date';
 import { PRIORITY_COLORS, PRIORITY_LABELS } from '../../tasks/labels';
+import { TaskContextMenu } from '../../tasks/TaskContextMenu';
 
 interface CardContentProps {
   task: Task;
@@ -96,33 +97,35 @@ export function BoardCard({
   });
 
   return (
-    <li
-      ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cx(isDragging && 'opacity-40')}
-      onKeyDown={(event) => {
-        // Enter で詳細を開く（Space は持ち上げに使う）。持ち上げている間は開かない
-        if (event.key === 'Enter' && !isDragging && !event.nativeEvent.isComposing) {
-          event.preventDefault();
-          onOpen(task.id);
-        }
-      }}
-    >
-      <div
-        {...attributes}
-        {...listeners}
-        data-task-opener={task.id}
-        onClick={() => {
-          onOpen(task.id);
+    <TaskContextMenu task={task}>
+      <li
+        ref={setNodeRef}
+        style={{ transform: CSS.Translate.toString(transform), transition }}
+        className={cx(isDragging && 'opacity-40')}
+        onKeyDown={(event) => {
+          // Enter で詳細を開く（Space は持ち上げに使う）。持ち上げている間は開かない
+          if (event.key === 'Enter' && !isDragging && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            onOpen(task.id);
+          }
         }}
-        className={cx(
-          cardClass,
-          'cursor-grab text-left transition-shadow hover:shadow-md hover:ring-line active:cursor-grabbing',
-        )}
       >
-        <CardBody task={task} statuses={statuses} tags={tags} now={now} />
-      </div>
-    </li>
+        <div
+          {...attributes}
+          {...listeners}
+          data-task-opener={task.id}
+          onClick={() => {
+            onOpen(task.id);
+          }}
+          className={cx(
+            cardClass,
+            'cursor-grab text-left transition-shadow hover:shadow-md hover:ring-line active:cursor-grabbing',
+          )}
+        >
+          <CardBody task={task} statuses={statuses} tags={tags} now={now} />
+        </div>
+      </li>
+    </TaskContextMenu>
   );
 }
 

@@ -33,7 +33,7 @@ import {
   timelineDays,
   type TimelineRange,
 } from '../../../domain/timeline';
-import type { DateOnly, Project, StatusDef, Task } from '../../../domain/types';
+import type { ColorToken, DateOnly, Project, StatusDef, Task } from '../../../domain/types';
 import { COLOR_STYLES } from '../../../lib/colors';
 import { cx } from '../../../lib/cx';
 import { parseDateOnly, toDateOnly } from '../../../lib/date';
@@ -41,6 +41,7 @@ import { useNow } from '../../../state/clock';
 import { useRepositories } from '../../../state/repositoriesContext';
 import { useTaskPanel } from '../../../state/taskPanel';
 import { saveTaskPatch } from '../../tasks/taskActions';
+import { TaskContextMenu } from '../../tasks/TaskContextMenu';
 
 const RANGE_LABELS: Record<TimelineRange, string> = {
   twoWeeks: '2週',
@@ -113,12 +114,13 @@ const collisionDetection: CollisionDetection = (args) => {
   return hits.length > 0 ? hits : closestCenter(args);
 };
 
-function barClass(task: Task, statuses: readonly StatusDef[]) {
+/** 帯の見た目。プロジェクトの行ではプロジェクトの色、「プロジェクトなし」ではステータスの色 */
+function barClass(task: Task, statuses: readonly StatusDef[], color: ColorToken | null) {
   const status = statuses.find((s) => s.id === task.statusId);
   return cx(
-    'flex h-6 min-w-0 items-center truncate rounded px-1.5 text-left text-xs',
-    COLOR_STYLES[status?.color ?? 'gray'].chip,
-    isTaskDone(task, statuses) && 'line-through opacity-70',
+    'flex h-6 min-w-0 items-center truncate rounded px-1.5 text-left text-xs font-medium',
+    COLOR_STYLES[color ?? status?.color ?? 'gray'].bar,
+    isTaskDone(task, statuses) && 'line-through opacity-60',
   );
 }
 
@@ -126,12 +128,13 @@ function DayCell({
   rowKey,
   date,
   column,
-  today,
+  nowRatio,
 }: {
   rowKey: string;
   date: DateOnly;
   column: number;
-  today: boolean;
+  /** 今日の列なら、1 日のうち今どこにいるか（0〜1）。ほかの日は null */
+  nowRatio: number | null;
 }) {
   const { setNodeRef, isOver } = useDroppable({ id: cellId(rowKey, date) });
   const weekday = parseDateOnly(date).getDay();
@@ -140,12 +143,20 @@ function DayCell({
       ref={setNodeRef}
       style={{ gridColumn: column + 2, gridRow: '1 / -1' }}
       className={cx(
-        'border-r border-line/50',
-        (weekday === 0 || weekday === 6) && 'bg-paper-sunken/50',
-        today && 'bg-ai-soft/60',
+        'relative border-r border-line/50',
+        (weekday === 0 || weekday === 6) && 'bg-stone-200/60',
         isOver && 'bg-ai-soft',
       )}
-    />
+    >
+      {/* 今日：今の時刻の位置に赤い縦線（Google カレンダーの「現在時刻」の線にならう） */}
+      {nowRatio !== null && (
+        <span
+          aria-hidden="true"
+          style={{ left: `${String(nowRatio * 100)}%` }}
+          className="pointer-events-none absolute inset-y-0 z-[15] w-0.5 -translate-x-1/2 bg-red-600"
+        />
+      )}
+    </div>
   );
 }
 
@@ -188,6 +199,7 @@ function ResizeHandle({
 function TaskBar({
   segment,
   statuses,
+  color,
   labelOutside,
   hintId,
   onOpen,
@@ -196,6 +208,8 @@ function TaskBar({
 }: {
   segment: WeekSegment;
   statuses: readonly StatusDef[];
+  /** 帯の色（プロジェクトの色。null ならステータスの色） */
+  color: ColorToken | null;
   /** 帯が短くタイトルが読めないので、帯の右にタイトルを出す */
   labelOutside: boolean;
   /** 操作の説明の id */
@@ -210,62 +224,64 @@ function TaskBar({
     attributes: { roleDescription: '移動できる予定' },
   });
   return (
-    <div
-      style={{
-        gridColumn: `${String(segment.startColumn + 2)} / ${String(segment.endColumn + 3)}`,
-        gridRow: segment.lane + 1,
-      }}
-      onKeyDown={(event) => {
-        if (event.nativeEvent.isComposing || isDragging) return;
-        if (event.key === 'Enter') {
-          event.preventDefault();
-          onOpen(task.id);
-          return;
-        }
-        if (!event.altKey) return;
-        const step = KEY_STEPS[event.key];
-        if (step === undefined) return;
-        event.preventDefault();
-        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') onNudge(task, 'move', step);
-        else onStepRow(task, step);
-      }}
-      className={cx(
-        'relative z-10 mx-0.5 my-0.5 min-w-0',
-        segment.continuesBefore && 'ml-0',
-        segment.continuesAfter && 'mr-0',
-      )}
-    >
+    <TaskContextMenu task={task}>
       <div
-        ref={setNodeRef}
-        data-task-opener={task.id}
-        {...attributes}
-        {...listeners}
-        aria-describedby={hintId}
-        onClick={() => {
-          onOpen(task.id);
+        style={{
+          gridColumn: `${String(segment.startColumn + 2)} / ${String(segment.endColumn + 3)}`,
+          gridRow: segment.lane + 1,
+        }}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing || isDragging) return;
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            onOpen(task.id);
+            return;
+          }
+          if (!event.altKey) return;
+          const step = KEY_STEPS[event.key];
+          if (step === undefined) return;
+          event.preventDefault();
+          if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') onNudge(task, 'move', step);
+          else onStepRow(task, step);
         }}
         className={cx(
-          barClass(task, statuses),
-          'cursor-grab hover:brightness-95 active:cursor-grabbing',
-          segment.continuesBefore && 'rounded-l-none',
-          segment.continuesAfter && 'rounded-r-none',
-          isDragging && 'opacity-40',
+          'relative z-10 mx-0.5 my-0.5 min-w-0',
+          segment.continuesBefore && 'ml-0',
+          segment.continuesAfter && 'mr-0',
         )}
       >
-        <span className={labelOutside ? 'sr-only' : 'truncate'}>{displayTitle(task)}</span>
-        <span className="sr-only">（{spanLabel(task)}）</span>
-      </div>
-      {labelOutside && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-full z-10 ml-1 flex h-6 items-center text-xs whitespace-nowrap text-ink"
+        <div
+          ref={setNodeRef}
+          data-task-opener={task.id}
+          {...attributes}
+          {...listeners}
+          aria-describedby={hintId}
+          onClick={() => {
+            onOpen(task.id);
+          }}
+          className={cx(
+            barClass(task, statuses, color),
+            'cursor-grab hover:brightness-95 active:cursor-grabbing',
+            segment.continuesBefore && 'rounded-l-none',
+            segment.continuesAfter && 'rounded-r-none',
+            isDragging && 'opacity-40',
+          )}
         >
-          {displayTitle(task)}
-        </span>
-      )}
-      {!segment.continuesBefore && <ResizeHandle task={task} edge="start" onNudge={onNudge} />}
-      {!segment.continuesAfter && <ResizeHandle task={task} edge="end" onNudge={onNudge} />}
-    </div>
+          <span className={labelOutside ? 'sr-only' : 'truncate'}>{displayTitle(task)}</span>
+          <span className="sr-only">（{spanLabel(task)}）</span>
+        </div>
+        {labelOutside && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-full z-10 ml-1 flex h-6 items-center text-xs whitespace-nowrap text-ink"
+          >
+            {displayTitle(task)}
+          </span>
+        )}
+        {!segment.continuesBefore && <ResizeHandle task={task} edge="start" onNudge={onNudge} />}
+        {!segment.continuesAfter && <ResizeHandle task={task} edge="end" onNudge={onNudge} />}
+      </div>
+    </TaskContextMenu>
   );
 }
 
@@ -338,6 +354,7 @@ export function TaskTimelineView({
   const { openTask } = useTaskPanel();
   const now = useNow();
   const today = toDateOnly(now);
+  const nowRatio = (now.getHours() * 60 + now.getMinutes()) / (24 * 60);
   const hintId = useId();
   const [range, setRange] = useState<TimelineRange>('month');
   const [anchor, setAnchor] = useState<DateOnly>(today);
@@ -637,16 +654,25 @@ export function TaskTimelineView({
                   <div
                     key={date}
                     className={cx(
-                      'overflow-hidden border-r border-line/50 py-1.5 whitespace-nowrap tabular-nums',
-                      date === today && 'font-medium text-ai',
+                      'flex items-center justify-center overflow-hidden border-r border-line/50 py-1 whitespace-nowrap tabular-nums',
+                      (day.getDay() === 0 || day.getDay() === 6) && 'bg-stone-200/60',
                       day.getDay() === 0 && 'text-red-700',
                       day.getDay() === 6 && 'text-sky-700',
                     )}
                   >
-                    {showNumber &&
-                      (day.getDate() === 1 && range === 'twoWeeks'
-                        ? format(day, 'M/d')
-                        : String(day.getDate()))}
+                    {date === today ? (
+                      // 今日の日付は、塗りの丸で示す（Google カレンダーにならう）
+                      <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-ai font-medium text-on-ai">
+                        {String(day.getDate())}
+                      </span>
+                    ) : (
+                      <span className="inline-flex h-6 items-center">
+                        {showNumber &&
+                          (day.getDate() === 1 && range === 'twoWeeks'
+                            ? format(day, 'M/d')
+                            : String(day.getDate()))}
+                      </span>
+                    )}
                   </div>
                 );
               })}
@@ -705,7 +731,7 @@ export function TaskTimelineView({
                       rowKey={row.key}
                       date={date}
                       column={column}
-                      today={date === today}
+                      nowRatio={date === today ? nowRatio : null}
                     />
                   ))}
                   {segments.map((segment) => (
@@ -713,6 +739,7 @@ export function TaskTimelineView({
                       key={segment.task.id}
                       segment={segment}
                       statuses={statuses}
+                      color={row.project?.color ?? null}
                       labelOutside={segment.endColumn - segment.startColumn < SHORT_DAYS[range]}
                       hintId={hintId}
                       onOpen={openTask}
@@ -727,7 +754,12 @@ export function TaskTimelineView({
         </div>
         <DragOverlay>
           {activeTask && (
-            <div className={cx(barClass(activeTask, statuses), 'shadow-lg ring-1 ring-ai/40')}>
+            <div className={cx(barClass(
+                activeTask,
+                statuses,
+                projects.find((p) => p.id === activeTask.projectId)?.color ?? null,
+              ),
+              'shadow-lg ring-1 ring-ai/40')}>
               {displayTitle(activeTask)}
             </div>
           )}

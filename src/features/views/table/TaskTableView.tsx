@@ -23,6 +23,7 @@ import {
   TimestampCell,
   TitleCell,
 } from './TableCells';
+import { TaskContextMenu } from '../../tasks/TaskContextMenu';
 
 interface TaskTableViewProps {
   tasks: readonly Task[];
@@ -133,34 +134,36 @@ function TaskTableRow({ row, statuses, tags, columns, now, onOpen }: RowProps) {
   }
 
   return (
-    <tr className="group border-b border-line/70 hover:bg-paper-sunken/60">
-      <td className="w-10 py-1 pl-2">
-        <input
-          type="checkbox"
-          checked={done}
-          onChange={toggleDone}
-          aria-label={done ? `「${title}」を未完了に戻す` : `「${title}」を完了にする`}
-          className="size-4 cursor-pointer accent-ai"
-        />
-      </td>
-      {columns.map((column) => (
-        <td key={column} className="min-w-0 px-1 py-1 align-middle">
-          {renderCell(column)}
+    <TaskContextMenu task={task}>
+      <tr className="group border-b border-line/70 hover:bg-paper-sunken/60">
+        <td className="w-10 py-1 pl-2">
+          <input
+            type="checkbox"
+            checked={done}
+            onChange={toggleDone}
+            aria-label={done ? `「${title}」を未完了に戻す` : `「${title}」を完了にする`}
+            className="size-4 cursor-pointer accent-ai"
+          />
         </td>
-      ))}
-      <td className="w-10 py-1 pr-2 text-right">
-        <button
-          type="button"
-          aria-label={`「${title}」を削除`}
-          onClick={() => {
-            void deleteTaskWithUndo(repositories, task);
-          }}
-          className="inline-flex size-8 items-center justify-center rounded-md text-ink-muted opacity-0 group-hover:opacity-100 hover:bg-paper-sunken hover:text-red-700 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
-        >
-          <Trash2 aria-hidden="true" className="size-4" />
-        </button>
-      </td>
-    </tr>
+        {columns.map((column) => (
+          <td key={column} className="min-w-0 px-1 py-1 align-middle">
+            {renderCell(column)}
+          </td>
+        ))}
+        <td className="w-10 py-1 pr-2 text-right">
+          <button
+            type="button"
+            aria-label={`「${title}」を削除`}
+            onClick={() => {
+              void deleteTaskWithUndo(repositories, task);
+            }}
+            className="inline-flex size-8 items-center justify-center rounded-md text-ink-muted opacity-0 group-hover:opacity-100 hover:bg-paper-sunken hover:text-red-700 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+          >
+            <Trash2 aria-hidden="true" className="size-4" />
+          </button>
+        </td>
+      </tr>
+    </TaskContextMenu>
   );
 }
 

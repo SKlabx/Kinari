@@ -20,6 +20,7 @@ import { useStatuses, useTasks } from '../../state/liveData';
 import { useRepositories } from '../../state/repositoriesContext';
 import { useTaskPanel } from '../../state/taskPanel';
 import { PageContainer } from './PageContainer';
+import { TaskContextMenu } from '../../features/tasks/TaskContextMenu';
 
 function displayTitle(task: Task): string {
   return task.title === '' ? '無題' : task.title;
@@ -332,24 +333,26 @@ export function InboxPage() {
             </h2>
             <ul aria-label="未仕分けのタスク" className="divide-y divide-line border-y border-line">
               {inbox.map((task) => (
-                <li key={task.id} className="flex items-center gap-2 py-2">
-                  <button
-                    type="button"
-                    data-task-opener={task.id}
-                    onClick={() => {
-                      openTask(task.id);
-                    }}
-                    className="min-w-0 flex-1 truncate rounded text-left text-sm text-ink hover:underline hover:decoration-line hover:underline-offset-4"
-                  >
-                    {displayTitle(task)}
-                  </button>
-                  {task.id === current?.id && (
-                    <span className="shrink-0 text-xs text-ai">仕分け中</span>
-                  )}
-                  {skipped.has(task.id) && (
-                    <span className="shrink-0 text-xs text-ink-muted">後回し</span>
-                  )}
-                </li>
+                <TaskContextMenu key={task.id} task={task}>
+                  <li className="flex items-center gap-2 py-2">
+                    <button
+                      type="button"
+                      data-task-opener={task.id}
+                      onClick={() => {
+                        openTask(task.id);
+                      }}
+                      className="min-w-0 flex-1 truncate rounded text-left text-sm text-ink hover:underline hover:decoration-line hover:underline-offset-4"
+                    >
+                      {displayTitle(task)}
+                    </button>
+                    {task.id === current?.id && (
+                      <span className="shrink-0 text-xs text-ai">仕分け中</span>
+                    )}
+                    {skipped.has(task.id) && (
+                      <span className="shrink-0 text-xs text-ink-muted">後回し</span>
+                    )}
+                  </li>
+                </TaskContextMenu>
               ))}
             </ul>
           </section>

@@ -42,6 +42,7 @@ import { openQuickAdd } from '../../../state/quickAddStore';
 import { useRepositories } from '../../../state/repositoriesContext';
 import { useTaskPanel } from '../../../state/taskPanel';
 import { saveTaskPatch } from '../../tasks/taskActions';
+import { TaskContextMenu } from '../../tasks/TaskContextMenu';
 
 const WEEKDAYS = ['日', '月', '火', '水', '木', '金', '土'];
 
@@ -49,13 +50,13 @@ interface TaskCalendarViewProps {
   tasks: readonly Task[];
   statuses: readonly StatusDef[];
   label: string;
-  /** 切り替えられる範囲。先頭が最初の表示（「今日」「今週」は 1 日と週だけ） */
+  /** 切り替えられる範囲。先頭が最初の表示（省略すると月・週・1日） */
   modes?: readonly CalendarMode[];
 }
 
 const MODE_LABELS: Record<CalendarMode, string> = { month: '月', week: '週', day: '1日' };
 const MODE_UNITS: Record<CalendarMode, string> = { month: '月', week: '週', day: '日' };
-const DEFAULT_MODES: readonly CalendarMode[] = ['month', 'week'];
+const DEFAULT_MODES: readonly CalendarMode[] = ['month', 'week', 'day'];
 
 function displayTitle(task: Task): string {
   return task.title === '' ? '無題' : task.title;
@@ -157,9 +158,9 @@ function DayCell({
 function barClass(task: Task, statuses: readonly StatusDef[]) {
   const status = statuses.find((s) => s.id === task.statusId);
   return cx(
-    'flex h-6 min-w-0 items-center truncate rounded px-1.5 text-left text-xs',
-    COLOR_STYLES[status?.color ?? 'gray'].chip,
-    isTaskDone(task, statuses) && 'line-through opacity-70',
+    'flex h-6 min-w-0 items-center truncate rounded px-1.5 text-left text-xs font-medium',
+    COLOR_STYLES[status?.color ?? 'gray'].bar,
+    isTaskDone(task, statuses) && 'line-through opacity-60',
   );
 }
 
@@ -186,46 +187,48 @@ function TaskBar({
     // Enter で詳細を開く処理は外側に置く（dnd-kit の onKeyDown を上書きしないため）。
     // <button> だと Space を離したときにクリックになり持ち上げと重なるので、内側は div にする
     // （role="button" と tabIndex は dnd-kit の attributes が付ける）
-    <div
-      style={{
-        gridColumn: `${String(segment.startColumn + 1)} / ${String(segment.endColumn + 2)}`,
-        gridRow: segment.lane + 2,
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' && !isDragging && !event.nativeEvent.isComposing) {
-          event.preventDefault();
-          onOpen(task.id);
-        }
-      }}
-      className={cx(
-        'relative z-10 mx-1 mb-0.5 min-w-0',
-        segment.continuesBefore && 'ml-0',
-        segment.continuesAfter && 'mr-0',
-      )}
-    >
+    <TaskContextMenu task={task}>
       <div
-        ref={setNodeRef}
-        data-task-opener={task.id}
-        {...attributes}
-        {...listeners}
-        onClick={() => {
-          onOpen(task.id);
+        style={{
+          gridColumn: `${String(segment.startColumn + 1)} / ${String(segment.endColumn + 2)}`,
+          gridRow: segment.lane + 2,
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && !isDragging && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            onOpen(task.id);
+          }
         }}
         className={cx(
-          barClass(task, statuses),
-          'cursor-grab hover:brightness-95 active:cursor-grabbing',
-          segment.continuesBefore && 'rounded-l-none',
-          segment.continuesAfter && 'rounded-r-none',
-          isDragging && 'opacity-40',
+          'relative z-10 mx-1 mb-0.5 min-w-0',
+          segment.continuesBefore && 'ml-0',
+          segment.continuesAfter && 'mr-0',
         )}
       >
-        {showTime && task.dueTime !== null && (
-          <span className="mr-1 shrink-0 tabular-nums">{task.dueTime}</span>
-        )}
-        <span className="truncate">{displayTitle(task)}</span>
-        <span className="sr-only">（{spanLabel(task)}）</span>
+        <div
+          ref={setNodeRef}
+          data-task-opener={task.id}
+          {...attributes}
+          {...listeners}
+          onClick={() => {
+            onOpen(task.id);
+          }}
+          className={cx(
+            barClass(task, statuses),
+            'cursor-grab hover:brightness-95 active:cursor-grabbing',
+            segment.continuesBefore && 'rounded-l-none',
+            segment.continuesAfter && 'rounded-r-none',
+            isDragging && 'opacity-40',
+          )}
+        >
+          {showTime && task.dueTime !== null && (
+            <span className="mr-1 shrink-0 tabular-nums">{task.dueTime}</span>
+          )}
+          <span className="truncate">{displayTitle(task)}</span>
+          <span className="sr-only">（{spanLabel(task)}）</span>
+        </div>
       </div>
-    </div>
+    </TaskContextMenu>
   );
 }
 

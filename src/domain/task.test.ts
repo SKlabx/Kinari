@@ -69,6 +69,7 @@ describe('buildTask', () => {
       deletedAt: null,
       recurrence: null,
       recurrenceSourceId: null,
+      inbox: false,
     });
   });
 

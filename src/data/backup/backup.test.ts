@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { StatusDef, Task, View } from '../../domain/types';
+import type { StatusDef, Task, TriageStage } from '../../domain/types';
 import { SCHEMA_VERSION } from '../dexie/migrations';
 import type { BackupData } from '../repositories';
 import {
@@ -45,23 +45,12 @@ function task(id: string, overrides: Partial<Task> = {}): Task {
     deletedAt: null,
     recurrence: null,
     recurrenceSourceId: null,
+    inbox: false,
     ...overrides,
   };
 }
 
-const view: View = {
-  id: 'v1',
-  name: '進行中',
-  type: 'table',
-  filters: [{ id: 'f1', field: 'status', operator: 'is', value: ['todo'] }],
-  sorts: [{ field: 'priority', direction: 'asc' }],
-  groupBy: 'status',
-  visibleColumns: ['title', 'status'],
-  projectId: null,
-  order: 1,
-  createdAt: T,
-  updatedAt: T,
-};
+const stages: TriageStage[] = [{ id: 's1', question: '実行する必要があるか', order: 1 }];
 
 function sample(overrides: Partial<BackupData> = {}): BackupData {
   return {
@@ -72,7 +61,7 @@ function sample(overrides: Partial<BackupData> = {}): BackupData {
     statuses,
     tags: [{ id: 't1', name: '仕事', color: 'blue' }],
     projects: [],
-    views: [view],
+    triageStages: stages,
     ...overrides,
   };
 }
@@ -110,10 +99,36 @@ describe('parseBackup', () => {
       const old: Partial<typeof t> = { ...t };
       delete old.recurrence;
       delete old.recurrenceSourceId;
+      delete old.inbox;
       return old;
     });
     const result = parseBackup(fileText({ ...data, tasks: v1Tasks }, { schemaVersion: 1 }));
     expect(result.ok && result.backup.data.tasks).toEqual(data.tasks);
+  });
+
+  it('バージョン 2 のファイルは、ビューを捨て、Inbox と仕分けの段階を足して読み込む', () => {
+    const data = sample();
+    const v2Tasks = data.tasks.map((t) => {
+      const old: Partial<typeof t> = { ...t };
+      delete old.inbox;
+      return old;
+    });
+    const v2 = {
+      tasks: v2Tasks,
+      statuses: data.statuses,
+      tags: data.tags,
+      projects: data.projects,
+      views: [{ id: 'v1', name: '古いビュー' }],
+    };
+    const result = parseBackup(fileText(v2, { schemaVersion: 2 }));
+    if (!result.ok) throw new Error(result.error);
+    expect(result.backup.data.tasks).toEqual(data.tasks);
+    expect(result.backup.data.triageStages.map((s) => s.question)).toEqual([
+      '実行する必要があるか',
+      '重要度は高いか',
+      '期限は近いか',
+    ]);
+    expect('views' in result.backup.data).toBe(false);
   });
 
   it('知らない項目は捨てる', () => {

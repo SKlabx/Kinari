@@ -1,12 +1,8 @@
 import { z } from 'zod';
 import {
   COLOR_TOKENS,
-  FILTER_OPERATORS,
-  GROUP_FIELDS,
   PRIORITIES,
   STATUS_CATEGORIES,
-  TASK_FIELDS,
-  VIEW_TYPES,
 } from '../../domain/types';
 
 /**
@@ -72,6 +68,7 @@ export const taskSchema = z.object({
   deletedAt: timestamp.nullable(),
   recurrence: recurrenceSchema.nullable(),
   recurrenceSourceId: id.nullable(),
+  inbox: z.boolean(),
 });
 
 export const statusSchema = z.object({
@@ -99,27 +96,10 @@ export const projectSchema = z.object({
   updatedAt: timestamp,
 });
 
-const taskField = z.enum(TASK_FIELDS);
-
-export const viewSchema = z.object({
+export const triageStageSchema = z.object({
   id,
-  name: z.string().min(1),
-  type: z.enum(VIEW_TYPES),
-  filters: z.array(
-    z.object({
-      id,
-      field: taskField,
-      operator: z.enum(FILTER_OPERATORS),
-      value: z.union([z.string(), z.array(z.string()), z.null()]),
-    }),
-  ),
-  sorts: z.array(z.object({ field: taskField, direction: z.enum(['asc', 'desc']) })),
-  groupBy: z.enum(GROUP_FIELDS).nullable(),
-  visibleColumns: z.array(taskField),
-  projectId: id.nullable(),
+  question: z.string().min(1),
   order: z.number(),
-  createdAt: timestamp,
-  updatedAt: timestamp,
 });
 
 export const backupDataSchema = z.object({
@@ -127,7 +107,7 @@ export const backupDataSchema = z.object({
   statuses: z.array(statusSchema),
   tags: z.array(tagSchema),
   projects: z.array(projectSchema),
-  views: z.array(viewSchema),
+  triageStages: z.array(triageStageSchema),
 });
 
 /** ファイル全体。schemaVersion は中身を読む前に確かめる */

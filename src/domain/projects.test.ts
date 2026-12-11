@@ -48,6 +48,7 @@ function task(id: string, projectId: string | null, statusId = 'todo'): Task {
     deletedAt: null,
     recurrence: null,
     recurrenceSourceId: null,
+    inbox: false,
   };
 }
 

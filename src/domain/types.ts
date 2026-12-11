@@ -85,6 +85,8 @@ export interface Task {
   recurrence: Recurrence | null;
   /** 繰り返しで作られたときの、元（前回）のタスク */
   recurrenceSourceId: ID | null;
+  /** Inbox にあり、まだ仕分けていない */
+  inbox: boolean;
 }
 
 export interface StatusDef {
@@ -114,10 +116,7 @@ export interface Project {
   updatedAt: Timestamp;
 }
 
-export const VIEW_TYPES = ['table', 'board', 'calendar', 'list'] as const;
-export type ViewType = (typeof VIEW_TYPES)[number];
-
-/** ビューで表示・絞り込み・並び替えに使えるタスクの項目 */
+/** 一覧で表示・絞り込み・並び替えに使えるタスクの項目 */
 export const TASK_FIELDS = [
   'title',
   'status',
@@ -166,19 +165,10 @@ export interface FilterCondition {
   value: FilterValue;
 }
 
-export interface View {
+/** Inbox の仕分けの段階。順に「はい」と答え続けたタスクほど優先度が高くなる */
+export interface TriageStage {
   id: ID;
-  name: string;
-  type: ViewType;
-  /** フェーズ1ではすべて AND で結合する */
-  filters: FilterCondition[];
-  sorts: SortRule[];
-  groupBy: GroupField | null;
-  /** テーブルビューで表示する列 */
-  visibleColumns: TaskField[];
-  /** 特定のプロジェクトに絞ったビュー */
-  projectId: ID | null;
+  /** 段階の問い（例：「実行する必要があるか」） */
+  question: string;
   order: number;
-  createdAt: Timestamp;
-  updatedAt: Timestamp;
 }

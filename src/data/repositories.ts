@@ -11,7 +11,7 @@ import type {
   StatusDef,
   Tag,
   Task,
-  View,
+  TriageStage,
 } from '../domain/types';
 
 export type Unsubscribe = () => void;
@@ -89,24 +89,25 @@ export interface ProjectRepository {
   list(): Promise<Project[]>;
   create(input: ProjectInput): Promise<Project>;
   update(id: ID, patch: ProjectPatch): Promise<Project>;
-  /** 削除する。タスクとビューからこのプロジェクトの指定を外す（タスク自体は消さない） */
+  /** 削除する。タスクからこのプロジェクトの指定を外す（タスク自体は消さない） */
   remove(id: ID): Promise<void>;
   subscribe(listener: Listener<Project[]>, onError?: ErrorListener): Unsubscribe;
 }
 
-export type ViewInput = Pick<
-  View,
-  'name' | 'type' | 'filters' | 'sorts' | 'groupBy' | 'visibleColumns' | 'projectId'
->;
-export type ViewPatch = Partial<ViewInput & { order: number }>;
+export interface TriageStagePatch {
+  question?: string;
+  order?: number;
+}
 
-export interface ViewRepository {
-  list(): Promise<View[]>;
-  get(id: ID): Promise<View | undefined>;
-  create(input: ViewInput): Promise<View>;
-  update(id: ID, patch: ViewPatch): Promise<View>;
+export interface TriageStageRepository {
+  /** 並び順 */
+  list(): Promise<TriageStage[]>;
+  /** 末尾に段階を足す（上限あり） */
+  create(question: string): Promise<TriageStage>;
+  update(id: ID, patch: TriageStagePatch): Promise<TriageStage>;
+  /** 削除する。最後の 1 つは削除できない */
   remove(id: ID): Promise<void>;
-  subscribe(listener: Listener<View[]>, onError?: ErrorListener): Unsubscribe;
+  subscribe(listener: Listener<TriageStage[]>, onError?: ErrorListener): Unsubscribe;
 }
 
 /** バックアップに含める全データ（ゴミ箱のタスクも含む） */
@@ -115,7 +116,7 @@ export interface BackupData {
   statuses: StatusDef[];
   tags: Tag[];
   projects: Project[];
-  views: View[];
+  triageStages: TriageStage[];
 }
 
 export interface BackupRepository {
@@ -131,5 +132,5 @@ export interface Repositories {
   statuses: StatusRepository;
   tags: TagRepository;
   projects: ProjectRepository;
-  views: ViewRepository;
+  triageStages: TriageStageRepository;
 }

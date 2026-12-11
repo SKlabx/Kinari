@@ -49,9 +49,8 @@ export function createProjectRepository(db: KinariDB, deps: RepositoryDeps): Pro
     },
 
     remove(id) {
-      return db.transaction('rw', db.projects, db.tasks, db.views, async () => {
+      return db.transaction('rw', db.projects, db.tasks, async () => {
         await db.tasks.where('projectId').equals(id).modify({ projectId: null });
-        await db.views.filter((view) => view.projectId === id).modify({ projectId: null });
         await db.projects.delete(id);
       });
     },

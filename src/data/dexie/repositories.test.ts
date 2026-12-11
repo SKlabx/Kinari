@@ -1,3 +1,4 @@
+import Dexie from 'dexie';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DomainError, type DomainErrorCode } from '../../domain/errors';
 import { MAX_SUBTASK_DEPTH } from '../../domain/hierarchy';
@@ -63,6 +64,29 @@ describe('データベース', () => {
     db = openKinariDB(name);
     await db.open();
     expect(await db.statuses.count()).toBe(4);
+  });
+
+  it('v2 のデータベースを開くと、ビューを消し、タスクは仕分け済みにして段階を用意する', async () => {
+    const name = `kinari-v2-${createId()}`;
+    const old = new Dexie(name);
+    old.version(2).stores({
+      tasks: 'id, statusId, projectId, parentId, dueDate, deletedAt, *tagIds',
+      statuses: 'id',
+      tags: 'id',
+      projects: 'id',
+      views: 'id',
+    });
+    await old.open();
+    await old.table('tasks').add({ id: 't1', title: '古いタスク', tagIds: [] });
+    await old.table('views').add({ id: 'v1', name: '古いビュー' });
+    old.close();
+
+    const upgraded = openKinariDB(name);
+    await upgraded.open();
+    expect(upgraded.tables.map((table) => table.name)).not.toContain('views');
+    expect((await upgraded.tasks.get('t1'))?.inbox).toBe(false);
+    expect(await upgraded.triageStages.count()).toBe(3);
+    await upgraded.delete();
   });
 });
 
@@ -363,23 +387,13 @@ describe('タグ', () => {
   });
 });
 
-describe('プロジェクトとビュー', () => {
+describe('プロジェクト', () => {
   it('プロジェクトを削除しても、タスクは残り、指定だけ外れる', async () => {
     const project = await repos.projects.create({ name: '引っ越し', color: 'orange', icon: '📦' });
     const task = await repos.tasks.create({ title: '段ボール', projectId: project.id });
-    const view = await repos.views.create({
-      name: '引っ越しの一覧',
-      type: 'table',
-      filters: [],
-      sorts: [],
-      groupBy: null,
-      visibleColumns: ['title', 'status'],
-      projectId: project.id,
-    });
 
     await repos.projects.remove(project.id);
     expect((await repos.tasks.get(task.id))?.projectId).toBeNull();
-    expect((await repos.views.get(view.id))?.projectId).toBeNull();
     expect(await repos.projects.list()).toHaveLength(0);
   });
 
@@ -390,23 +404,47 @@ describe('プロジェクトとビュー', () => {
     expect(archived.archived).toBe(true);
     expect(archived.icon).toBe('');
   });
+});
 
-  it('ビューの設定を更新できる', async () => {
-    const view = await repos.views.create({
-      name: 'ボード',
-      type: 'board',
-      filters: [],
-      sorts: [],
-      groupBy: 'status',
-      visibleColumns: [],
-      projectId: null,
-    });
-    advance(1000);
-    const updated = await repos.views.update(view.id, {
-      sorts: [{ field: 'dueDate', direction: 'asc' }],
-    });
-    expect(updated.sorts).toEqual([{ field: 'dueDate', direction: 'asc' }]);
-    expect(updated.updatedAt).not.toBe(view.updatedAt);
+describe('Inbox と仕分けの段階', () => {
+  it('初めて開くと、3 つの段階が用意されている', async () => {
+    expect((await repos.triageStages.list()).map((s) => s.question)).toEqual([
+      '実行する必要があるか',
+      '重要度は高いか',
+      '期限は近いか',
+    ]);
+  });
+
+  it('段階を足し・書き換え・並べ替え・削除でき、最後の 1 つは削除できない', async () => {
+    const added = await repos.triageStages.create('  費用はかからないか ');
+    expect(added.question).toBe('費用はかからないか');
+    await repos.triageStages.update(added.id, { question: '費用は小さいか', order: 0 });
+    const stages = await repos.triageStages.list();
+    expect(stages[0]?.question).toBe('費用は小さいか');
+
+    for (const stage of stages.slice(1)) await repos.triageStages.remove(stage.id);
+    await expect(repos.triageStages.remove(added.id)).rejects.toThrow('最低 1 つ');
+  });
+
+  it('段階は 5 つまで', async () => {
+    await repos.triageStages.create('四');
+    await repos.triageStages.create('五');
+    await expect(repos.triageStages.create('六')).rejects.toThrow('5つまで');
+  });
+
+  it('Inbox に入れて作り、仕分けると外れる', async () => {
+    const task = await repos.tasks.create({ title: '思いつき', inbox: true });
+    expect(task.inbox).toBe(true);
+    const sorted = await repos.tasks.update(task.id, { inbox: false, priority: 'high' });
+    expect(sorted.inbox).toBe(false);
+    expect(sorted.priority).toBe('high');
+    expect((await repos.tasks.create({ title: 'ふつう' })).inbox).toBe(false);
+  });
+
+  it('優先度を手で決めると Inbox から外れる（ほかの項目の変更では外れない）', async () => {
+    const task = await repos.tasks.create({ title: 'メモ', inbox: true });
+    expect((await repos.tasks.update(task.id, { title: 'メモ 2' })).inbox).toBe(true);
+    expect((await repos.tasks.update(task.id, { priority: 'low' })).inbox).toBe(false);
   });
 });
 

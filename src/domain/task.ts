@@ -32,6 +32,7 @@ export type TaskEditableFields = Pick<
   | 'body'
   | 'order'
   | 'recurrence'
+  | 'inbox'
 >;
 
 /** 部分更新。undefined の項目は変更しない。null は「値を消す」 */
@@ -53,6 +54,8 @@ export interface NewTaskInput {
   recurrence?: Recurrence | null;
   /** 繰り返しで作るときの、元（前回）のタスク */
   recurrenceSourceId?: ID | null;
+  /** Inbox に入れる（まだ仕分けていない） */
+  inbox?: boolean;
 }
 
 export interface BuildTaskContext {
@@ -152,6 +155,7 @@ export function buildTask(input: NewTaskInput, context: BuildTaskContext): Task 
     body: input.body ?? '',
     order: context.order,
     recurrence: input.recurrence ?? null,
+    inbox: input.inbox ?? false,
   });
   return {
     id: context.id,
@@ -179,6 +183,7 @@ function editableFieldsOf(task: Task): TaskEditableFields {
     body: task.body,
     order: task.order,
     recurrence: task.recurrence,
+    inbox: task.inbox,
   };
 }
 
@@ -189,7 +194,12 @@ export function applyTaskPatch(
   statuses: readonly StatusDef[],
   now: Timestamp,
 ): Task {
-  const fields = normalizeTaskFields(mergeDefined(editableFieldsOf(task), patch));
+  // 優先度を手で決めたら、仕分けが済んだものとして Inbox から外す
+  const effective =
+    patch.priority !== undefined && patch.priority !== null && patch.inbox === undefined
+      ? { ...patch, inbox: false }
+      : patch;
+  const fields = normalizeTaskFields(mergeDefined(editableFieldsOf(task), effective));
   const nextStatus = requireStatus(statuses, fields.statusId);
   const previousCategory = statuses.find((s) => s.id === task.statusId)?.category;
   return {

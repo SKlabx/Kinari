@@ -28,6 +28,7 @@ function task(id: string, parentId: string | null = null, statusId = 'todo'): Ta
     deletedAt: null,
     recurrence: null,
     recurrenceSourceId: null,
+    inbox: false,
   };
 }
 

@@ -23,6 +23,7 @@ function task(id: string, parentId: string | null = null): Task {
     deletedAt: '2026-12-01T00:00:00.000Z',
     recurrence: null,
     recurrenceSourceId: null,
+    inbox: false,
   };
 }
 

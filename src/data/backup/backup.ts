@@ -1,6 +1,8 @@
 import type { z } from 'zod';
 import { MAX_SUBTASK_DEPTH, depthOf } from '../../domain/hierarchy';
 import { isDomainError } from '../../domain/errors';
+import { createDefaultTriageStages } from '../../domain/triage';
+import { createId } from '../../lib/id';
 import { SCHEMA_VERSION } from '../dexie/migrations';
 import type { BackupData } from '../repositories';
 import { backupDataSchema, backupEnvelopeSchema } from './schema';
@@ -60,6 +62,18 @@ const BACKUP_MIGRATIONS: Partial<Record<number, (data: unknown) => unknown>> = {
       ),
     };
   },
+  // v2 → v3：保存したビューをなくし、Inbox と仕分けの段階を足す（既存のタスクは仕分け済み）
+  2: (data) => {
+    if (typeof data !== 'object' || data === null) return data;
+    const rest: Record<string, unknown> = { ...data };
+    delete rest.views;
+    const tasks = Array.isArray(rest.tasks)
+      ? rest.tasks.map((task: unknown) =>
+          typeof task === 'object' && task !== null ? { inbox: false, ...task } : task,
+        )
+      : rest.tasks;
+    return { ...rest, tasks, triageStages: createDefaultTriageStages(createId) };
+  },
 };
 
 function migrateBackupData(data: unknown, fromVersion: number): unknown {
@@ -98,7 +112,7 @@ export function checkBackupIntegrity(data: BackupData): string | null {
     ['ステータス', data.statuses],
     ['タグ', data.tags],
     ['プロジェクト', data.projects],
-    ['ビュー', data.views],
+    ['仕分けの段階', data.triageStages],
   ] as const;
   for (const [label, items] of tables) {
     const duplicate = findDuplicateId(items);
@@ -135,11 +149,7 @@ export function checkBackupIntegrity(data: BackupData): string | null {
     }
   }
 
-  for (const view of data.views) {
-    if (view.projectId !== null && !projectIds.has(view.projectId)) {
-      return `ビュー「${view.name}」のプロジェクトが見つかりません`;
-    }
-  }
+  if (data.triageStages.length === 0) return '仕分けの段階が 1 つもありません';
   return null;
 }
 

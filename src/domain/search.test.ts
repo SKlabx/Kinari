@@ -23,6 +23,7 @@ function task(id: string, title: string, body = '', updatedAt = '2026-12-01T00:0
     deletedAt: null,
     recurrence: null,
     recurrenceSourceId: null,
+    inbox: false,
   };
 }
 

@@ -49,9 +49,12 @@ const RANGE_LABELS: Record<TimelineRange, string> = {
   month: '1か月',
   quarter: '3か月',
 };
-/** 1 日の列の最小の幅（rem） */
-const DAY_MIN_WIDTH: Record<TimelineRange, number> = { twoWeeks: 3, month: 2, quarter: 1.25 };
-const LABEL_WIDTH = 12;
+/**
+ * 1 日の列の最小の幅（rem）。PC の幅では横スクロールが出ない細さにする
+ * （スクロールする枠の中では、キーボードで動かすと帯ではなく枠がスクロールしてしまうため）
+ */
+const DAY_MIN_WIDTH: Record<TimelineRange, number> = { twoWeeks: 2, month: 1, quarter: 0.4 };
+const LABEL_WIDTH = 10;
 
 type DragKind = 'move' | 'start' | 'end';
 
@@ -244,10 +247,8 @@ function UndatedMenu({
   if (tasks.length === 0) return null;
   return (
     <Popover.Root>
-      <Popover.Trigger
-        aria-label={`${row.name}の日付なしのタスク ${String(tasks.length)} 件`}
-        className="mt-0.5 rounded text-left text-xs text-ink-muted underline-offset-2 hover:text-ink hover:underline"
-      >
+      <Popover.Trigger className="mt-0.5 rounded text-left text-xs text-ink-muted underline-offset-2 hover:text-ink hover:underline">
+        <span className="sr-only">{`${row.name}の`}</span>
         {`日付なし ${String(tasks.length)} 件`}
       </Popover.Trigger>
       <Popover.Portal>

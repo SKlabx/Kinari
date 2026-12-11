@@ -92,7 +92,7 @@ test('タブはボード・カレンダー・タイムライン・リストの�
 
 test('日付のないタスクは行に件数が出て、押すと一覧から開ける', async ({ page }) => {
   await row(page, 'プロジェクトなし')
-    .getByRole('button', { name: 'プロジェクトなしの日付なしのタスク 1 件' })
+    .getByRole('button', { name: 'プロジェクトなしの日付なし 1 件' })
     .click();
   await page.getByRole('button', { name: '日付なしの用事' }).click();
   await expect(page.getByRole('dialog').getByRole('textbox', { name: 'タイトル' })).toHaveValue(

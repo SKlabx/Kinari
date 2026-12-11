@@ -94,9 +94,9 @@ test('矢印キーで選び、「新しいタスク」から追加ダイアロ�
 });
 
 test('右上の検索ボタンから開ける。サイドバーには検索ボタンがない', async ({ page }) => {
-  await expect(
-    page.getByRole('complementary').getByRole('button', { name: /検索/ }),
-  ).toHaveCount(0);
+  await expect(page.getByRole('complementary').getByRole('button', { name: /検索/ })).toHaveCount(
+    0,
+  );
   await page.getByRole('main').getByRole('button', { name: '検索', exact: true }).click();
   await expect(palette(page)).toBeVisible();
   await expect(palette(page).getByRole('combobox')).toBeFocused();

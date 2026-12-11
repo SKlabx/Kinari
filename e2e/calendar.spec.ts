@@ -63,7 +63,9 @@ test.beforeEach(async ({ page }) => {
   await expect(calendar(page)).toBeVisible();
 });
 
-test('日付の場所を押すと、その日が期日のタスクを追加でき、帯を押すと詳細が開く', async ({ page }) => {
+test('日付の場所を押すと、その日が期日のタスクを追加でき、帯を押すと詳細が開く', async ({
+  page,
+}) => {
   await addOnDay(page, new Date(), '歯医者');
   await expect(bar(page, '歯医者')).toBeVisible();
   expect(await dueDateOf(page, '歯医者')).toBe(iso(new Date()));

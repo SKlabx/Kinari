@@ -258,10 +258,10 @@ export function TaskCalendarView({
       : mode === 'day'
         ? format(anchorDate, 'yyyy年M月d日(E)', { locale: ja })
         : `${format(parseDateOnly(firstWeek[0] ?? anchor), 'yyyy年M月d日', { locale: ja })}〜${format(
-          parseDateOnly(firstWeek[6] ?? anchor),
-          'M月d日',
-          { locale: ja },
-        )}`;
+            parseDateOnly(firstWeek[6] ?? anchor),
+            'M月d日',
+            { locale: ja },
+          )}`;
   const unit = MODE_UNITS[mode];
   const columns = firstWeek.length;
 

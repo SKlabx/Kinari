@@ -193,50 +193,50 @@ export function TaskTableView({
     // 外側の枠の幅（コンテナクエリ）で、日付の列の幅と時刻の表示を切り替える
     <div className="@container -mx-5 sm:-mx-8">
       <div className="relative overflow-x-auto [--date-w:9.5rem] @4xl:[--date-w:13.5rem]">
-      <table
-        aria-label={label}
-        style={{ minWidth: tableMinWidth(visibleColumns) }}
-        className="w-full table-fixed border-collapse text-sm"
-      >
-        <thead>
-          <tr className="border-y border-line text-left text-xs text-ink-muted">
-            <th scope="col" className="w-10 py-2 pl-2 font-normal">
-              <span className="sr-only">完了</span>
-            </th>
-            {visibleColumns.map((column) => (
-              <th
-                key={column}
-                scope="col"
-                style={{ width: columnWidth(column) }}
-                className="truncate px-2.5 py-2 font-normal whitespace-nowrap"
-              >
-                {COLUMN_LABELS[column]}
+        <table
+          aria-label={label}
+          style={{ minWidth: tableMinWidth(visibleColumns) }}
+          className="w-full table-fixed border-collapse text-sm"
+        >
+          <thead>
+            <tr className="border-y border-line text-left text-xs text-ink-muted">
+              <th scope="col" className="w-10 py-2 pl-2 font-normal">
+                <span className="sr-only">完了</span>
               </th>
-            ))}
-            <th scope="col" className="w-10 py-2 pr-2 font-normal">
-              <span className="sr-only">操作</span>
-            </th>
-          </tr>
-        </thead>
-        {groups === null ? (
-          <tbody>{renderRows(tasks)}</tbody>
-        ) : (
-          groups.map((group) => (
-            <tbody key={group.key}>
-              <tr>
+              {visibleColumns.map((column) => (
                 <th
-                  scope="rowgroup"
-                  colSpan={visibleColumns.length + 2}
-                  className="px-2 pt-5 pb-2 text-left font-normal"
+                  key={column}
+                  scope="col"
+                  style={{ width: columnWidth(column) }}
+                  className="truncate px-2.5 py-2 font-normal whitespace-nowrap"
                 >
-                  <GroupHeading group={group} />
+                  {COLUMN_LABELS[column]}
                 </th>
-              </tr>
-              {renderRows(group.tasks)}
-            </tbody>
-          ))
-        )}
-      </table>
+              ))}
+              <th scope="col" className="w-10 py-2 pr-2 font-normal">
+                <span className="sr-only">操作</span>
+              </th>
+            </tr>
+          </thead>
+          {groups === null ? (
+            <tbody>{renderRows(tasks)}</tbody>
+          ) : (
+            groups.map((group) => (
+              <tbody key={group.key}>
+                <tr>
+                  <th
+                    scope="rowgroup"
+                    colSpan={visibleColumns.length + 2}
+                    className="px-2 pt-5 pb-2 text-left font-normal"
+                  >
+                    <GroupHeading group={group} />
+                  </th>
+                </tr>
+                {renderRows(group.tasks)}
+              </tbody>
+            ))
+          )}
+        </table>
       </div>
     </div>
   );

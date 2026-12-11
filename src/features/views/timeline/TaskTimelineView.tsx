@@ -431,7 +431,12 @@ export function TaskTimelineView({
       patch = resizeTaskDates(task, kind, to) ?? {};
     }
     if (Object.keys(patch).length === 0) return;
-    saveTaskPatch(repositories, task.id, patch, '予定を変えられませんでした。もう一度お試しください');
+    saveTaskPatch(
+      repositories,
+      task.id,
+      patch,
+      '予定を変えられませんでした。もう一度お試しください',
+    );
   }
 
   const activeTask = activeTaskId === null ? undefined : tasks.find((t) => t.id === activeTaskId);
@@ -441,7 +446,11 @@ export function TaskTimelineView({
 
   return (
     <div className="space-y-3">
-      <div role="group" aria-label="タイムラインの操作" className="flex flex-wrap items-center gap-2">
+      <div
+        role="group"
+        aria-label="タイムラインの操作"
+        className="flex flex-wrap items-center gap-2"
+      >
         <div className="flex items-center gap-1">
           <Button
             variant="ghost"
@@ -534,8 +543,7 @@ export function TaskTimelineView({
               <div className="sticky left-0 z-20 border-r border-line bg-paper-raised" />
               {days.map((date) => {
                 const day = parseDateOnly(date);
-                const showNumber =
-                  range !== 'quarter' || day.getDate() === 1 || day.getDay() === 1;
+                const showNumber = range !== 'quarter' || day.getDate() === 1 || day.getDay() === 1;
                 return (
                   <div
                     key={date}
@@ -546,7 +554,8 @@ export function TaskTimelineView({
                       day.getDay() === 6 && 'text-sky-700',
                     )}
                   >
-                    {showNumber && (day.getDate() === 1 ? format(day, 'M/d') : String(day.getDate()))}
+                    {showNumber &&
+                      (day.getDate() === 1 ? format(day, 'M/d') : String(day.getDate()))}
                   </div>
                 );
               })}

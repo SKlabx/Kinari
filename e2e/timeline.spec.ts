@@ -10,12 +10,14 @@ function iso(days: number): string {
 }
 
 /** 今日から右へ動かせる日数（月末をまたぐと表示から外れるので、前へ動かす） */
-const forward = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate() - new Date().getDate() >= 2;
+const forward =
+  new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate() -
+    new Date().getDate() >=
+  2;
 const delta = forward ? 2 : -2;
 
 const nav = (page: Page) => page.getByRole('navigation', { name: 'メインメニュー' });
-const timeline = (page: Page) =>
-  page.getByRole('region', { name: 'すべてのタスクのタイムライン' });
+const timeline = (page: Page) => page.getByRole('region', { name: 'すべてのタスクのタイムライン' });
 const row = (page: Page, name: string) => timeline(page).getByRole('group', { name });
 
 async function addTask(page: Page, title: string, due?: string) {
@@ -39,7 +41,9 @@ async function createProject(page: Page, name: string, icon: string) {
 }
 
 async function datesOf(page: Page, title: string) {
-  await timeline(page).getByRole('button', { name: new RegExp(`^${title}`) }).click();
+  await timeline(page)
+    .getByRole('button', { name: new RegExp(`^${title}`) })
+    .click();
   const panel = page.getByRole('dialog');
   await expect(panel.getByRole('textbox', { name: 'タイトル' })).toHaveValue(title);
   const dates = {
@@ -71,7 +75,9 @@ test('タブはボード・カレンダー・タイムライン・リストの�
     'リスト',
   ]);
   await expect(row(page, '引っ越し').getByRole('button', { name: /^見積もり/ })).toBeVisible();
-  await expect(row(page, 'プロジェクトなし').getByRole('button', { name: /^見積もり/ })).toHaveCount(0);
+  await expect(
+    row(page, 'プロジェクトなし').getByRole('button', { name: /^見積もり/ }),
+  ).toHaveCount(0);
 
   // 期間の切り替え
   for (const name of ['2週', '3か月', '1か月']) {
@@ -102,7 +108,9 @@ test('キーボードで帯を動かすと、日付とプロジェクトが変�
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Space');
 
-  await expect(row(page, 'プロジェクトなし').getByRole('button', { name: /^見積もり/ })).toBeVisible();
+  await expect(
+    row(page, 'プロジェクトなし').getByRole('button', { name: /^見積もり/ }),
+  ).toBeVisible();
   const dates = await datesOf(page, '見積もり');
   expect(dates.due).toBe(iso(forward ? 1 : -1));
 });

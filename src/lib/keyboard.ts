@@ -51,3 +51,11 @@ export function isPlainShortcut(
   if (event.key.toLowerCase() !== key.toLowerCase()) return false;
   return !isTextEntryTarget(target);
 }
+
+/** Ctrl + K（Mac は Cmd + K）。入力欄の中でも使える（変換中は除く） */
+export function isPaletteShortcut(event: ShortcutKeyEvent & { shiftKey?: boolean }): boolean {
+  if (event.defaultPrevented || event.isComposing) return false;
+  if (event.altKey || event.shiftKey === true) return false;
+  if (!(event.ctrlKey || event.metaKey)) return false;
+  return event.key.toLowerCase() === 'k';
+}

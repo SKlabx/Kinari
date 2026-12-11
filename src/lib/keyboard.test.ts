@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { isPlainShortcut, isTextEntryTarget, type ShortcutKeyEvent } from './keyboard';
+import {
+  isPaletteShortcut,
+  isPlainShortcut,
+  isTextEntryTarget,
+  type ShortcutKeyEvent,
+} from './keyboard';
 
 const div = { tagName: 'DIV', isContentEditable: false };
 
@@ -58,5 +63,18 @@ describe('isPlainShortcut', () => {
     expect(isPlainShortcut(keyEvent(), 'q', { tagName: 'INPUT', isContentEditable: false })).toBe(
       false,
     );
+  });
+});
+
+describe('isPaletteShortcut', () => {
+  it('Ctrl + K と Cmd + K を受け付ける', () => {
+    expect(isPaletteShortcut(keyEvent({ key: 'k', ctrlKey: true }))).toBe(true);
+    expect(isPaletteShortcut(keyEvent({ key: 'K', metaKey: true }))).toBe(true);
+  });
+
+  it('修飾キーなし・Alt 付き・変換中は受け付けない', () => {
+    expect(isPaletteShortcut(keyEvent({ key: 'k' }))).toBe(false);
+    expect(isPaletteShortcut(keyEvent({ key: 'k', ctrlKey: true, altKey: true }))).toBe(false);
+    expect(isPaletteShortcut(keyEvent({ key: 'k', ctrlKey: true, isComposing: true }))).toBe(false);
   });
 });

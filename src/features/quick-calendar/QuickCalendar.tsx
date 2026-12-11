@@ -104,7 +104,10 @@ export function QuickCalendar() {
                 </span>
                 <span
                   aria-hidden="true"
-                  className={cx('size-1 rounded-full', busy.has(day) ? 'bg-ink-muted' : 'bg-transparent')}
+                  className={cx(
+                    'size-1 rounded-full',
+                    busy.has(day) ? 'bg-ink-muted' : 'bg-transparent',
+                  )}
                 />
               </button>
             );
@@ -114,7 +117,9 @@ export function QuickCalendar() {
 
       <div className="border-t border-line pt-5">
         <h3 className="mb-3 text-base font-semibold text-ink">
-          {selected === today ? '今日の予定' : `${format(selectedDate, 'M月d日（E）', { locale: ja })}の予定`}
+          {selected === today
+            ? '今日の予定'
+            : `${format(selectedDate, 'M月d日（E）', { locale: ja })}の予定`}
         </h3>
         {agenda.length === 0 ? (
           <p className="text-sm text-ink-muted">予定はありません</p>
@@ -132,7 +137,9 @@ export function QuickCalendar() {
                     }}
                     className="flex w-full items-baseline gap-3 rounded-md px-2 py-1.5 text-left text-sm hover:bg-paper-sunken"
                   >
-                    <span className="w-10 shrink-0 text-ink-muted tabular-nums">{time ?? '終日'}</span>
+                    <span className="w-10 shrink-0 text-ink-muted tabular-nums">
+                      {time ?? '終日'}
+                    </span>
                     <span
                       className={cx(
                         'min-w-0 flex-1 break-words',

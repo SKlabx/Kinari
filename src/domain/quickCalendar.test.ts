@@ -31,7 +31,6 @@ function task(id: string, overrides: Partial<Task> = {}): Task {
   };
 }
 
-
 describe('dayAgenda', () => {
   it('その日にかかるタスクを、時刻のあるもの（早い順）→ 終日の順に並べる', () => {
     const tasks = [

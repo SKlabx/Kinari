@@ -1,5 +1,14 @@
 import * as ContextMenu from '@radix-ui/react-context-menu';
-import { AlertCircle, Check, Inbox, Keyboard, ListTodo, Plus, Settings, Trash2 } from 'lucide-react';
+import {
+  AlertCircle,
+  Check,
+  Inbox,
+  Keyboard,
+  ListTodo,
+  Plus,
+  Settings,
+  Trash2,
+} from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';

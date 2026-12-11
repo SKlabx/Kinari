@@ -55,7 +55,7 @@ function MobileHeader() {
       <span className="flex-1 font-semibold tracking-wide text-ink">Kinari</span>
       <Button
         variant="ghost"
-        aria-label="検索・移動"
+        aria-label="検索"
         className="px-2"
         onClick={() => {
           setPaletteOpen(true);

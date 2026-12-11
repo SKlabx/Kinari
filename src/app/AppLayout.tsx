@@ -7,6 +7,8 @@ import { ErrorState } from '../components/ui/States';
 import { Toaster } from '../components/ui/Toaster';
 import { CommandPalette } from '../features/command-palette/CommandPalette';
 import { usePaletteShortcut } from '../features/command-palette/usePaletteShortcut';
+import { ShortcutsDialog } from '../features/shortcuts/ShortcutsDialog';
+import { useShortcutsShortcut } from '../features/shortcuts/useShortcutsShortcut';
 import { Sidebar } from '../features/sidebar/Sidebar';
 import { TaskDetailPanel } from '../features/tasks/detail/TaskDetailPanel';
 import { QuickAddDialog } from '../features/tasks/QuickAddDialog';
@@ -80,6 +82,7 @@ export function AppLayout() {
   const location = useLocation();
   useQuickAddShortcut();
   usePaletteShortcut();
+  useShortcutsShortcut();
   useApplyTheme();
   return (
     <div className="min-h-dvh md:flex">
@@ -120,6 +123,7 @@ export function AppLayout() {
       <TaskDetailPanel />
       <QuickAddDialog />
       <CommandPalette />
+      <ShortcutsDialog />
       <Toaster />
     </div>
   );

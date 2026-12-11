@@ -202,3 +202,16 @@ test('一覧から選んだタスクを先に仕分けられる', async ({ page 
     '先に追加',
   );
 });
+
+test('仕分け中のタスクや一覧のタスクをダブルクリックすると詳細が開く', async ({ page }) => {
+  await addTask(page, 'ダブルクリック');
+  await openInbox(page);
+  await page.getByRole('heading', { level: 2, name: 'ダブルクリック' }).dblclick();
+  const panel = page.getByRole('dialog');
+  await expect(panel.getByRole('textbox', { name: 'タイトル' })).toHaveValue('ダブルクリック');
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+
+  await page.getByRole('button', { name: '「ダブルクリック」を仕分ける' }).dblclick();
+  await expect(panel.getByRole('textbox', { name: 'タイトル' })).toHaveValue('ダブルクリック');
+});

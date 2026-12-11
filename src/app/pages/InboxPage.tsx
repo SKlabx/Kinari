@@ -129,7 +129,14 @@ function TriageCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-xs text-ink-muted">{`未仕分け ${String(remaining)} 件`}</p>
-          <h2 id="triage-task-title" className="mt-1 text-lg font-medium break-words text-ink">
+          <h2
+            id="triage-task-title"
+            title="ダブルクリックで詳細を開く"
+            onDoubleClick={() => {
+              openTask(task.id);
+            }}
+            className="mt-1 cursor-pointer text-lg font-medium break-words text-ink select-none"
+          >
             {title}
           </h2>
         </div>
@@ -353,8 +360,12 @@ export function InboxPage() {
                       type="button"
                       aria-label={`「${displayTitle(task)}」を仕分ける`}
                       aria-current={task.id === current?.id ? 'true' : undefined}
+                      title="クリックで仕分ける・ダブルクリックで詳細を開く"
                       onClick={() => {
                         select(task.id);
+                      }}
+                      onDoubleClick={() => {
+                        openTask(task.id);
                       }}
                       className={cx(
                         'min-h-8 min-w-0 flex-1 truncate rounded px-2 text-left text-sm text-ink hover:bg-paper-sunken',

@@ -39,9 +39,7 @@ export function ColorField({ task, onSave }: { task: Task; onSave: (patch: TaskP
             value === null && 'outline-1 outline-offset-1 outline-ink/50 outline-dashed',
           )}
         />
-        {checked && (
-          <Check aria-hidden="true" className="relative size-3.5 text-[#27272a]" />
-        )}
+        {checked && <Check aria-hidden="true" className="relative size-3.5 text-[#27272a]" />}
       </label>
     );
   }

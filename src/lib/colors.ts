@@ -3,7 +3,8 @@ import type { ColorToken } from '../domain/types';
 /**
  * 色トークンを実際の見た目（Tailwind の class）に変換する。
  * Tailwind は文字列をそのまま探すので、class 名は省略せずに書く。
- * bar はカレンダー・タイムラインの帯（白い文字で読める濃さ。ダークモードでも同じ色）
+ * bar はカレンダー・タイムラインの帯（文字が読める濃さ。ダークモードでも同じ色）。
+ * 濃い茶色のようなくすんだ色は使わない（グレーは青みのあるスレート、茶・黄は明るい色に濃い文字）
  */
 export const COLOR_STYLES: Record<
   ColorToken,
@@ -13,13 +14,13 @@ export const COLOR_STYLES: Record<
     label: 'グレー',
     chip: 'bg-stone-200/70 text-stone-700',
     dot: 'bg-stone-400',
-    bar: 'bg-[#57534e] text-white',
+    bar: 'bg-[#64748b] text-white',
   },
   brown: {
     label: 'ブラウン',
     chip: 'bg-amber-100 text-amber-900',
     dot: 'bg-amber-700',
-    bar: 'bg-[#92400e] text-white',
+    bar: 'bg-[#f59e0b] text-[#1f2937]',
   },
   orange: {
     label: 'オレンジ',
@@ -31,7 +32,7 @@ export const COLOR_STYLES: Record<
     label: 'イエロー',
     chip: 'bg-yellow-100 text-yellow-800',
     dot: 'bg-yellow-500',
-    bar: 'bg-[#a16207] text-white',
+    bar: 'bg-[#facc15] text-[#1f2937]',
   },
   green: {
     label: 'グリーン',

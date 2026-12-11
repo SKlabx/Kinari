@@ -10,6 +10,8 @@ const CACHE = 'kinari-v1';
 const SHELL = ['./', 'manifest.webmanifest', 'favicon.svg', 'icons/icon-192.png'];
 
 const scopeUrl = new URL(self.registration.scope);
+// JS モジュールの読み込みには Origin ヘッダーが付くので、Vary を無視して探す
+const MATCH = { ignoreVary: true };
 
 /** HTML の中から assets/ のファイルを探す */
 function assetUrls(html) {
@@ -28,7 +30,7 @@ async function storeShell(response) {
   const keep = new Set(assetUrls(html));
   await Promise.all(
     [...keep].map(async (url) => {
-      if (!(await cache.match(url))) await cache.add(url);
+      if (!(await cache.match(url, MATCH))) await cache.add(url);
     }),
   );
   for (const request of await cache.keys()) {
@@ -72,7 +74,7 @@ self.addEventListener('fetch', (event) => {
           if (response.ok) event.waitUntil(storeShell(response.clone()));
           return response;
         } catch {
-          const cached = await caches.match(scopeUrl.href);
+          const cached = await caches.match(scopeUrl.href, MATCH);
           return cached ?? Response.error();
         }
       })(),
@@ -82,7 +84,7 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     (async () => {
-      const cached = await caches.match(request);
+      const cached = await caches.match(request, MATCH);
       if (cached) return cached;
       const response = await fetch(request);
       if (response.ok && url.pathname.includes('/assets/')) {

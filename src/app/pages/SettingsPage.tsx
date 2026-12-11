@@ -13,8 +13,15 @@ import { PageContainer } from './PageContainer';
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section aria-labelledby={`settings-${title}`} className="scroll-mt-16 border-t border-line py-6">
-      <h2 id={`settings-${title}`} tabIndex={-1} className="text-base font-medium text-ink focus:outline-none">
+    <section
+      aria-labelledby={`settings-${title}`}
+      className="scroll-mt-16 border-t border-line py-6"
+    >
+      <h2
+        id={`settings-${title}`}
+        tabIndex={-1}
+        className="text-base font-medium text-ink focus:outline-none"
+      >
         {title}
       </h2>
       <div className="mt-3">{children}</div>

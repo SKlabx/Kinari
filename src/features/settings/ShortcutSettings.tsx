@@ -28,28 +28,28 @@ export function ShortcutSettings() {
   return (
     <div className="space-y-5">
       {SHORTCUT_GROUPS.map((group) => (
-    <section key={group.title} aria-labelledby={`shortcuts-${group.title}`}>
-      <h3
-        id={`shortcuts-${group.title}`}
-        className="mb-2 text-xs font-medium tracking-wider text-ink-muted"
-      >
-        {group.title}
-      </h3>
-      <dl className="divide-y divide-line">
-        {group.entries.map((entry) => (
-          <div
-            key={entry.description}
-            className="flex items-center justify-between gap-4 py-2 text-sm"
+        <section key={group.title} aria-labelledby={`shortcuts-${group.title}`}>
+          <h3
+            id={`shortcuts-${group.title}`}
+            className="mb-2 text-xs font-medium tracking-wider text-ink-muted"
           >
-            <dt className="text-ink">{entry.description}</dt>
-            <dd className="shrink-0">
-              <Keys keys={entry.keys} />
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  ))}
+            {group.title}
+          </h3>
+          <dl className="divide-y divide-line">
+            {group.entries.map((entry) => (
+              <div
+                key={entry.description}
+                className="flex items-center justify-between gap-4 py-2 text-sm"
+              >
+                <dt className="text-ink">{entry.description}</dt>
+                <dd className="shrink-0">
+                  <Keys keys={entry.keys} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
     </div>
   );
 }

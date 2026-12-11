@@ -3,7 +3,7 @@
 /*
  * デザイントークン
  * 生成り色の紙、墨色の文字、藍色のアクセント 1 色。
- * ダークモード（フェーズ3）ではこの値を差し替える。
+ * ダークモードではこの値を差し替える（下の html.dark）。
  */
 @theme {
   --color-paper: #f7f4ec;
@@ -14,10 +14,93 @@
   --color-line: #e2ddd0;
   --color-ai: #2f4a7a;
   --color-ai-soft: #e2e7f0;
+  /* 藍色の上に置く文字 */
+  --color-on-ai: #ffffff;
+  /* ダイアログの後ろを暗くする幕 */
+  --color-scrim: rgb(43 42 39 / 0.3);
 
   --font-sans:
     'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Yu Gothic UI', 'Yu Gothic', YuGothic,
     'Noto Sans JP', 'Meiryo', system-ui, sans-serif;
+}
+
+/*
+ * ダークモード：<html class="dark"> のとき、トークンと Tailwind の色の段階を差し替える。
+ * 薄い色（50〜200）は暗い下地に、濃い色（700〜900）は明るい文字色にする。
+ * こうすると、部品ごとに dark: を書かなくても同じ class のまま読みやすくなる
+ */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-paper: #1c1b19;
+  --color-paper-raised: #252421;
+  --color-paper-sunken: #161513;
+  --color-ink: #e8e4da;
+  --color-ink-muted: #a8a397;
+  --color-line: #3a3833;
+  --color-ai: #8fa8d8;
+  --color-ai-soft: #2a3346;
+  --color-on-ai: #141d30;
+  --color-scrim: rgb(0 0 0 / 0.55);
+  --color-red-50: color-mix(in oklab, #ef4444 14%, #22211e);
+  --color-red-100: color-mix(in oklab, #ef4444 24%, #22211e);
+  --color-red-200: color-mix(in oklab, #ef4444 34%, #22211e);
+  --color-red-700: #fca5a5;
+  --color-red-800: #fca5a5;
+  --color-red-900: #fca5a5;
+  --color-emerald-50: color-mix(in oklab, #10b981 14%, #22211e);
+  --color-emerald-100: color-mix(in oklab, #10b981 24%, #22211e);
+  --color-emerald-200: color-mix(in oklab, #10b981 34%, #22211e);
+  --color-emerald-700: #6ee7b7;
+  --color-emerald-800: #6ee7b7;
+  --color-emerald-900: #6ee7b7;
+  --color-sky-50: color-mix(in oklab, #0ea5e9 14%, #22211e);
+  --color-sky-100: color-mix(in oklab, #0ea5e9 24%, #22211e);
+  --color-sky-200: color-mix(in oklab, #0ea5e9 34%, #22211e);
+  --color-sky-700: #7dd3fc;
+  --color-sky-800: #7dd3fc;
+  --color-sky-900: #7dd3fc;
+  --color-amber-50: color-mix(in oklab, #f59e0b 14%, #22211e);
+  --color-amber-100: color-mix(in oklab, #f59e0b 24%, #22211e);
+  --color-amber-200: color-mix(in oklab, #f59e0b 34%, #22211e);
+  --color-amber-700: #fcd34d;
+  --color-amber-800: #fcd34d;
+  --color-amber-900: #fcd34d;
+  --color-orange-50: color-mix(in oklab, #f97316 14%, #22211e);
+  --color-orange-100: color-mix(in oklab, #f97316 24%, #22211e);
+  --color-orange-200: color-mix(in oklab, #f97316 34%, #22211e);
+  --color-orange-700: #fdba74;
+  --color-orange-800: #fdba74;
+  --color-orange-900: #fdba74;
+  --color-yellow-50: color-mix(in oklab, #eab308 14%, #22211e);
+  --color-yellow-100: color-mix(in oklab, #eab308 24%, #22211e);
+  --color-yellow-200: color-mix(in oklab, #eab308 34%, #22211e);
+  --color-yellow-700: #fde047;
+  --color-yellow-800: #fde047;
+  --color-yellow-900: #fde047;
+  --color-violet-50: color-mix(in oklab, #8b5cf6 14%, #22211e);
+  --color-violet-100: color-mix(in oklab, #8b5cf6 24%, #22211e);
+  --color-violet-200: color-mix(in oklab, #8b5cf6 34%, #22211e);
+  --color-violet-700: #c4b5fd;
+  --color-violet-800: #c4b5fd;
+  --color-violet-900: #c4b5fd;
+  --color-pink-50: color-mix(in oklab, #ec4899 14%, #22211e);
+  --color-pink-100: color-mix(in oklab, #ec4899 24%, #22211e);
+  --color-pink-200: color-mix(in oklab, #ec4899 34%, #22211e);
+  --color-pink-700: #f9a8d4;
+  --color-pink-800: #f9a8d4;
+  --color-pink-900: #f9a8d4;
+  --color-stone-50: color-mix(in oklab, #78716c 14%, #22211e);
+  --color-stone-100: color-mix(in oklab, #78716c 24%, #22211e);
+  --color-stone-200: color-mix(in oklab, #78716c 34%, #22211e);
+  --color-stone-700: #d6d3d1;
+  --color-stone-800: #d6d3d1;
+  --color-stone-900: #d6d3d1;
 }
 
 @layer base {

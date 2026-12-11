@@ -125,7 +125,7 @@ function DayCell({
       <span
         className={cx(
           'inline-flex size-6 items-center justify-center rounded-full text-xs tabular-nums',
-          today ? 'bg-ai font-medium text-white' : outside ? 'text-ink-muted' : 'text-ink',
+          today ? 'bg-ai font-medium text-on-ai' : outside ? 'text-ink-muted' : 'text-ink',
         )}
       >
         <span className="sr-only">{dayLabel(date)}</span>

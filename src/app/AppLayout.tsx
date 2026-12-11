@@ -12,6 +12,7 @@ import { TaskDetailPanel } from '../features/tasks/detail/TaskDetailPanel';
 import { QuickAddDialog } from '../features/tasks/QuickAddDialog';
 import { useQuickAddShortcut } from '../features/tasks/useQuickAddShortcut';
 import { setPaletteOpen } from '../state/paletteStore';
+import { useApplyTheme } from '../state/themeStore';
 import { openQuickAdd } from '../state/quickAddStore';
 import { AppErrorBoundary } from './AppErrorBoundary';
 
@@ -26,7 +27,7 @@ function MobileHeader() {
           </Button>
         </Dialog.Trigger>
         <Dialog.Portal>
-          <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/30 md:hidden" />
+          <Dialog.Overlay className="fixed inset-0 z-40 bg-scrim md:hidden" />
           <Dialog.Content
             aria-describedby={undefined}
             className="fixed inset-y-0 left-0 z-50 w-72 max-w-[85vw] bg-paper-sunken shadow-xl focus:outline-none md:hidden"
@@ -79,6 +80,7 @@ export function AppLayout() {
   const location = useLocation();
   useQuickAddShortcut();
   usePaletteShortcut();
+  useApplyTheme();
   return (
     <div className="min-h-dvh md:flex">
       <a
@@ -88,7 +90,7 @@ export function AppLayout() {
           event.preventDefault();
           document.getElementById('main')?.focus();
         }}
-        className="sr-only z-50 rounded-md bg-ai px-3 py-2 text-sm text-white focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+        className="sr-only z-50 rounded-md bg-ai px-3 py-2 text-sm text-on-ai focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
       >
         メインコンテンツへ移動
       </a>

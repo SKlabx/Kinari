@@ -154,7 +154,7 @@ export function QuickAddDialog() {
   return (
     <Dialog.Root open={open} onOpenChange={setQuickAddOpen}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-ink/30" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-scrim" />
         <Dialog.Content
           ref={contentRef}
           aria-describedby={undefined}

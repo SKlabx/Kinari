@@ -174,3 +174,31 @@ test('「1 つ戻る」で答えをやり直せ、「後回し」で次へ進め
   await page.getByRole('button', { name: 'もう一度仕分ける' }).click();
   await expect(page.getByRole('heading', { level: 2, name: '迷うタスク' })).toBeVisible();
 });
+
+test('一覧から選んだタスクを先に仕分けられる', async ({ page }) => {
+  await addTask(page, '先に追加');
+  await addTask(page, 'あとで追加');
+  await openInbox(page);
+  await expect(page.getByRole('heading', { level: 2, name: '先に追加' })).toBeVisible();
+
+  await page.getByRole('button', { name: '「あとで追加」を仕分ける' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'あとで追加' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '「あとで追加」を仕分ける' })).toHaveAttribute(
+    'aria-current',
+    'true',
+  );
+  await reply(page, G1, true);
+  await reply(page, G2, true);
+  await page.getByRole('button', { name: 'この内容で仕分ける' }).click();
+  await expect(page.getByText('「あとで追加」を「今すぐ実行」に仕分けました')).toBeVisible();
+
+  // 残ったタスクに戻る。一覧から詳細も開ける
+  await expect(page.getByRole('heading', { level: 2, name: '先に追加' })).toBeVisible();
+  await page
+    .getByRole('list', { name: '未仕分けのタスク' })
+    .getByRole('button', { name: '「先に追加」の詳細を開く' })
+    .click();
+  await expect(page.getByRole('dialog').getByRole('textbox', { name: 'タイトル' })).toHaveValue(
+    '先に追加',
+  );
+});

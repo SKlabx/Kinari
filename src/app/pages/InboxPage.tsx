@@ -19,6 +19,7 @@ import { useNow } from '../../state/clock';
 import { useStatuses, useTasks } from '../../state/liveData';
 import { useRepositories } from '../../state/repositoriesContext';
 import { useTaskPanel } from '../../state/taskPanel';
+import { cx } from '../../lib/cx';
 import { PageContainer } from './PageContainer';
 import { TaskContextMenu } from '../../features/tasks/TaskContextMenu';
 
@@ -253,6 +254,8 @@ export function InboxPage() {
   const { openTask } = useTaskPanel();
   // 後回しにしたタスク（この画面を開いている間だけ覚えておく）
   const [skipped, setSkipped] = useState<ReadonlySet<string>>(new Set());
+  // 一覧から選んだ、いま仕分けるタスク（選んでいなければ、追加した順の先頭）
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const inbox = useMemo(
     () =>
@@ -288,7 +291,14 @@ export function InboxPage() {
   }
 
   const queue = inbox.filter((task) => !skipped.has(task.id));
-  const current = queue[0];
+  const current = queue.find((task) => task.id === selectedId) ?? queue[0];
+
+  /** 一覧のタスクを選んで、先に仕分ける（後回しにしていたものも戻す） */
+  function select(taskId: string) {
+    if (skipped.has(taskId)) setSkipped(new Set([...skipped].filter((id) => id !== taskId)));
+    setSelectedId(taskId);
+    document.getElementById('triage-task-title')?.scrollIntoView({ block: 'nearest' });
+  }
 
   return (
     <PageContainer>
@@ -322,6 +332,7 @@ export function InboxPage() {
             remaining={inbox.length}
             onSkip={() => {
               setSkipped(new Set([...skipped, current.id]));
+              setSelectedId(null);
             }}
           />
         )}
@@ -331,17 +342,24 @@ export function InboxPage() {
             <h2 id="inbox-list-heading" className="mb-2 text-sm font-medium text-ink-muted">
               未仕分けのタスク
             </h2>
+            <p className="mb-2 text-xs text-ink-muted">
+              タスクを選ぶと、そのタスクから仕分けられます。
+            </p>
             <ul aria-label="未仕分けのタスク" className="divide-y divide-line border-y border-line">
               {inbox.map((task) => (
                 <TaskContextMenu key={task.id} task={task}>
-                  <li className="flex items-center gap-2 py-2">
+                  <li className="flex items-center gap-2 py-1.5">
                     <button
                       type="button"
-                      data-task-opener={task.id}
+                      aria-label={`「${displayTitle(task)}」を仕分ける`}
+                      aria-current={task.id === current?.id ? 'true' : undefined}
                       onClick={() => {
-                        openTask(task.id);
+                        select(task.id);
                       }}
-                      className="min-w-0 flex-1 truncate rounded text-left text-sm text-ink hover:underline hover:decoration-line hover:underline-offset-4"
+                      className={cx(
+                        'min-h-8 min-w-0 flex-1 truncate rounded px-2 text-left text-sm text-ink hover:bg-paper-sunken',
+                        task.id === current?.id && 'bg-ai-soft font-medium',
+                      )}
                     >
                       {displayTitle(task)}
                     </button>
@@ -351,6 +369,17 @@ export function InboxPage() {
                     {skipped.has(task.id) && (
                       <span className="shrink-0 text-xs text-ink-muted">後回し</span>
                     )}
+                    <Button
+                      variant="ghost"
+                      aria-label={`「${displayTitle(task)}」の詳細を開く`}
+                      data-task-opener={task.id}
+                      className="shrink-0 px-2"
+                      onClick={() => {
+                        openTask(task.id);
+                      }}
+                    >
+                      <PanelRightOpen aria-hidden="true" className="size-4" />
+                    </Button>
                   </li>
                 </TaskContextMenu>
               ))}

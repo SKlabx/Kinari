@@ -181,13 +181,13 @@ export function parseBackup(text: string): BackupParseResult {
 
   const envelope = backupEnvelopeSchema.safeParse(json);
   if (!envelope.success) {
-    return { ok: false, error: 'Kinari のバックアップファイルではありません' };
+    return { ok: false, error: 'TaskFlow のバックアップファイルではありません' };
   }
   const { schemaVersion, exportedAt } = envelope.data;
   if (schemaVersion > SCHEMA_VERSION) {
     return {
       ok: false,
-      error: 'より新しいバージョンの Kinari で書き出されたファイルのため、読み込めません',
+      error: 'より新しいバージョンの TaskFlow で書き出されたファイルのため、読み込めません',
     };
   }
 

@@ -113,7 +113,7 @@ test('バックアップでないファイルは読み込まず、理由を表�
   });
   await expect(
     page.getByText(
-      '「memo.json」を読み込めませんでした。Kinari のバックアップファイルではありません',
+      '「memo.json」を読み込めませんでした。TaskFlow のバックアップファイルではありません',
     ),
   ).toBeVisible();
   await expect(page.getByRole('alertdialog')).toBeHidden();

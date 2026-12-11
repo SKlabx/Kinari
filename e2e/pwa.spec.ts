@@ -17,7 +17,7 @@ test('マニフェストとアイコンが読み込め、ホーム画面に追�
     start_url: string;
     icons: { src: string; sizes: string }[];
   };
-  expect(manifest.name).toBe('Kinari');
+  expect(manifest.name).toBe('TaskFlow');
   expect(manifest.display).toBe('standalone');
   expect(manifest.icons.map((icon) => icon.sizes)).toEqual(
     expect.arrayContaining(['192x192', '512x512']),

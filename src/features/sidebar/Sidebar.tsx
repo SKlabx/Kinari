@@ -1,5 +1,5 @@
 import * as ContextMenu from '@radix-ui/react-context-menu';
-import { AlertCircle, Inbox, Keyboard, ListTodo, Plus, Settings, Trash2 } from 'lucide-react';
+import { AlertCircle, Check, Inbox, Keyboard, ListTodo, Plus, Settings, Trash2 } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
@@ -279,10 +279,25 @@ function ProjectLinks({ onNavigate }: SidebarProps) {
 }
 
 /** サイドバーの中身（パソコンでは常に表示、スマホではドロワーの中に表示） */
+/** ロゴのマーク：黒い角丸の四角に白いチェック */
+export function LogoMark() {
+  return (
+    <span
+      aria-hidden="true"
+      className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-ink text-paper"
+    >
+      <Check className="size-4" strokeWidth={3} />
+    </span>
+  );
+}
+
 export function Sidebar({ onNavigate }: SidebarProps) {
   return (
     <div className="flex h-full flex-col gap-6 px-3 py-5">
-      <p className="px-2.5 text-lg font-semibold tracking-wide text-ink">Kinari</p>
+      <p className="flex items-center gap-2.5 px-2.5 text-lg font-semibold text-ink">
+        <LogoMark />
+        TaskFlow
+      </p>
 
       <div className="space-y-0.5">
         <button

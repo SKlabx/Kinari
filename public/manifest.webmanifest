@@ -1,6 +1,6 @@
 {
-  "name": "Kinari",
-  "short_name": "Kinari",
+  "name": "TaskFlow",
+  "short_name": "TaskFlow",
   "description": "余白を大切にした、個人用のタスク管理アプリ",
   "lang": "ja",
   "start_url": "./",

@@ -1,5 +1,6 @@
 import type { Repositories } from '../../data/repositories';
 import { isDomainError } from '../../domain/errors';
+import { shortDateLabel } from '../../domain/recurrence';
 import type { TaskPatch } from '../../domain/task';
 import type { Task } from '../../domain/types';
 import { showToast, showUndoToast } from '../../state/toastStore';
@@ -27,6 +28,20 @@ export async function deleteTaskWithUndo(repositories: Repositories, task: Task)
   }
 }
 
+/** 繰り返しタスクを完了にして次回分ができたら、その日付を知らせる */
+export async function announceNextOccurrence(
+  repositories: Repositories,
+  updated: Task,
+): Promise<void> {
+  if (updated.completedAt === null) return;
+  const completedAt = updated.completedAt;
+  const following = (await repositories.tasks.list()).find(
+    (task) => task.recurrenceSourceId === updated.id && task.createdAt >= completedAt,
+  );
+  if (following?.dueDate == null) return;
+  showToast({ message: `次回分を作りました（${shortDateLabel(following.dueDate)}）` });
+}
+
 /** 項目を保存する。失敗したらトーストで知らせる */
 export function saveTaskPatch(
   repositories: Repositories,
@@ -34,7 +49,10 @@ export function saveTaskPatch(
   patch: TaskPatch,
   fallback = '保存できませんでした。もう一度お試しください',
 ): void {
-  repositories.tasks.update(id, patch).catch((error: unknown) => {
-    reportActionError(error, fallback);
-  });
+  repositories.tasks
+    .update(id, patch)
+    .then((updated) => (patch.statusId === undefined ? undefined : announceNextOccurrence(repositories, updated)))
+    .catch((error: unknown) => {
+      reportActionError(error, fallback);
+    });
 }

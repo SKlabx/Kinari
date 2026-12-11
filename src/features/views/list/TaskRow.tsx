@@ -10,7 +10,8 @@ import { formatDue } from '../../../lib/date';
 import { useRepositories } from '../../../state/repositoriesContext';
 import { showToast } from '../../../state/toastStore';
 import { PRIORITY_COLORS, PRIORITY_LABELS } from '../../tasks/labels';
-import { deleteTaskWithUndo, reportActionError } from '../../tasks/taskActions';
+import { deleteTaskWithUndo, reportActionError, saveTaskPatch } from '../../tasks/taskActions';
+import { RecurrenceBadge } from '../../tasks/RecurrenceBadge';
 import { ProgressBadge, TreeToggle } from '../tree/TreeControls';
 import { indentStyle } from '../tree/useTaskTree';
 
@@ -38,9 +39,12 @@ export function TaskRow({ row, statuses, now, onOpen }: TaskRowProps) {
   function toggleDone() {
     try {
       const statusId = statusIdForCompletion(statuses, !done);
-      repositories.tasks.update(task.id, { statusId }).catch((error: unknown) => {
-        reportActionError(error, '更新できませんでした。もう一度お試しください');
-      });
+      saveTaskPatch(
+        repositories,
+        task.id,
+        { statusId },
+        '更新できませんでした。もう一度お試しください',
+      );
     } catch (error: unknown) {
       reportActionError(error, '更新できませんでした。もう一度お試しください');
     }
@@ -126,6 +130,7 @@ export function TaskRow({ row, statuses, now, onOpen }: TaskRowProps) {
         )}
         <div className="mt-1 flex flex-wrap items-center gap-2 empty:hidden">
           <ProgressBadge progress={row.progress} />
+          <RecurrenceBadge recurrence={task.recurrence} />
           {task.dueDate !== null && (
             <span
               className={cx(

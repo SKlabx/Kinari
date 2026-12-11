@@ -7,6 +7,7 @@ import type { TaskGroup } from '../../../domain/query';
 import type { TaskTreeRow } from '../../../domain/taskTree';
 import type { StatusDef, Tag, Task } from '../../../domain/types';
 import { GroupHeading } from '../GroupHeading';
+import { RecurrenceBadge } from '../../tasks/RecurrenceBadge';
 import { ProgressBadge, TreeToggle } from '../tree/TreeControls';
 import { indentStyle, useTaskTree } from '../tree/useTaskTree';
 import { cx } from '../../../lib/cx';
@@ -83,6 +84,7 @@ function TaskTableRow({ row, statuses, tags, columns, now, onOpen }: RowProps) {
               <TitleCell task={task} done={done} onOpen={onOpen} />
             </div>
             <ProgressBadge progress={row.progress} />
+            <RecurrenceBadge recurrence={task.recurrence} />
           </div>
         );
       case 'status':

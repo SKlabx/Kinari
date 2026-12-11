@@ -6,7 +6,8 @@ import { PRIORITIES, type StatusDef, type Tag, type Task } from '../../../domain
 import { useRepositories } from '../../../state/repositoriesContext';
 import { ProjectSelect } from '../../projects/ProjectSelect';
 import { PRIORITY_LABELS } from '../labels';
-import { reportActionError } from '../taskActions';
+import { saveTaskPatch } from '../taskActions';
+import { RecurrenceField } from './RecurrenceField';
 import { TagField } from './TagField';
 
 interface TaskPropertiesProps {
@@ -93,9 +94,7 @@ export function TaskProperties({ task, statuses, tags }: TaskPropertiesProps) {
   const projectId = useId();
 
   function save(patch: TaskPatch) {
-    repositories.tasks.update(task.id, patch).catch((error: unknown) => {
-      reportActionError(error, '保存できませんでした。もう一度お試しください');
-    });
+    saveTaskPatch(repositories, task.id, patch);
   }
 
   return (
@@ -159,6 +158,8 @@ export function TaskProperties({ task, statuses, tags }: TaskPropertiesProps) {
             save({ startTime });
           }}
         />
+
+        <RecurrenceField task={task} onSave={save} />
 
         <PropertyRow label="プロジェクト" htmlFor={projectId}>
           <ProjectSelect

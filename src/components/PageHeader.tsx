@@ -14,9 +14,7 @@ export function PageHeader({ title, description, actions }: PageHeaderProps) {
         <h1 className="text-xl font-semibold tracking-wide text-ink">{title}</h1>
         {description && <p className="text-sm text-ink-muted">{description}</p>}
       </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {actions}
-      </div>
+      <div className="flex flex-wrap items-center gap-2">{actions}</div>
     </header>
   );
 }

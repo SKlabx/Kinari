@@ -291,13 +291,13 @@ export function Sidebar({ onNavigate }: SidebarProps) {
             onNavigate?.();
             openQuickAdd();
           }}
-          className="mb-2 flex min-h-9 w-full items-center gap-2.5 rounded-md bg-ai px-3 text-sm font-medium text-on-ai shadow-sm transition-colors hover:bg-ai/90"
+          className="mb-2 flex min-h-9 w-full items-center gap-2.5 rounded-md bg-ai-soft px-3 text-sm font-medium text-ai ring-1 ring-ai/25 transition-colors hover:ring-ai/50"
         >
           <Plus aria-hidden="true" className="size-4 shrink-0" />
           <span className="flex-1 text-left">新しいタスク</span>
           <kbd
             aria-hidden="true"
-            className="rounded border border-on-ai/40 px-1.5 font-sans text-[11px] text-on-ai/90"
+            className="rounded border border-ai/30 px-1.5 font-sans text-[11px] text-ai"
           >
             Q
           </kbd>

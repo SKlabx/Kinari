@@ -1,8 +1,10 @@
 import { DomainError } from '../../domain/errors';
 import { PARENT_CHECK_MESSAGES, checkParent, descendantIds } from '../../domain/hierarchy';
 import { nextOrder, sortByOrder } from '../../domain/order';
-import { applyTaskPatch, buildTask } from '../../domain/task';
-import type { ID, Task } from '../../domain/types';
+import { nextDueDate, shiftStartDate } from '../../domain/recurrence';
+import { applyTaskPatch, buildTask, isTaskDone } from '../../domain/task';
+import type { ID, StatusDef, Task } from '../../domain/types';
+import { toDateOnly } from '../../lib/date';
 import type { TaskRepository } from '../repositories';
 import type { KinariDB } from './db';
 import { subscribeQuery, timestamp, type RepositoryDeps } from './shared';
@@ -34,6 +36,53 @@ export function createTaskRepository(db: KinariDB, deps: RepositoryDeps): TaskRe
     return tasks
       .filter((task) => task.deletedAt !== null)
       .sort((a, b) => (b.deletedAt ?? '').localeCompare(a.deletedAt ?? ''));
+  }
+
+  /**
+   * 繰り返しタスクを完了にしたとき：次回分を新しく作り、繰り返しのルールをそちらへ移す
+   * （完了したタスクは履歴として残る）。完了したタスクを返す
+   */
+  async function createNextOccurrence(done: Task, statuses: readonly StatusDef[]): Promise<Task> {
+    if (done.recurrence === null || done.dueDate === null) return done;
+    const tasks = await db.tasks.toArray();
+    const dueDate = nextDueDate(done.recurrence, done.dueDate, toDateOnly(deps.now()));
+    const following = buildTask(
+      {
+        title: done.title,
+        priority: done.priority,
+        dueDate,
+        dueTime: done.dueTime,
+        startDate: shiftStartDate(done.startDate, done.dueDate, dueDate),
+        startTime: done.startTime,
+        tagIds: done.tagIds,
+        projectId: done.projectId,
+        parentId: done.parentId,
+        body: done.body,
+        recurrence: done.recurrence,
+        recurrenceSourceId: done.id,
+      },
+      { id: deps.createId(), now: timestamp(deps), order: nextOrder(tasks), statuses },
+    );
+    await db.tasks.add(following);
+    return { ...done, recurrence: null };
+  }
+
+  /**
+   * 完了を取り消したとき：作った次回分がまだ手つかずなら消して、ルールを戻す
+   * （次回分を編集・完了していたら、そちらを残す）
+   */
+  async function withdrawNextOccurrence(undone: Task, statuses: readonly StatusDef[]): Promise<Task> {
+    if (undone.recurrence !== null) return undone;
+    const following = await db.tasks.filter((t) => t.recurrenceSourceId === undone.id).first();
+    if (
+      following?.deletedAt !== null ||
+      following.createdAt !== following.updatedAt ||
+      isTaskDone(following, statuses)
+    ) {
+      return undone;
+    }
+    await db.tasks.delete(following.id);
+    return { ...undone, recurrence: following.recurrence };
   }
 
   return {
@@ -70,7 +119,14 @@ export function createTaskRepository(db: KinariDB, deps: RepositoryDeps): TaskRe
           assertValidParent(await db.tasks.toArray(), id, patch.parentId);
         }
         const statuses = await db.statuses.toArray();
-        const next = applyTaskPatch(task, patch, statuses, timestamp(deps));
+        let next = applyTaskPatch(task, patch, statuses, timestamp(deps));
+        const wasDone = isTaskDone(task, statuses);
+        const isDone = isTaskDone(next, statuses);
+        if (!wasDone && isDone) {
+          next = await createNextOccurrence(next, statuses);
+        } else if (wasDone && !isDone) {
+          next = await withdrawNextOccurrence(next, statuses);
+        }
         await db.tasks.put(next);
         return next;
       });

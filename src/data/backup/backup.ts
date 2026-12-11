@@ -45,7 +45,22 @@ export function backupFileName(now: Date): string {
  * 古いバージョンのデータを今の形に変換する。
  * データ構造を変えたら（SCHEMA_VERSION を上げたら）、「そのバージョンから次へ」の変換をここに足す
  */
-const BACKUP_MIGRATIONS: Partial<Record<number, (data: unknown) => unknown>> = {};
+const BACKUP_MIGRATIONS: Partial<Record<number, (data: unknown) => unknown>> = {
+  // v1 → v2：タスクに繰り返しの項目を足す
+  1: (data) => {
+    if (typeof data !== 'object' || data === null || !('tasks' in data)) return data;
+    const { tasks } = data;
+    if (!Array.isArray(tasks)) return data;
+    return {
+      ...data,
+      tasks: tasks.map((task: unknown) =>
+        typeof task === 'object' && task !== null
+          ? { recurrence: null, recurrenceSourceId: null, ...task }
+          : task,
+      ),
+    };
+  },
+};
 
 function migrateBackupData(data: unknown, fromVersion: number): unknown {
   let current = data;

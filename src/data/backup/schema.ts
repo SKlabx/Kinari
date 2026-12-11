@@ -21,6 +21,36 @@ const timestamp = z.string().refine((value) => !Number.isNaN(Date.parse(value)),
   error: '日時の形式が正しくありません',
 });
 const color = z.enum(COLOR_TOKENS);
+const interval = z.number().int().min(1).max(99);
+const weekday = z.union([
+  z.literal(0),
+  z.literal(1),
+  z.literal(2),
+  z.literal(3),
+  z.literal(4),
+  z.literal(5),
+  z.literal(6),
+]);
+const monthDay = z.number().int().min(1).max(31);
+
+const recurrenceSchema = z.union([
+  z.object({ frequency: z.literal('daily'), interval }),
+  z.object({ frequency: z.literal('weekly'), interval, weekdays: z.array(weekday).min(1) }),
+  z.object({ frequency: z.literal('monthly'), interval, by: z.literal('day'), day: monthDay }),
+  z.object({
+    frequency: z.literal('monthly'),
+    interval,
+    by: z.literal('weekday'),
+    week: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(-1)]),
+    weekday,
+  }),
+  z.object({
+    frequency: z.literal('yearly'),
+    interval,
+    month: z.number().int().min(1).max(12),
+    day: monthDay,
+  }),
+]);
 
 export const taskSchema = z.object({
   id,
@@ -40,6 +70,8 @@ export const taskSchema = z.object({
   updatedAt: timestamp,
   completedAt: timestamp.nullable(),
   deletedAt: timestamp.nullable(),
+  recurrence: recurrenceSchema.nullable(),
+  recurrenceSourceId: id.nullable(),
 });
 
 export const statusSchema = z.object({

@@ -94,6 +94,74 @@ describe('タスク', () => {
   });
 });
 
+describe('繰り返しタスク', () => {
+  // 時計は 2026-12-01（火）
+  const weekly = { frequency: 'weekly' as const, interval: 1, weekdays: [1 as const] };
+
+  it('期日がないと繰り返しは設定されない', async () => {
+    const task = await repos.tasks.create({ title: 'ゴミ出し', recurrence: weekly });
+    expect(task.recurrence).toBeNull();
+  });
+
+  it('完了にすると、次回分を作ってルールを移す（期日・開始日・メモ・タグを引き継ぐ）', async () => {
+    const done = await statusByName('完了');
+    const tag = await repos.tags.create({ name: '家', color: 'green' });
+    const task = await repos.tasks.create({
+      title: '週次の振り返り',
+      dueDate: '2026-11-30',
+      dueTime: '18:00',
+      startDate: '2026-11-28',
+      body: 'メモ',
+      tagIds: [tag.id],
+      recurrence: weekly,
+    });
+    advance(DAY);
+    const completed = await repos.tasks.update(task.id, { statusId: done.id });
+    expect(completed.recurrence).toBeNull();
+    expect(completed.completedAt).not.toBeNull();
+
+    const following = (await repos.tasks.list()).find((t) => t.recurrenceSourceId === task.id);
+    expect(following).toMatchObject({
+      title: '週次の振り返り',
+      dueDate: '2026-12-07',
+      dueTime: '18:00',
+      startDate: '2026-12-05',
+      body: 'メモ',
+      tagIds: [tag.id],
+      recurrence: weekly,
+      completedAt: null,
+    });
+    expect(following?.statusId).not.toBe(done.id);
+  });
+
+  it('完了を取り消すと、手つかずの次回分は消えてルールが戻る', async () => {
+    const done = await statusByName('完了');
+    const todo = await statusByName('未着手');
+    const task = await repos.tasks.create({ title: '水やり', dueDate: '2026-12-01', recurrence: weekly });
+    await repos.tasks.update(task.id, { statusId: done.id });
+    expect(await repos.tasks.list()).toHaveLength(2);
+
+    advance(1000);
+    const undone = await repos.tasks.update(task.id, { statusId: todo.id });
+    expect(undone.recurrence).toEqual(weekly);
+    expect(await repos.tasks.list()).toHaveLength(1);
+  });
+
+  it('次回分を編集したあとなら、完了を取り消しても残す', async () => {
+    const done = await statusByName('完了');
+    const todo = await statusByName('未着手');
+    const task = await repos.tasks.create({ title: '水やり', dueDate: '2026-12-01', recurrence: weekly });
+    await repos.tasks.update(task.id, { statusId: done.id });
+    const following = (await repos.tasks.list()).find((t) => t.recurrenceSourceId === task.id);
+    if (!following) throw new Error('次回分がありません');
+    advance(1000);
+    await repos.tasks.update(following.id, { title: '水やり（多め）' });
+    const undone = await repos.tasks.update(task.id, { statusId: todo.id });
+    expect(undone.recurrence).toBeNull();
+    expect(await repos.tasks.list()).toHaveLength(2);
+  });
+});
+
 describe('サブタスク', () => {
   it(`${String(MAX_SUBTASK_DEPTH)} 階層までは作れ、それより深くは作れない`, async () => {
     let parentId: ID | null = null;

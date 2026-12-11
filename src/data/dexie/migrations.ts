@@ -5,7 +5,7 @@ import type Dexie from 'dexie';
  * データ構造を変えるときは、既存の version() を書き換えずに新しい version() を追加し、
  * 必要なら .upgrade() で既存データを変換する。追加したらテストも書く。
  */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 export function applyMigrations(db: Dexie): void {
   // v1：初期スキーマ
@@ -18,4 +18,17 @@ export function applyMigrations(db: Dexie): void {
     projects: 'id',
     views: 'id',
   });
+
+  // v2：繰り返しタスク（recurrence・recurrenceSourceId）。索引は変えず、既存のタスクに null を入れる
+  db.version(2)
+    .stores({})
+    .upgrade((tx) =>
+      tx
+        .table('tasks')
+        .toCollection()
+        .modify((task: Record<string, unknown>) => {
+          task.recurrence ??= null;
+          task.recurrenceSourceId ??= null;
+        }),
+    );
 }

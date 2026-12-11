@@ -1,7 +1,7 @@
 import * as Popover from '@radix-ui/react-popover';
 import {
   CalendarDotsIcon as CalendarDays,
-  KanbanIcon as Columns3,
+  CardsIcon as Columns3,
   SlidersHorizontalIcon as Columns3Cog,
   ChartBarHorizontalIcon as ChartGantt,
   ListBulletsIcon as List,

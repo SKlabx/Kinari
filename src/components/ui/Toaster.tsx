@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { XIcon as X } from '@phosphor-icons/react';
 import { useEffect, useState } from 'react';
 import { cx } from '../../lib/cx';
 import { dismissToast, showToast, useToasts, type Toast } from '../../state/toastStore';

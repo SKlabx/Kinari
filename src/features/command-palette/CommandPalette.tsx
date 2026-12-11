@@ -1,16 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import {
-  AlertCircle,
-  CalendarPlus,
-  FileText,
-  FolderOpen,
-  Inbox,
-  Keyboard,
-  ListTodo,
-  Plus,
-  Search,
-  Settings,
-} from 'lucide-react';
+import { WarningCircleIcon as AlertCircle, CalendarPlusIcon as CalendarPlus, FileTextIcon as FileText, FolderOpenIcon as FolderOpen, TrayIcon as Inbox, KeyboardIcon as Keyboard, ListChecksIcon as ListTodo, PlusIcon as Plus, MagnifyingGlassIcon as Search, GearSixIcon as Settings } from '@phosphor-icons/react';
 import {
   useEffect,
   useId,

@@ -1,5 +1,5 @@
 import * as Popover from '@radix-ui/react-popover';
-import { ListFilter, Plus, X } from 'lucide-react';
+import { FunnelIcon as ListFilter, PlusIcon as Plus, XIcon as X } from '@phosphor-icons/react';
 import { useId } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { COLUMN_LABELS } from '../../../domain/columns';

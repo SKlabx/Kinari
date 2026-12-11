@@ -1,6 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { CalendarDays } from 'lucide-react';
+import { CalendarDotsIcon as CalendarDays } from '@phosphor-icons/react';
 import { ColorBadge } from '../../../components/ColorBadge';
 import { isOverdue } from '../../../domain/completion';
 import { isTaskDone } from '../../../domain/task';

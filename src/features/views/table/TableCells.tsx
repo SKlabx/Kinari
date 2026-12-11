@@ -1,6 +1,6 @@
 import * as Popover from '@radix-ui/react-popover';
 import { format } from 'date-fns';
-import { PanelRightOpen, Tags } from 'lucide-react';
+import { SidebarSimpleIcon as PanelRightOpen, TagIcon as Tags } from '@phosphor-icons/react';
 import { useId, useRef, useState, type KeyboardEvent } from 'react';
 import { sortByOrder } from '../../../domain/order';
 import { PRIORITIES, type StatusDef, type Tag, type Task } from '../../../domain/types';

@@ -1,4 +1,4 @@
-import { Search } from 'lucide-react';
+import { MagnifyingGlassIcon as Search } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { openPaletteWith } from '../../state/paletteStore';
 

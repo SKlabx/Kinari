@@ -1,4 +1,4 @@
-import { Compass } from 'lucide-react';
+import { CompassIcon as Compass } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { EmptyState } from '../../components/ui/States';
 import { PageContainer } from './PageContainer';

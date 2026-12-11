@@ -1,5 +1,5 @@
 import * as ContextMenu from '@radix-ui/react-context-menu';
-import { AlertCircle, Inbox, Keyboard, ListTodo, Plus, Settings, Trash2 } from 'lucide-react';
+import { WarningCircleIcon as AlertCircle, TrayIcon as Inbox, KeyboardIcon as Keyboard, ListChecksIcon as ListTodo, PlusIcon as Plus, GearSixIcon as Settings, TrashIcon as Trash2 } from '@phosphor-icons/react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';

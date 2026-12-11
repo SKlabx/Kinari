@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { CheckIcon as Check } from '@phosphor-icons/react';
 import { useId } from 'react';
 import type { TaskPatch } from '../../../domain/task';
 import { taskColor } from '../../../domain/taskColor';

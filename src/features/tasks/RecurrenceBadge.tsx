@@ -1,4 +1,4 @@
-import { Repeat } from 'lucide-react';
+import { RepeatIcon as Repeat } from '@phosphor-icons/react';
 import { describeRecurrence } from '../../domain/recurrence';
 import type { Recurrence } from '../../domain/types';
 

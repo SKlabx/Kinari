@@ -1,4 +1,4 @@
-import { Plus, Trash2 } from 'lucide-react';
+import { PlusIcon as Plus, TrashIcon as Trash2 } from '@phosphor-icons/react';
 import { useState, type SubmitEvent } from 'react';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';

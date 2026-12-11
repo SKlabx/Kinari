@@ -1,4 +1,4 @@
-import { ChevronRight } from 'lucide-react';
+import { CaretRightIcon as ChevronRight } from '@phosphor-icons/react';
 import type { SubtaskProgress, TaskTreeRow } from '../../../domain/taskTree';
 import { cx } from '../../../lib/cx';
 import { toggleCollapsed } from '../../../state/collapsedTasks';

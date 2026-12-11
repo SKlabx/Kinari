@@ -1,5 +1,5 @@
 import * as Dialog from '@radix-ui/react-dialog';
-import { X } from 'lucide-react';
+import { XIcon as X } from '@phosphor-icons/react';
 import { useId, useRef, useState, type SubmitEvent } from 'react';
 import { Button } from '../../components/ui/Button';
 import { isDomainError } from '../../domain/errors';

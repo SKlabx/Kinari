@@ -1,4 +1,4 @@
-import { CornerLeftUp, Plus } from 'lucide-react';
+import { ArrowElbowLeftUpIcon as CornerLeftUp, PlusIcon as Plus } from '@phosphor-icons/react';
 import { useId, useState, type SubmitEvent } from 'react';
 import { statusIdForCompletion } from '../../../domain/completion';
 import { sortByOrder } from '../../../domain/order';

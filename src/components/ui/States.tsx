@@ -1,4 +1,4 @@
-import { AlertCircle, LoaderCircle } from 'lucide-react';
+import { WarningCircleIcon as AlertCircle, CircleNotchIcon as LoaderCircle } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 
 interface LoadingStateProps {

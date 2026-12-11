@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
+import { ArrowDownIcon as ArrowDown, ArrowUpIcon as ArrowUp, PlusIcon as Plus, TrashIcon as Trash2 } from '@phosphor-icons/react';
 import { useId, useState, type SubmitEvent } from 'react';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';

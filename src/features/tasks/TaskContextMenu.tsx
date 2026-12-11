@@ -1,15 +1,6 @@
 import * as ContextMenu from '@radix-ui/react-context-menu';
 import { addDays } from 'date-fns';
-import {
-  CalendarCheck,
-  CalendarClock,
-  CalendarPlus,
-  CalendarX,
-  CheckCircle2,
-  Circle,
-  PanelRightOpen,
-  Trash2,
-} from 'lucide-react';
+import { CalendarCheckIcon as CalendarCheck, ClockIcon as CalendarClock, CalendarPlusIcon as CalendarPlus, CalendarXIcon as CalendarX, CheckCircleIcon as CheckCircle2, CircleIcon as Circle, SidebarSimpleIcon as PanelRightOpen, TrashIcon as Trash2 } from '@phosphor-icons/react';
 import type { ReactElement, ReactNode } from 'react';
 import { statusIdForCompletion } from '../../domain/completion';
 import { isTaskDone } from '../../domain/task';

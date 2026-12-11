@@ -1,4 +1,4 @@
-import { CalendarCheck, CalendarRange, PartyPopper } from 'lucide-react';
+import { CalendarCheckIcon as CalendarCheck, CalendarBlankIcon as CalendarRange, ConfettiIcon as PartyPopper } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { PageHeader } from '../../components/PageHeader';
 import { EmptyState } from '../../components/ui/States';

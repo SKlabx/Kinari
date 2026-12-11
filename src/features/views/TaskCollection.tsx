@@ -1,4 +1,4 @@
-import { ListFilter, ListTodo } from 'lucide-react';
+import { FunnelIcon as ListFilter, ListChecksIcon as ListTodo } from '@phosphor-icons/react';
 import { useMemo, type ReactNode } from 'react';
 import { EmptyState, ErrorState, LoadingState } from '../../components/ui/States';
 import { tasksInProject } from '../../domain/projects';

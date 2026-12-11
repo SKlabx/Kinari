@@ -1,4 +1,4 @@
-import { Monitor, Moon, Sun } from 'lucide-react';
+import { MonitorIcon as Monitor, MoonIcon as Moon, SunIcon as Sun } from '@phosphor-icons/react';
 import { cx } from '../../lib/cx';
 import { THEME_LABELS, THEME_PREFERENCES, type ThemePreference } from '../../lib/theme';
 import { setThemePreference, useThemePreference } from '../../state/themeStore';

@@ -98,7 +98,7 @@ _準備中_
 | Markdown                   | react-markdown, remark-gfm   |
 | 日付                       | date-fns                     |
 | バックアップの検証         | Zod                          |
-| アイコン                   | Lucide                       |
+| アイコン                   | Phosphor Icons               |
 | テスト                     | Vitest, Playwright, axe-core |
 | Lint / 整形                | ESLint, Prettier             |
 | 公開                       | GitHub Actions, GitHub Pages |

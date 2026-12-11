@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import { Download, Upload } from 'lucide-react';
+import { DownloadSimpleIcon as Download, UploadSimpleIcon as Upload } from '@phosphor-icons/react';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { Button } from '../../components/ui/Button';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';

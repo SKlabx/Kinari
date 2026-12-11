@@ -6,7 +6,6 @@ import { defaultRepositoryDeps, type RepositoryDeps } from './shared';
 import { createStatusRepository } from './statusRepository';
 import { createTagRepository } from './tagRepository';
 import { createTaskRepository } from './taskRepository';
-import { createTriageStageRepository } from './triageStageRepository';
 
 export { DEFAULT_DB_NAME, openKinariDB, type KinariDB } from './db';
 export { SCHEMA_VERSION } from './migrations';
@@ -23,6 +22,5 @@ export function createDexieRepositories(
     statuses: createStatusRepository(db, deps),
     tags: createTagRepository(db, deps),
     projects: createProjectRepository(db, deps),
-    triageStages: createTriageStageRepository(db, deps),
   };
 }

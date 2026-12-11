@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { StatusDef, Task, TriageStage } from '../../domain/types';
+import type { StatusDef, Task } from '../../domain/types';
 import { SCHEMA_VERSION } from '../dexie/migrations';
 import type { BackupData } from '../repositories';
 import {
@@ -50,8 +50,6 @@ function task(id: string, overrides: Partial<Task> = {}): Task {
   };
 }
 
-const stages: TriageStage[] = [{ id: 's1', question: '実行する必要があるか', order: 1 }];
-
 function sample(overrides: Partial<BackupData> = {}): BackupData {
   return {
     tasks: [
@@ -61,7 +59,6 @@ function sample(overrides: Partial<BackupData> = {}): BackupData {
     statuses,
     tags: [{ id: 't1', name: '仕事', color: 'blue' }],
     projects: [],
-    triageStages: stages,
     ...overrides,
   };
 }
@@ -106,29 +103,22 @@ describe('parseBackup', () => {
     expect(result.ok && result.backup.data.tasks).toEqual(data.tasks);
   });
 
-  it('バージョン 2 のファイルは、ビューを捨て、Inbox と仕分けの段階を足して読み込む', () => {
+  it('バージョン 2・3 のファイルは、ビュー・仕分けの段階を捨て、Inbox の項目を足して読み込む', () => {
     const data = sample();
     const v2Tasks = data.tasks.map((t) => {
       const old: Partial<typeof t> = { ...t };
       delete old.inbox;
       return old;
     });
-    const v2 = {
-      tasks: v2Tasks,
-      statuses: data.statuses,
-      tags: data.tags,
-      projects: data.projects,
-      views: [{ id: 'v1', name: '古いビュー' }],
-    };
-    const result = parseBackup(fileText(v2, { schemaVersion: 2 }));
-    if (!result.ok) throw new Error(result.error);
-    expect(result.backup.data.tasks).toEqual(data.tasks);
-    expect(result.backup.data.triageStages.map((s) => s.question)).toEqual([
-      '実行する必要があるか',
-      '重要度は高いか',
-      '期限は近いか',
-    ]);
-    expect('views' in result.backup.data).toBe(false);
+    const v2 = { ...data, tasks: v2Tasks, views: [{ id: 'v1', name: '古いビュー' }] };
+    const fromV2 = parseBackup(fileText(v2, { schemaVersion: 2 }));
+    if (!fromV2.ok) throw new Error(fromV2.error);
+    expect(fromV2.backup.data).toEqual(data);
+
+    const v3 = { ...data, triageStages: [{ id: 's1', question: '古い問い', order: 1 }] };
+    const fromV3 = parseBackup(fileText(v3, { schemaVersion: 3 }));
+    if (!fromV3.ok) throw new Error(fromV3.error);
+    expect(fromV3.backup.data).toEqual(data);
   });
 
   it('知らない項目は捨てる', () => {

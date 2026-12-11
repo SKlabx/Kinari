@@ -1,13 +1,11 @@
 import type Dexie from 'dexie';
-import { createDefaultTriageStages } from '../../domain/triage';
-import { createId } from '../../lib/id';
 
 /**
  * 現在のスキーマのバージョン。
  * データ構造を変えるときは、既存の version() を書き換えずに新しい version() を追加し、
  * 必要なら .upgrade() で既存データを変換する。追加したらテストも書く。
  */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export function applyMigrations(db: Dexie): void {
   // v1：初期スキーマ
@@ -34,20 +32,19 @@ export function applyMigrations(db: Dexie): void {
         }),
     );
 
-  // v3：Inbox（tasks.inbox）と仕分けの段階（triageStages）を足し、保存したビュー（views）をなくす。
-  // 既存のタスクは仕分け済みとして扱う
+  // v3：Inbox（tasks.inbox）を足し、保存したビュー（views）をなくす。既存のタスクは仕分け済みとして扱う。
+  // （v3 で足した仕分けの段階 triageStages は、v4 で固定の判定フローに替えたため使わない）
   db.version(3)
     .stores({ views: null, triageStages: 'id' })
-    .upgrade(async (tx) => {
-      await tx
+    .upgrade((tx) =>
+      tx
         .table('tasks')
         .toCollection()
         .modify((task: Record<string, unknown>) => {
           task.inbox ??= false;
-        });
-      const stages = tx.table('triageStages');
-      if ((await stages.count()) === 0) {
-        await stages.bulkAdd(createDefaultTriageStages(createId));
-      }
-    });
+        }),
+    );
+
+  // v4：仕分けを固定の判定フローにしたので、仕分けの段階（triageStages）をなくす
+  db.version(4).stores({ triageStages: null });
 }

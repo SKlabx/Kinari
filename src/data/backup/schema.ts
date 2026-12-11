@@ -92,18 +92,11 @@ export const projectSchema = z.object({
   updatedAt: timestamp,
 });
 
-export const triageStageSchema = z.object({
-  id,
-  question: z.string().min(1),
-  order: z.number(),
-});
-
 export const backupDataSchema = z.object({
   tasks: z.array(taskSchema),
   statuses: z.array(statusSchema),
   tags: z.array(tagSchema),
   projects: z.array(projectSchema),
-  triageStages: z.array(triageStageSchema),
 });
 
 /** ファイル全体。schemaVersion は中身を読む前に確かめる */

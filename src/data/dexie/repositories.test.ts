@@ -66,7 +66,7 @@ describe('データベース', () => {
     expect(await db.statuses.count()).toBe(4);
   });
 
-  it('v2 のデータベースを開くと、ビューを消し、タスクは仕分け済みにして段階を用意する', async () => {
+  it('v2 のデータベースを開くと、ビューを消し、タスクは仕分け済みにする', async () => {
     const name = `kinari-v2-${createId()}`;
     const old = new Dexie(name);
     old.version(2).stores({
@@ -85,7 +85,7 @@ describe('データベース', () => {
     await upgraded.open();
     expect(upgraded.tables.map((table) => table.name)).not.toContain('views');
     expect((await upgraded.tasks.get('t1'))?.inbox).toBe(false);
-    expect(await upgraded.triageStages.count()).toBe(3);
+    expect(upgraded.tables.map((table) => table.name)).not.toContain('triageStages');
     await upgraded.delete();
   });
 });
@@ -406,32 +406,7 @@ describe('プロジェクト', () => {
   });
 });
 
-describe('Inbox と仕分けの段階', () => {
-  it('初めて開くと、3 つの段階が用意されている', async () => {
-    expect((await repos.triageStages.list()).map((s) => s.question)).toEqual([
-      '実行する必要があるか',
-      '重要度は高いか',
-      '期限は近いか',
-    ]);
-  });
-
-  it('段階を足し・書き換え・並べ替え・削除でき、最後の 1 つは削除できない', async () => {
-    const added = await repos.triageStages.create('  費用はかからないか ');
-    expect(added.question).toBe('費用はかからないか');
-    await repos.triageStages.update(added.id, { question: '費用は小さいか', order: 0 });
-    const stages = await repos.triageStages.list();
-    expect(stages[0]?.question).toBe('費用は小さいか');
-
-    for (const stage of stages.slice(1)) await repos.triageStages.remove(stage.id);
-    await expect(repos.triageStages.remove(added.id)).rejects.toThrow('最低 1 つ');
-  });
-
-  it('段階は 5 つまで', async () => {
-    await repos.triageStages.create('四');
-    await repos.triageStages.create('五');
-    await expect(repos.triageStages.create('六')).rejects.toThrow('5つまで');
-  });
-
+describe('Inbox', () => {
   it('Inbox に入れて作り、仕分けると外れる', async () => {
     const task = await repos.tasks.create({ title: '思いつき', inbox: true });
     expect(task.inbox).toBe(true);

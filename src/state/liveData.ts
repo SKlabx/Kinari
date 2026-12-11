@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ErrorListener, Listener, Unsubscribe } from '../data/repositories';
-import type { Project, StatusDef, Tag, Task, TriageStage } from '../domain/types';
+import type { Project, StatusDef, Tag, Task } from '../domain/types';
 import { useRepositories } from './repositoriesContext';
 
 export type LiveState<T> =
@@ -41,14 +41,6 @@ export function useStatuses(): LiveState<StatusDef[]> {
   const { statuses } = useRepositories();
   return useLiveData(
     useCallback<Subscribe<StatusDef[]>>((l, e) => statuses.subscribe(l, e), [statuses]),
-  );
-}
-
-/** Inbox の仕分けの段階（並び順） */
-export function useTriageStages(): LiveState<TriageStage[]> {
-  const { triageStages } = useRepositories();
-  return useLiveData(
-    useCallback<Subscribe<TriageStage[]>>((l, e) => triageStages.subscribe(l, e), [triageStages]),
   );
 }
 

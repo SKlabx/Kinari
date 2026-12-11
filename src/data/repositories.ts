@@ -11,7 +11,6 @@ import type {
   StatusDef,
   Tag,
   Task,
-  TriageStage,
 } from '../domain/types';
 
 export type Unsubscribe = () => void;
@@ -94,29 +93,12 @@ export interface ProjectRepository {
   subscribe(listener: Listener<Project[]>, onError?: ErrorListener): Unsubscribe;
 }
 
-export interface TriageStagePatch {
-  question?: string;
-  order?: number;
-}
-
-export interface TriageStageRepository {
-  /** 並び順 */
-  list(): Promise<TriageStage[]>;
-  /** 末尾に段階を足す（上限あり） */
-  create(question: string): Promise<TriageStage>;
-  update(id: ID, patch: TriageStagePatch): Promise<TriageStage>;
-  /** 削除する。最後の 1 つは削除できない */
-  remove(id: ID): Promise<void>;
-  subscribe(listener: Listener<TriageStage[]>, onError?: ErrorListener): Unsubscribe;
-}
-
 /** バックアップに含める全データ（ゴミ箱のタスクも含む） */
 export interface BackupData {
   tasks: Task[];
   statuses: StatusDef[];
   tags: Tag[];
   projects: Project[];
-  triageStages: TriageStage[];
 }
 
 export interface BackupRepository {
@@ -132,5 +114,4 @@ export interface Repositories {
   statuses: StatusRepository;
   tags: TagRepository;
   projects: ProjectRepository;
-  triageStages: TriageStageRepository;
 }

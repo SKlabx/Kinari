@@ -165,10 +165,3 @@ export interface FilterCondition {
   value: FilterValue;
 }
 
-/** Inbox の仕分けの段階。順に「はい」と答え続けたタスクほど優先度が高くなる */
-export interface TriageStage {
-  id: ID;
-  /** 段階の問い（例：「実行する必要があるか」） */
-  question: string;
-  order: number;
-}

@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  createDefaultTriageStages,
+  autoAnswerU1,
   inboxTasks,
-  priorityForTriage,
-  requireQuestion,
+  nextTriageStep,
+  withAutoAnswers,
+  type TriageAnswers,
 } from './triage';
 import type { StatusDef, Task } from './types';
 
@@ -38,12 +39,59 @@ function task(id: string, overrides: Partial<Task> = {}): Task {
   };
 }
 
-describe('priorityForTriage', () => {
-  it('すべて「はい」なら高、最初で「いいえ」なら低、それ以降で「いいえ」なら中', () => {
-    expect(priorityForTriage(null)).toBe('high');
-    expect(priorityForTriage(0)).toBe('low');
-    expect(priorityForTriage(1)).toBe('medium');
-    expect(priorityForTriage(2)).toBe('medium');
+/** 次の質問の ID か、結果 */
+function next(answers: TriageAnswers): string {
+  const step = nextTriageStep(answers);
+  return step.kind === 'question' ? step.question.id : step.outcome;
+}
+
+describe('nextTriageStep', () => {
+  it('最初は G1。「いいえ」なら実行しない', () => {
+    expect(next({})).toBe('G1');
+    expect(next({ G1: false })).toBe('discard');
+  });
+
+  it('2 分以内に終わるなら今すぐ実行', () => {
+    expect(next({ G1: true })).toBe('G2');
+    expect(next({ G1: true, G2: true })).toBe('doNow');
+  });
+
+  it('U1 が「はい」なら U2 は聞かず、I1 が「はい」なら I2 は聞かない', () => {
+    expect(next({ G1: true, G2: false })).toBe('U1');
+    expect(next({ G1: true, G2: false, U1: true })).toBe('I1');
+    expect(next({ G1: true, G2: false, U1: true, I1: true })).toBe('top');
+  });
+
+  it('U1・U2 のどちらかが「はい」なら緊急、I1・I2 のどちらかが「はい」なら重要', () => {
+    const base = { G1: true, G2: false };
+    expect(next({ ...base, U1: false })).toBe('U2');
+    expect(next({ ...base, U1: false, U2: true, I1: false })).toBe('I2');
+    expect(next({ ...base, U1: false, U2: true, I1: false, I2: true })).toBe('top');
+    expect(next({ ...base, U1: false, U2: false, I1: true })).toBe('plan');
+    expect(next({ ...base, U1: false, U2: false, I1: false, I2: false })).toBe('hold');
+  });
+
+  it('緊急だが重要ではないときだけ D1 を聞き、依頼かすき間時間に分ける', () => {
+    const urgentOnly = { G1: true, G2: false, U1: true, I1: false, I2: false };
+    expect(next(urgentOnly)).toBe('D1');
+    expect(next({ ...urgentOnly, D1: true })).toBe('delegate');
+    expect(next({ ...urgentOnly, D1: false })).toBe('spare');
+  });
+});
+
+describe('U1 の自動判定', () => {
+  const now = new Date(2026, 11, 11, 15, 0); // 2026-12-11
+
+  it('期日が 3 日以内か過ぎていれば「はい」、それより先なら「いいえ」、なければ聞く', () => {
+    expect(autoAnswerU1({ dueDate: '2026-12-01' }, now)).toBe(true);
+    expect(autoAnswerU1({ dueDate: '2026-12-14' }, now)).toBe(true);
+    expect(autoAnswerU1({ dueDate: '2026-12-15' }, now)).toBe(false);
+    expect(autoAnswerU1({ dueDate: null }, now)).toBeNull();
+  });
+
+  it('期日があれば U1 を飛ばして次へ進む', () => {
+    const answers = withAutoAnswers({ G1: true, G2: false }, { dueDate: '2026-12-12' }, now);
+    expect(next(answers)).toBe('I1');
   });
 });
 
@@ -57,23 +105,5 @@ describe('inboxTasks', () => {
       task('earlier', { createdAt: '2026-12-02T00:00:00.000Z' }),
     ];
     expect(inboxTasks(tasks, statuses).map((t) => t.id)).toEqual(['earlier', 'later']);
-  });
-});
-
-describe('段階', () => {
-  it('最初は 3 段階を用意する', () => {
-    let n = 0;
-    const stages = createDefaultTriageStages(() => `id-${String((n += 1))}`);
-    expect(stages.map((s) => s.question)).toEqual([
-      '実行する必要があるか',
-      '重要度は高いか',
-      '期限は近いか',
-    ]);
-    expect(stages[0]?.order).toBeLessThan(stages[1]?.order ?? 0);
-  });
-
-  it('問いは空にできず、前後の空白を除く', () => {
-    expect(requireQuestion('  急ぐか  ')).toBe('急ぐか');
-    expect(() => requireQuestion('   ')).toThrow('問いを入力してください');
   });
 });

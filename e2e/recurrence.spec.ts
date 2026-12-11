@@ -58,15 +58,15 @@ test('毎週の繰り返しを完了にすると、次回分ができ、取り�
 
   await list(page).getByRole('checkbox', { name: '「週次の振り返り」を完了にする' }).click();
   await expect(page.getByText(`次回分を作りました（${shortLabel(nextWeek)}）`)).toBeVisible();
-  await expect(list(page).getByRole('textbox', { name: '「週次の振り返り」のタイトル' })).toHaveCount(
-    2,
-  );
+  await expect(
+    list(page).getByRole('textbox', { name: '「週次の振り返り」のタイトル' }),
+  ).toHaveCount(2);
   // 完了した方には繰り返しの印がなく、次回分にある
   await expect(list(page).getByText(/繰り返し：毎週/)).toHaveCount(1);
 
   await list(page).getByRole('checkbox', { name: '「週次の振り返り」を未完了に戻す' }).click();
-  await expect(list(page).getByRole('textbox', { name: '「週次の振り返り」のタイトル' })).toHaveCount(
-    1,
-  );
+  await expect(
+    list(page).getByRole('textbox', { name: '「週次の振り返り」のタイトル' }),
+  ).toHaveCount(1);
   await expect(list(page).getByText(/繰り返し：毎週/)).toHaveCount(1);
 });

@@ -57,7 +57,9 @@ test('パネルでタイトル・ステータス・優先度・期日を変え�
   await expect(titleField(page, '旅行の荷造り')).toBeVisible();
   await expect(selectedOption(page, '「旅行の荷造り」のステータス')).toHaveText('進行中');
   await expect(selectedOption(page, '「旅行の荷造り」の優先度')).toHaveText('中');
-  await expect(page.getByLabel('「旅行の荷造り」の期日', { exact: true })).toHaveValue('2030-03-01');
+  await expect(page.getByLabel('「旅行の荷造り」の期日', { exact: true })).toHaveValue(
+    '2030-03-01',
+  );
   await expect(page.getByLabel('「旅行の荷造り」の期日の時刻')).toHaveValue('09:00');
 });
 

@@ -21,7 +21,9 @@ test.describe('PC', () => {
     await expect(page.getByText('タスクはまだありません')).toBeVisible();
   });
 
-  test('PC では最初から「リスト」（表）で表示され、旧テーブル・旧リストのボタンはない', async ({ page }) => {
+  test('PC では最初から「リスト」（表）で表示され、旧テーブル・旧リストのボタンはない', async ({
+    page,
+  }) => {
     await addTask(page, '表のタスク');
     await expect(page.getByRole('button', { name: 'テーブル', exact: true })).toHaveCount(0);
     await expect(page.getByRole('group', { name: '表示形式' }).getByRole('button')).toHaveText([

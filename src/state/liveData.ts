@@ -49,7 +49,6 @@ export function useTags(): LiveState<Tag[]> {
   return useLiveData(useCallback<Subscribe<Tag[]>>((l, e) => tags.subscribe(l, e), [tags]));
 }
 
-
 export function useProjects(): LiveState<Project[]> {
   const { projects } = useRepositories();
   return useLiveData(

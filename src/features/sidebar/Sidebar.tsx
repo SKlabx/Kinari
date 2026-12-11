@@ -1,12 +1,4 @@
-import {
-  AlertCircle,
-  CalendarRange,
-  Keyboard,
-  ListTodo,
-  Plus,
-  Settings,
-  Sun,
-} from 'lucide-react';
+import { AlertCircle, CalendarRange, Keyboard, ListTodo, Plus, Settings, Sun } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router';
 import { activeProjects, countOpenTasksByProject, nextProjectColor } from '../../domain/projects';

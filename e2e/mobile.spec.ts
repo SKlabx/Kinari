@@ -38,7 +38,9 @@ test('＋ボタンで追加し、全画面の詳細パネルで編集できる',
   await expect(panel.getByLabel('ステータス').locator('option:checked')).toHaveText('進行中');
 });
 
-test('ボードは横にスクロールでき、リストは 1 行ずつの形で、ページ全体ははみ出さない', async ({ page }) => {
+test('ボードは横にスクロールでき、リストは 1 行ずつの形で、ページ全体ははみ出さない', async ({
+  page,
+}) => {
   await page.getByRole('button', { name: '新しいタスク' }).first().click();
   await page.keyboard.type('横幅の確認');
   await page.keyboard.press('Enter');

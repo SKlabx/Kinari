@@ -215,7 +215,11 @@ export function DateCell({
         onChange={(event) => {
           saveDate(event.target.value === '' ? null : event.target.value);
         }}
-        className={cx(cellControlBase, 'w-0 min-w-28 flex-1', overdue && 'font-medium text-red-700')}
+        className={cx(
+          cellControlBase,
+          'w-0 min-w-28 flex-1',
+          overdue && 'font-medium text-red-700',
+        )}
       />
       {date !== null && (
         <input

@@ -108,9 +108,11 @@ function TriageCard({
   function back() {
     const last = history.order.at(-1);
     if (last === undefined) return;
-    const rest = { ...history.answers };
-    delete rest[last];
-    setHistory({ order: history.order.slice(0, -1), answers: rest });
+    const order = history.order.slice(0, -1);
+    // 残す質問の答えだけを写す
+    const answers: TriageAnswers = {};
+    for (const id of order) answers[id] = history.answers[id];
+    setHistory({ order, answers });
   }
 
   function decide(decision: TriageDecision) {
